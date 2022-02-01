@@ -1,0 +1,293 @@
+<?php
+/**
+ * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @license GPL2
+*/
+
+if(!defined('ABSPATH')){
+    exit;
+}
+
+class WADA_HtmlUtils
+{
+    const LABEL_CLOSING ='</label>';
+
+    public static function hiddenField($name, $value='', $options=array()){
+        $opt = self::prepareOptions($options, $name);
+        $html = '<input name="'.esc_attr($name).'" type="hidden" id="'.esc_attr($opt['id']).'" value="'.esc_attr($value).'" >';
+
+        if($opt['return_as_str']){
+            return $html;
+        }else{
+            echo wp_kses_post($html);
+        }
+    }
+
+    protected static function tableCellRowHeader($cellContent){
+        $html = '<th scope="row">';
+        $html .= $cellContent;
+        $html .= '</th>';
+        return $html;
+    }
+
+    protected static function tableCell($cellContent, $prefix='', $postfix=''){
+        $html = '<td>';
+        $html .= $prefix;
+        $html .= $cellContent;
+        $html .= $postfix;
+        $html .= '</td>';
+        return $html;
+    }
+
+    protected static function getAllowedHtml($inputType){
+        $allowed_html = wp_kses_allowed_html('post');
+        WADA_Log::debug('returnAction getAllowedHtml (context post): '.print_r($allowed_html, true));
+
+
+        $input = array();
+        $input['id'] = 1;
+        $input['name'] = 1;
+        $input['type'] = 1;
+        $input['value'] = 1;
+        $input['title'] = 1;
+        $input['class'] = 1;
+        $input['style'] = 1;
+        $input['placeholder'] = 1;
+        $input['required'] = 1;
+        $input['disabled'] = 1;
+
+        $select = array();
+        $select['id'] = 1;
+        $select['name'] = 1;
+        $select['title'] = 1;
+        $select['class'] = 1;
+        $select['style'] = 1;
+        $select['required'] = 1;
+        $select['disabled'] = 1;
+        $select['multiple'] = 1;
+
+        $option = array();
+        $option['id'] = 1;
+        $option['class'] = 1;
+        $option['value'] = 1;
+        $option['selected'] = 1;
+        $option['disabled'] = 1;
+
+        $optgroup = array();
+        $optgroup['id'] = 1;
+        $optgroup['label'] = 1;
+        $optgroup['class'] = 1;
+
+        $textarea = array();
+        $textarea['id'] = 1;
+        $textarea['name'] = 1;
+        $textarea['type'] = 1;
+        $textarea['value'] = 1;
+        $textarea['cols'] = 1;
+        $textarea['rows'] = 1;
+        $textarea['title'] = 1;
+        $textarea['class'] = 1;
+        $textarea['style'] = 1;
+        $textarea['placeholder'] = 1;
+        $textarea['required'] = 1;
+        $textarea['disabled'] = 1;
+
+        if($inputType === 'input' || $inputType === 'password') {
+            $allowed_html['input'] = $input;
+        } elseif ($inputType === 'checkbox') {
+            $input['checked'] = 1;
+            $allowed_html['input'] = $input;
+        } elseif ($inputType === 'select') {
+            $allowed_html['select'] = $select;
+            $allowed_html['option'] = $option;
+            $allowed_html['optgroup'] = $optgroup;
+        } elseif ($inputType === 'textarea') {
+            $allowed_html['textarea'] = $textarea;
+        }
+
+        return $allowed_html;
+    }
+
+    protected static function returnAction($inputType, $html, $opt){
+        if(array_key_exists('return_as_str', $opt) && $opt['return_as_str']){
+            return $html;
+        }else{
+            echo wp_kses($html, self::getAllowedHtml($inputType));
+            return 'FIELD_RENDERED_ALREADY';
+        }
+    }
+
+    protected static function generateFieldAndLabelHtml($inputTag, $label, $labelOpeningTag, $opt){
+        $html = '';
+        if($opt['render_as_table_row']){
+            $html .= '<tr>';
+            if($label && !$opt['omit_label']){
+                $html .= self::tableCellRowHeader($labelOpeningTag.$label.self::LABEL_CLOSING);
+            }else{
+                $html .= '<td></td>';
+            }
+            $html .= self::tableCell($inputTag, $opt['html_prefix'], $opt['html_suffix']);
+            $html .= '</tr>';
+        }else{
+            if($label && !$opt['omit_label']){
+                $html .= $labelOpeningTag;
+            }
+            $html .= $opt['html_prefix'];
+            $html .= $inputTag;
+            $html .= $opt['html_suffix'];
+            if($label && !$opt['omit_label']){
+                $html .= $label;
+                $html .= self::LABEL_CLOSING;
+            }
+        }
+        return $html;
+    }
+
+    protected static function generateInputTag($type, $name, $value, $opt, $extraAttributes=array()){
+        $defaultClass = 'wada-field-'.$type;
+        return '<input name="'.esc_attr($name).'" type="'.esc_attr($type).'" id="'.esc_attr($opt['id']).'" value="'.esc_attr($value).'" '.$opt['placeholder'].' '.implode(' ',$extraAttributes).' '.$opt['disabled'].' class="'.esc_attr($defaultClass.' '.$opt['input_class']).'" '.$opt['required'].'>';
+    }
+
+    protected static function generateLabelOpeningTag($type, $name, $opt){
+        $defaultClass = 'wada-field-'.$type.'-lbl';
+        return '<label for="'.esc_attr($name).'" class="'.esc_attr($defaultClass.' '.$opt['label_class']).'" '.$opt['title'].'>';
+    }
+
+    public static function checkboxField($name, $label, $isChecked=true, $options=array()){
+        $opt = self::prepareOptions($options, $name);
+        $checked = $isChecked ? 'checked="checked"' : '';
+        $labelOpeningTag = self::generateLabelOpeningTag('checkbox', $name, $opt);
+        $inputTag = self::generateInputTag('checkbox', $name, '1', $opt, array($checked));
+        $html = self::generateFieldAndLabelHtml($inputTag, $label, $labelOpeningTag, $opt);
+        return self::returnAction('checkbox', $html, $opt);
+    }
+
+    public static function boolToggleField($name, $label, $isChecked=true, $options=array()){
+        $options['input_class'] = (array_key_exists('input_class', $options) ?  $options['input_class'].' ' : '').'wada-ui-toggle';
+        return self::checkboxField($name, $label, $isChecked, $options);
+    }
+
+    public static function inputField($name, $label, $value='', $options=array()){
+        $opt = self::prepareOptions($options, $name);
+        $labelOpeningTag = self::generateLabelOpeningTag('text', $name, $opt);
+        $inputTag = self::generateInputTag('text', $name, $value, $opt);
+        $html = self::generateFieldAndLabelHtml($inputTag, $label, $labelOpeningTag, $opt);
+        return self::returnAction('input', $html, $opt);
+    }
+
+    public static function passwordField($name, $label, $value='', $options=array()){
+        $opt = self::prepareOptions($options, $name);
+        $labelOpeningTag = self::generateLabelOpeningTag('password', $name, $opt);
+        $inputTag = self::generateInputTag('password', $name, $value, $opt);
+        $html = self::generateFieldAndLabelHtml($inputTag, $label, $labelOpeningTag, $opt);
+        return self::returnAction('password', $html, $opt);
+    }
+
+    public static function textareaField($name, $label=null, $value='', $cols=null, $rows=null, $options=array()){
+        $opt = self::prepareOptions($options, $name);
+        $cols = $cols ? 'cols="'.intval($cols).'"' : '';
+        $rows = $rows ? 'rows="'.intval($rows).'"' : '';
+        $labelOpeningTag = $label ? self::generateLabelOpeningTag('textarea', $name, $opt) : null;
+        $inputTag = '<textarea '.$cols.' '.$rows.' name="'.esc_attr($name).'" id="'.esc_attr($opt['id']).'" value="'.esc_attr($value).'" '.$opt['placeholder'].' '.$opt['disabled'].' class="wada-field-textarea '.esc_attr($opt['input_class']).'" '.$opt['required'].'>';
+        $html = self::generateFieldAndLabelHtml($inputTag, $label, $labelOpeningTag, $opt);
+        return self::returnAction('textarea', $html, $opt);
+    }
+
+    public static function selectField($name, $label=null, $value=null, $selectOptions=array(), $disabledSelectOptions=array(), $multiSelect=false, $options=array()){
+        //WADA_Log::debug('selectField '.$name.', selectOptions: '.print_r($selectOptions, true).', disabled: '.print_r($disabledSelectOptions, true).', multiselect: '.($multiSelect?'Y':'N').', $options: '.print_r($options, true));
+        $opt = self::prepareOptions($options, $name);
+        $labelOpeningTag = $label ? self::generateLabelOpeningTag('select', $name, $opt) : null;
+        $selectTag = '<select name="'.esc_attr($name).($multiSelect?'[]':'').'" id="'.esc_attr($opt['id']).'" '.$opt['disabled'].' class="wada-field-select '.esc_attr($opt['input_class']).'" '.($multiSelect?'multiple="multiple"':'').' '.$opt['required'].'>';
+        $optionsArray = array();
+        foreach($selectOptions as $optionValue => $optContent){
+            $optGroupCat = ''; // default (only relevant when use_optgroup is set)
+            if(is_string($optContent)){
+                $optionName = $optContent;
+            }else{
+                if(property_exists($optContent, 'name')){
+                    $optionName = $optContent->name;
+                }else if(property_exists($optContent, 'title')){
+                    $optionName = $optContent->title;
+                }else{
+                    $optionName = 'Missing Option Name!';
+                }
+                if($opt['use_optgroup'] && property_exists($optContent, 'cat')){
+                    $optGroupCat = $optContent->cat;
+                }
+            }
+            $disabled = '';
+            if( ! empty( $disabledSelectOptions ) ) {
+                //WADA_Log::debug('selectField disabledOptions: '.print_r($disabledSelectOptions, true));
+                if( in_array($optionValue, $disabledSelectOptions) ) {
+                    //WADA_Log::debug('selectField disabledOptions match for '.$optionValue);
+                    $disabled = "disabled";
+                }
+            }
+            $valueMatch = false;
+            if(is_array($value)){
+                if( in_array($optionValue, $value) ) {
+                    $valueMatch = true;
+                }
+            }else{
+                $valueMatch = ($value == $optionValue);
+            }
+
+            $optHtml = '<option class="wada-field-select-opt '.esc_attr($opt['option_class']).'" value="'.esc_attr($optionValue).'" '.($valueMatch?'selected':'').' '.$disabled.'>'.esc_html($optionName).'</option>';
+            if($opt['use_optgroup']){
+                if(!array_key_exists($optGroupCat, $optionsArray)){
+                    $optionsArray[$optGroupCat] = array();
+                }
+                $optionsArray[$optGroupCat][] = $optHtml;
+            }else{
+                $optionsArray[] = $optHtml;
+            }
+        }
+        WADA_Log::debug('select-l3: '.$selectTag);
+        if($opt['use_optgroup']){
+            foreach($optionsArray AS $optGroup=>$optGroupOptions){
+                $selectTag .= '<optgroup label="'.esc_attr($optGroup).'">'.implode(' ', $optGroupOptions).'</optgroup>';
+            }
+            WADA_Log::debug('select-l4: '.$selectTag);
+        }else{
+            $selectTag .= implode(' ', $optionsArray);
+        }
+        $selectTag .= '</select>';
+        WADA_Log::debug('select-l5: '.$selectTag);
+        $html = self::generateFieldAndLabelHtml($selectTag, $label, $labelOpeningTag, $opt);
+        return self::returnAction('select', $html, $opt);
+    }
+
+    protected static function prepareOptions($options, $defaultId){
+        $id = array_key_exists('id', $options) ? $options['id'] : $defaultId;
+        $returnAsStr = array_key_exists('return_as_str', $options);
+        $renderAsTableRow = array_key_exists('render_as_table_row', $options);
+        $required = array_key_exists('required', $options) ? 'required' : '';
+        $disabled = array_key_exists('disabled', $options) ? 'disabled="disabled"' : '';
+        $title = array_key_exists('title', $options) ? 'title="'.esc_attr($options['title']).'"' : '';
+        $placeholder = array_key_exists('placeholder', $options) ? 'placeholder="'.esc_attr($options['placeholder']).'"' : '';
+        $labelClass = array_key_exists('label_class', $options) ? $options['label_class'] : '';
+        $inputClass = array_key_exists('input_class', $options) ? $options['input_class'] : '';
+        $optionClass = array_key_exists('option_class', $options) ? $options['option_class'] : '';
+        $htmlPrefix = array_key_exists('html_prefix', $options) ? $options['html_prefix'] : '';
+        $htmlSuffix = array_key_exists('html_suffix', $options) ? $options['html_suffix'] : '';
+        $omitLabel = array_key_exists('omit_label', $options);
+        $useOptGroup = array_key_exists('use_optgroup', $options);
+        return array(
+            'id' => $id,
+            'return_as_str' => $returnAsStr,
+            'render_as_table_row' => $renderAsTableRow,
+            'required' => $required,
+            'disabled' => $disabled,
+            'title' => $title,
+            'placeholder' => $placeholder,
+            'label_class' => $labelClass,
+            'input_class' => $inputClass,
+            'option_class' => $optionClass,
+            'html_prefix' => $htmlPrefix,
+            'html_suffix' => $htmlSuffix,
+            'omit_label' => $omitLabel,
+            'use_optgroup' => $useOptGroup
+        );
+    }
+
+}

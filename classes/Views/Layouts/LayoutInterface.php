@@ -1,0 +1,14 @@
+<?php
+/**
+ * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @license GPL2
+*/
+
+if(!defined('ABSPATH')){
+    exit;
+}
+
+interface WADA_Layout_LayoutInterface
+{
+    public function display($returnAsHtml = false);
+}

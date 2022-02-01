@@ -1,0 +1,194 @@
+
+.wada-search-highlight {
+    background: #ffff05;
+    padding: 0 2px;
+}
+
+.postbox .wada-event-details-data-container{
+    clear:both;
+}
+
+.postbox .wada-event-details-data-column{
+    width:32%;
+    padding: 0 2% 0 0;
+    float:left;
+}
+
+.nav-tab-content {
+    display: none;
+    margin: 5px 0 16px 0;
+    position: relative;
+    overflow: auto;
+    padding: 23px 10px 0;
+    border: 1px solid #c3c4c7;
+    box-shadow: 0 1px 1px rgba(0,0,0,.04);
+    background: #fff;
+    font-size: 13px;
+    line-height: 1.7;
+    min-height:200px;
+}
+
+.nav-tab-content-active {
+    display: block;
+}
+
+.postbox .wada-event-details-data-column:last-child{
+    padding-right:0;
+}
+
+.prior-value{
+    filter: brightness(150%);
+}
+
+.wada-del{
+    color:darkred;
+}
+
+.wada-error{
+    color:red;
+}
+
+.wada-greyed-out{
+    color:darkgrey;
+}
+
+.wada-hidden{
+    display:none !important;
+}
+
+.wada-ul{
+    list-style:initial !important;
+}
+
+
+.wada-ul li{
+    margin-left:20px;
+}
+
+.wada-welcome-panel {
+    position: relative;
+    overflow: auto;
+    margin: 16px 0;
+    padding: 23px 10px 0;
+    border: 1px solid #c3c4c7;
+    box-shadow: 0 1px 1px rgba(0,0,0,.04);
+    background: #fff;
+    font-size: 13px;
+    line-height: 1.7;
+}
+.wada-welcome-panel .about-description{
+    font-size:16px;
+    margin:0;
+}
+
+.wada-welcome-panel h3 {
+    margin: 1.33em 0 0;
+    font-size: 16px;
+}
+
+.wada-welcome-panel .wada-welcome-panel-column ul {
+    margin: .8em 1em 1em 0;
+}
+
+.wada-welcome-panel .wada-welcome-panel-column li {
+    line-height: 1.14285714;
+    list-style-type: none;
+    padding: 0 0 8px;
+}
+
+.wada-welcome-panel .wada-welcome-panel-column-container{
+    clear: both;
+    position: relative;
+}
+
+.wada-welcome-panel .wada-welcome-panel-column:first-child{
+    width:36%;
+}
+
+.wada-welcome-panel .wada-welcome-panel-column{
+    width: 32%;
+    min-width: 200px;
+    float: left;
+}
+
+@media only screen and (min-width: 1600px) {
+    .wada-welcome-panel-column {
+        width: 100%;
+        max-width: 460px;
+    }
+}
+
+.wada-welcome-panel-content {
+    margin-left: 13px;
+    max-width: 1500px;
+}
+
+@media only screen and (min-width: 1600px){
+    .wada-welcome-panel-column{
+        width:100%;
+        max-width:460px;
+    }
+}
+
+@media only screen and (max-width: 870px){
+    .wada-welcome-panel.wada-dashboard .wada-welcome-panel-column li{
+        display:list-item !important;
+        margin-right:0px;
+    }
+}
+
+.wada-welcome-panel.wada-dashboard .wada-version {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    padding: 10px 15px 10px 21px;
+}
+
+.wada-version-status .wada-version-status-update-available{
+    color:limegreen;
+    font-weight: bold;
+}
+
+.wada-db-stat-sub-cat{
+    margin-left:30px;
+    min-width:60px;
+    display: inline-block;
+}
+
+.wada-db-stat-cr{
+    min-width:30px;
+    display: inline-block;
+}
+
+.wada-db-stat-sub-cr{
+    margin-left:10px;
+}
+
+#wada-main-logo{
+    min-width:100px;
+    max-width: 90%;
+    display:block;
+    margin-left: auto;
+    margin-right: auto;
+    padding-top:25px;
+    margin-bottom:50px;
+}
+
+table.form-table.wada-system-diagnosis th,
+table.form-table.wada-system-diagnosis td{
+    padding:10px 10px 0px 0;
+}
+
+table.form-table.wada-small-table th,
+table.form-table.wada-small-table td{
+    padding:5px 0px 0px 0px !important;
+}
+
+@media only screen and (max-width: 1280px) {
+    .postbox .wada-event-details-data-column{
+        width: 48%;
+    }
+    .postbox .wada-event-details-data-column:first-child {
+        width: 100%;
+    }
+}
