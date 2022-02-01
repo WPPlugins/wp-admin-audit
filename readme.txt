@@ -2,7 +2,7 @@
 Contributors: brandtoss
 Tags: activity log, admin activity report, audit log, audit trail, security audit log, security event log, security incident log, siem, wordpress admin tracking, wordpress admin monitoring
 Tested up to: 5.9
-Stable tag: 1.0.0.0
+Stable tag: 1.0.1.0
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,8 +22,7 @@ Ever wondered
 * how that weird user account was created?
 
 The event log in WP Admin Audit is your central hub to answer your questions.
-Quickly find the info you're looking for with state of the art filtering and search functionality.
-Follow an administrator's journey via the activities recorded.
+Quickly find the info you're looking for with state of the art filtering and search functionality. Follow an administrator's journey via the activities recorded.
 
 == Frequently Asked Questions ==
 
@@ -36,7 +35,26 @@ The good news is that we very actively developing the plugin and look for the fe
 No, and we do not have any intention to add that kind of functionality.
 WP Admin Audit focuses on actions done by administrators and actions done by users which could be security relevant (e.g. user account creation, user role changes, ...).
 
+== Screenshots ==
+
+1. The dashboard provides an overview of the overall status (number of events and sensors)
+2. All available sensors can be activated/deactivated and categorized for the severity (i.e. how important the events recognized by the sensors are considered to be)
+3. The event log is the central hub of WP Admin Audit. It is essentially an audit trail of all the activities of your admin(s) and other security relevant events.
+4. Each event is stored with a series of data that allows you to understand who did what and which time
+5. Example event: a user account was edited where the password was changed and the role was promoted from subscriber to editor
+6. Example event: password reset
+7. Example event: a page was published
+8. Example event: a plugin was activated
+9. Find the important sensors with the built-in search
+10. Search through the event log with the powerful built-in search and filter capabilities
+11. Filter the event log by the type of event / sensor
+
 == Changelog ==
+
+= 1.0.1 =
+*Release Date - February 1st, 2022*
+
+*   Fixes installation problem
 
 = 1.0.0 =
 *Release Date - January 24th, 2022*
@@ -45,6 +63,9 @@ WP Admin Audit focuses on actions done by administrators and actions done by use
 
 
 == Upgrade Notice ==
+= 1.0.1 =
+Fix for install problem
+
 = 1.0.0 =
 Initial release
 

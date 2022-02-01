@@ -12,6 +12,7 @@ require_once 'Constants.php';
 require_once 'Application/Log.php';
 require_once 'Application/Database.php';
 require_once 'Application/Settings.php';
+require_once 'Application/Version.php';
 
 class WADA_Setup
 {
@@ -446,7 +447,7 @@ class WADA_Setup
 
     protected function runUpdatesAndMigrations(){
         WADA_Log::installLog('runUpdatesAndMigrations');
-        $currentVersion = '1.0.0.0';
+        $currentVersion = '1.0.1.0';
         $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
         $dbVersion = WADA_Settings::getDatabaseVersion('1.0.0');
 
