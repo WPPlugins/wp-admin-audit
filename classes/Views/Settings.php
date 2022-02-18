@@ -83,10 +83,13 @@ class WADA_View_Settings extends WADA_View_BaseForm
                             WADA_HtmlUtils::boolToggleField('unlimited_retention', __('Keep event log indefinitely', 'wp-admin-audit'), $retentionPeriodNum == 0, ($lt ? array('input_class' => 'wada-hidden', 'label_class' => 'wada-hidden') : array()));
                             ?></fieldset><fieldset class="limited_retention"><label><?php _e('Keep events for:', 'wp-admin-audit'); ?></label><?php
                                 WADA_HtmlUtils::inputField(WADA_Settings::EVENT_LOG_RETENTION_PERIOD_NUM, '', $retentionPeriodNum, array('omit_label'=>true,'id'=>('setting'.WADA_Settings::EVENT_LOG_RETENTION_PERIOD_NUM)));
-                                echo WADA_HtmlUtils::hiddenField('setting-prior-'.WADA_Settings::EVENT_LOG_RETENTION_PERIOD_NUM, $retentionPeriodNum);
+                                WADA_HtmlUtils::hiddenField('setting-prior-'.WADA_Settings::EVENT_LOG_RETENTION_PERIOD_NUM, $retentionPeriodNum);
+                                WADA_HtmlUtils::hiddenField('retention-days-on-file', $retentionPeriodInDays);
                                 $disOpt = array_merge((($norm||$lt) ? array('y') : array()), ((($norm||$lt) && $ltSubMonth) ? array('m') : array()));
                                 WADA_Log::debug('disOpt: '.print_r($disOpt, true));
                                 WADA_HtmlUtils::selectField(WADA_Settings::EVENT_LOG_RETENTION_PERIOD_UNIT, '', $retentionPeriodUnit, $periodUnitMeta->selectOptions, $disOpt, false, array('omit_label'=>true,'id'=>('setting'.WADA_Settings::EVENT_LOG_RETENTION_PERIOD_UNIT)));
+                                echo '<span class="hTip" title="'.esc_attr__('Determines how long the records should be kept in the event log (before they are deleted)', 'wp-admin-audit').'"><span class="dashicons dashicons-info"></span></span>';
+                                echo '<div id="retentionWarning" class="notice notice-warning" style="display: none;padding:10px;">'.__('The new retention period is smaller than the previous one. If you save the settings, all events before the new retention period will be deleted', 'wp-admin-audit').'</div>';
                         ?></fieldset>
                         <?php if(isset($_GET['cleanup'])): ?><a id="cleanupEventLog" href="#"><?php _e('Cleanup event log', 'wp-admin-audit'); ?></a></td><?php endif; ?>
                     </tr>
@@ -133,8 +136,39 @@ class WADA_View_Settings extends WADA_View_BaseForm
                         jQuery('label[for="unlimited_retention"]').addClass('wada-greyed-out');
                     }
                 }
+                function onRetentionPeriodUpdate(){
+                    let numInputId = '#setting<?php echo wp_json_encode(WADA_Settings::EVENT_LOG_RETENTION_PERIOD_NUM); ?>';
+                    let unitInputId = '#setting<?php echo wp_json_encode(WADA_Settings::EVENT_LOG_RETENTION_PERIOD_UNIT); ?>';
+                    let retentionNum = jQuery(numInputId).val();
+                    let retentionPeriodUnit = jQuery(unitInputId).val();
+                    let newRetentionInDays = getRetentionDays(retentionNum, retentionPeriodUnit);
+                    let retentionDaysOnFile = parseInt(jQuery('#retention-days-on-file').val());
+                    console.log('new period: '+newRetentionInDays);
+                    console.log('on file is: '+retentionDaysOnFile);
+                    let isPeriodShortened = false;
+                    if(retentionDaysOnFile != newRetentionInDays){
+                        if(retentionDaysOnFile == 0){ // prev. unlimited, now limited
+                            isPeriodShortened = true;
+                        }
+                        if(newRetentionInDays > 0 && newRetentionInDays < retentionDaysOnFile){ // new period smaller than previous
+                            isPeriodShortened = true;
+                        }
+                    }
+                    if(isPeriodShortened){
+                        $('#retentionWarning').show();
+                    }else{
+                        $('#retentionWarning').hide();
+                    }
+                }
                 $('#unlimited_retention').on('change', function (e) {
                     onUnlimitedRetentionToggle();
+                    onRetentionPeriodUpdate();
+                });
+                $('#setting<?php echo wp_json_encode(WADA_Settings::EVENT_LOG_RETENTION_PERIOD_NUM); ?>').on('change', function (e) {
+                    onRetentionPeriodUpdate();
+                });
+                $('#setting<?php echo wp_json_encode(WADA_Settings::EVENT_LOG_RETENTION_PERIOD_UNIT); ?>').on('change', function (e) {
+                    onRetentionPeriodUpdate();
                 });
                 $('#cleanupEventLog').on('click', function (e) {
                     e.preventDefault();
@@ -156,6 +190,25 @@ class WADA_View_Settings extends WADA_View_BaseForm
                         }
                     });
                 });
+
+                function getRetentionDays(retentionNum, retentionPeriodUnit){
+                    retentionNum = Math.abs(parseInt(retentionNum));
+                    let res = 0;
+                    switch(retentionPeriodUnit){
+                        case 'd':
+                            res = retentionNum;
+                            break;
+                        case 'm':
+                            res = retentionNum*31;
+                            break;
+                        case 'y':
+                            res = retentionNum*365;
+                            break;
+                        default:
+                            res = retentionNum;
+                    }
+                    return res;
+                }
 
                 onUnlimitedRetentionToggle(); // for init
             })(jQuery);

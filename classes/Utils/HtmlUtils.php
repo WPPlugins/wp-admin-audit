@@ -12,17 +12,6 @@ class WADA_HtmlUtils
 {
     const LABEL_CLOSING ='</label>';
 
-    public static function hiddenField($name, $value='', $options=array()){
-        $opt = self::prepareOptions($options, $name);
-        $html = '<input name="'.esc_attr($name).'" type="hidden" id="'.esc_attr($opt['id']).'" value="'.esc_attr($value).'" >';
-
-        if($opt['return_as_str']){
-            return $html;
-        }else{
-            echo wp_kses_post($html);
-        }
-    }
-
     protected static function tableCellRowHeader($cellContent){
         $html = '<th scope="row">';
         $html .= $cellContent;
@@ -41,8 +30,7 @@ class WADA_HtmlUtils
 
     protected static function getAllowedHtml($inputType){
         $allowed_html = wp_kses_allowed_html('post');
-        WADA_Log::debug('returnAction getAllowedHtml (context post): '.print_r($allowed_html, true));
-
+        //WADA_Log::debug('returnAction getAllowedHtml (context post): '.print_r($allowed_html, true));
 
         $input = array();
         $input['id'] = 1;
@@ -143,9 +131,16 @@ class WADA_HtmlUtils
         return $html;
     }
 
+    public static function hiddenField($name, $value='', $options=array()){
+        $opt = self::prepareOptions($options, $name);
+        $html = '<input name="'.esc_attr($name).'" type="hidden" id="'.esc_attr($opt['id']).'" value="'.esc_attr($value).'" >';
+        return self::returnAction('input', $html, $opt);
+    }
+
     protected static function generateInputTag($type, $name, $value, $opt, $extraAttributes=array()){
         $defaultClass = 'wada-field-'.$type;
-        return '<input name="'.esc_attr($name).'" type="'.esc_attr($type).'" id="'.esc_attr($opt['id']).'" value="'.esc_attr($value).'" '.$opt['placeholder'].' '.implode(' ',$extraAttributes).' '.$opt['disabled'].' class="'.esc_attr($defaultClass.' '.$opt['input_class']).'" '.$opt['required'].'>';
+        $infoIcon = $opt['title_as_info_icon'] ? ' <span class="hTip" '.$opt['title'].'><span class="dashicons dashicons-info"></span></span>' : '';
+        return '<input name="'.esc_attr($name).'" type="'.esc_attr($type).'" id="'.esc_attr($opt['id']).'" value="'.esc_attr($value).'" '.$opt['placeholder'].' '.implode(' ',$extraAttributes).' '.$opt['disabled'].' class="'.esc_attr($defaultClass.' '.$opt['input_class']).'" '.$opt['required'].'>'.$infoIcon;
     }
 
     protected static function generateLabelOpeningTag($type, $name, $opt){
@@ -188,7 +183,8 @@ class WADA_HtmlUtils
         $cols = $cols ? 'cols="'.intval($cols).'"' : '';
         $rows = $rows ? 'rows="'.intval($rows).'"' : '';
         $labelOpeningTag = $label ? self::generateLabelOpeningTag('textarea', $name, $opt) : null;
-        $inputTag = '<textarea '.$cols.' '.$rows.' name="'.esc_attr($name).'" id="'.esc_attr($opt['id']).'" value="'.esc_attr($value).'" '.$opt['placeholder'].' '.$opt['disabled'].' class="wada-field-textarea '.esc_attr($opt['input_class']).'" '.$opt['required'].'>';
+        $infoIcon = $opt['title_as_info_icon'] ? ' <span class="hTip" '.$opt['title'].'><span class="dashicons dashicons-info"></span></span>' : '';
+        $inputTag = '<textarea '.$cols.' '.$rows.' name="'.esc_attr($name).'" id="'.esc_attr($opt['id']).'" value="'.esc_attr($value).'" '.$opt['placeholder'].' '.$opt['disabled'].' class="wada-field-textarea '.esc_attr($opt['input_class']).'" '.$opt['required'].'>'.$infoIcon;
         $html = self::generateFieldAndLabelHtml($inputTag, $label, $labelOpeningTag, $opt);
         return self::returnAction('textarea', $html, $opt);
     }
@@ -197,6 +193,7 @@ class WADA_HtmlUtils
         //WADA_Log::debug('selectField '.$name.', selectOptions: '.print_r($selectOptions, true).', disabled: '.print_r($disabledSelectOptions, true).', multiselect: '.($multiSelect?'Y':'N').', $options: '.print_r($options, true));
         $opt = self::prepareOptions($options, $name);
         $labelOpeningTag = $label ? self::generateLabelOpeningTag('select', $name, $opt) : null;
+        $infoIcon = $opt['title_as_info_icon'] ? ' <span class="hTip" '.$opt['title'].'><span class="dashicons dashicons-info"></span></span>' : '';
         $selectTag = '<select name="'.esc_attr($name).($multiSelect?'[]':'').'" id="'.esc_attr($opt['id']).'" '.$opt['disabled'].' class="wada-field-select '.esc_attr($opt['input_class']).'" '.($multiSelect?'multiple="multiple"':'').' '.$opt['required'].'>';
         $optionsArray = array();
         foreach($selectOptions as $optionValue => $optContent){
@@ -242,17 +239,18 @@ class WADA_HtmlUtils
                 $optionsArray[] = $optHtml;
             }
         }
-        WADA_Log::debug('select-l3: '.$selectTag);
+        //WADA_Log::debug('select-l3: '.$selectTag);
         if($opt['use_optgroup']){
             foreach($optionsArray AS $optGroup=>$optGroupOptions){
                 $selectTag .= '<optgroup label="'.esc_attr($optGroup).'">'.implode(' ', $optGroupOptions).'</optgroup>';
             }
-            WADA_Log::debug('select-l4: '.$selectTag);
+            //WADA_Log::debug('select-l4: '.$selectTag);
         }else{
             $selectTag .= implode(' ', $optionsArray);
         }
         $selectTag .= '</select>';
-        WADA_Log::debug('select-l5: '.$selectTag);
+        $selectTag .= $infoIcon;
+        //WADA_Log::debug('select-l5: '.$selectTag);
         $html = self::generateFieldAndLabelHtml($selectTag, $label, $labelOpeningTag, $opt);
         return self::returnAction('select', $html, $opt);
     }
@@ -264,13 +262,14 @@ class WADA_HtmlUtils
         $required = array_key_exists('required', $options) ? 'required' : '';
         $disabled = array_key_exists('disabled', $options) ? 'disabled="disabled"' : '';
         $title = array_key_exists('title', $options) ? 'title="'.esc_attr($options['title']).'"' : '';
+        $titleAsInfoIcon = array_key_exists('title_as_info_icon', $options);
         $placeholder = array_key_exists('placeholder', $options) ? 'placeholder="'.esc_attr($options['placeholder']).'"' : '';
         $labelClass = array_key_exists('label_class', $options) ? $options['label_class'] : '';
         $inputClass = array_key_exists('input_class', $options) ? $options['input_class'] : '';
         $optionClass = array_key_exists('option_class', $options) ? $options['option_class'] : '';
         $htmlPrefix = array_key_exists('html_prefix', $options) ? $options['html_prefix'] : '';
         $htmlSuffix = array_key_exists('html_suffix', $options) ? $options['html_suffix'] : '';
-        $omitLabel = array_key_exists('omit_label', $options);
+        $omitLabel = array_key_exists('omit_label', $options);        
         $useOptGroup = array_key_exists('use_optgroup', $options);
         return array(
             'id' => $id,
@@ -279,6 +278,7 @@ class WADA_HtmlUtils
             'required' => $required,
             'disabled' => $disabled,
             'title' => $title,
+            'title_as_info_icon' => $titleAsInfoIcon,
             'placeholder' => $placeholder,
             'label_class' => $labelClass,
             'input_class' => $inputClass,

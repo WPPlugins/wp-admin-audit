@@ -39,7 +39,12 @@ class WADA_View_Dashboard extends WADA_View_BaseForm
                         <div class="wada-welcome-panel-column">
                             <h3><?php _e('Events', 'wp-admin-audit'); ?></h3>
                             <ul>
-                                <li><?php echo sprintf(__('%s events since %s', 'wp-admin-audit'), ('<span class="wada-db-stat-cr">'.$this->_stats['general_events']->totalEvents.'</span>'), $this->_stats['first_event']->date_wp); ?></li>
+                                <li><?php
+                                    if(!isset($this->_stats['first_event']) || $this->_stats['first_event']||!property_exists('date_wp')){
+                                        echo sprintf(__('%d events', 'wp-admin-audit'), ('<span class="wada-db-stat-cr">' . $this->_stats['general_events']->totalEvents . '</span>'));
+                                    }else {
+                                        echo sprintf(__('%d events since %s', 'wp-admin-audit'), ('<span class="wada-db-stat-cr">' . $this->_stats['general_events']->totalEvents . '</span>'), $this->_stats['first_event']->date_wp);
+                                    }?></li>
                                 <?php foreach($this->_stats['general_events']->bySeverityLevel AS $sevLevel):
                                     if($sevLevel->count == 0) continue; // skip zero entries ?>
                                     <li><span class="wada-db-stat-sub-cat"><?php echo esc_html($sevLevel->name); ?></span> <span class="wada-db-stat-cr wada-db-stat-sub-cr"><?php echo esc_html($sevLevel->count); ?></span></li>

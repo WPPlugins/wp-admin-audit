@@ -14,6 +14,11 @@
     float:left;
 }
 
+.hTip{
+    color: #66B4FF;
+    cursor: pointer;
+}
+
 .nav-tab-content {
     display: none;
     margin: 5px 0 16px 0;

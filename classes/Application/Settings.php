@@ -32,7 +32,7 @@ class WADA_Settings
                 'title' => __('Checking this option will remove all WP Admin Audit related data, including your event log, configuration settings etc.', 'wp-admin-audit')
             ),
             self::DB_VERSION => (object) array(
-                'defaultVal' => '1.0.1.0',
+                'defaultVal' => '1.0.2.0',
                 'getMethod' => 'getDatabaseVersion',
                 'setMethod' => 'setDatabaseVersion',
                 'externalType' => 'string',
@@ -124,6 +124,7 @@ class WADA_Settings
         if($metaData){
             $name = $settingId;
             $options['title'] = $metaData->title;
+            $options['title_as_info_icon'] = true;
             $options['id'] = 'setting'.$name;
             if($asTableRow){
                 $options['render_as_table_row'] = true;
@@ -138,7 +139,7 @@ class WADA_Settings
             $label = property_exists($metaData, 'label') ? $metaData->label : null;
             $defaultValue = property_exists($metaData, 'defaultVal') ? $metaData->defaultVal : null;
             $value = property_exists($metaData, 'getMethod') && is_callable(array(__CLASS__, $metaData->getMethod)) ? call_user_func(array(__CLASS__, $metaData->getMethod), $defaultValue)  : self::getSetting($settingId, $useDefaultsIfNeeded ? $defaultValue : null);
-            //WADA_Log::debug('Render '.$name.', label: '.$label.', value: '.$value);
+            WADA_Log::debug('Render '.$name.', label: '.$label.', value: '.$value);
             switch($metaData->field){
                 case 'checkbox':
                     $returnVal = WADA_HtmlUtils::checkboxField($name, $label, $value, $options);

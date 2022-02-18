@@ -1,16 +1,16 @@
 #, fuzzy
 msgid ""
 msgstr ""
-"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
 "Project-Id-Version: WP Admin Audit\n"
-"POT-Creation-Date: 2022-01-27 12:33+0100\n"
+"POT-Creation-Date: 2022-02-11 16:57+0100\n"
 "PO-Revision-Date: 2022-01-27 12:33+0100\n"
 "Last-Translator: \n"
 "Language-Team: \n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"X-Generator: Poedit 3.0\n"
+"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
+"X-Generator: Poedit 3.0.1\n"
 "X-Poedit-Basepath: ..\n"
 "X-Poedit-Flags-xgettext: --add-comments=translators:\n"
 "X-Poedit-WPHeader: wp-admin-audit.php\n"
@@ -30,8 +30,8 @@ msgid "Warning"
 msgstr ""
 
 #: classes/Application/Log.php:123 classes/Application/Menu.php:76
-#: classes/Application/Menu.php:77 classes/Views/Info.php:136
-#: classes/Views/Info.php:138
+#: classes/Application/Menu.php:77 classes/Views/Info.php:135
+#: classes/Views/Info.php:137
 msgid "Info"
 msgstr ""
 
@@ -61,13 +61,13 @@ msgid "Event Log"
 msgstr ""
 
 #: classes/Application/Menu.php:49 classes/Application/Menu.php:50
-#: classes/Views/Dashboard.php:56 classes/Views/Sensors.php:20
+#: classes/Views/Dashboard.php:61 classes/Views/Sensors.php:20
 #: classes/Views/Sensors.php:23
 msgid "Sensors"
 msgstr ""
 
 #: classes/Application/Menu.php:58 classes/Application/Menu.php:59
-#: classes/Views/Dashboard.php:49 classes/Views/Notifications.php:25
+#: classes/Views/Dashboard.php:54 classes/Views/Notifications.php:25
 msgid "Notifications"
 msgstr ""
 
@@ -91,8 +91,8 @@ msgid ""
 msgstr ""
 
 #: classes/Application/Settings.php:41 classes/Views/Diagnosis.php:41
-#: classes/Views/Diagnosis.php:49 classes/Views/Info.php:272
-#: classes/Views/Info.php:284
+#: classes/Views/Diagnosis.php:49 classes/Views/Info.php:271
+#: classes/Views/Info.php:283
 msgid "Database version"
 msgstr ""
 
@@ -273,230 +273,230 @@ msgstr ""
 msgid "Invalid username"
 msgstr ""
 
-#: classes/Setup.php:177
+#: classes/Setup.php:178
 msgid "Registration"
 msgstr ""
 
-#: classes/Setup.php:178
+#: classes/Setup.php:179
 msgid "Records when an account is created by a user registration."
 msgstr ""
 
-#: classes/Setup.php:185
+#: classes/Setup.php:186
 msgid "Login"
 msgstr ""
 
-#: classes/Setup.php:186
+#: classes/Setup.php:187
 msgid "Records when a user or admin logs into your WordPress site."
 msgstr ""
 
-#: classes/Setup.php:193
+#: classes/Setup.php:194
 msgid "Logout"
 msgstr ""
 
-#: classes/Setup.php:194
+#: classes/Setup.php:195
 msgid "Records when a user or admin logs out of your WordPress site."
 msgstr ""
 
-#: classes/Setup.php:201
+#: classes/Setup.php:202
 msgid "User update"
 msgstr ""
 
-#: classes/Setup.php:202
+#: classes/Setup.php:203
 msgid "Records when a user profile was edited."
 msgstr ""
 
-#: classes/Setup.php:209
+#: classes/Setup.php:210
 msgid "User deletion"
 msgstr ""
 
-#: classes/Setup.php:210
+#: classes/Setup.php:211
 msgid "Records when a user account was deleted."
 msgstr ""
 
-#: classes/Setup.php:217
+#: classes/Setup.php:218
 msgid "Post creation"
 msgstr ""
 
-#: classes/Setup.php:218
+#: classes/Setup.php:219
 msgid "Records when a post was created."
 msgstr ""
 
-#: classes/Setup.php:225
+#: classes/Setup.php:226
 msgid "Post update"
 msgstr ""
 
-#: classes/Setup.php:226
+#: classes/Setup.php:227
 msgid "Records when a post was updated."
 msgstr ""
 
-#: classes/Setup.php:233
+#: classes/Setup.php:234
 msgid "Post deletion"
 msgstr ""
 
-#: classes/Setup.php:234
+#: classes/Setup.php:235
 msgid "Records when a post was deleted."
 msgstr ""
 
-#: classes/Setup.php:241
+#: classes/Setup.php:242
 msgid "Sensor update (WP Admin Audit)"
 msgstr ""
 
-#: classes/Setup.php:242
+#: classes/Setup.php:243
 msgid "Records when a WP Admin Audit sensor was updated."
 msgstr ""
 
-#: classes/Setup.php:249
+#: classes/Setup.php:250
 msgid "Login failed"
 msgstr ""
 
-#: classes/Setup.php:250
+#: classes/Setup.php:251
 msgid ""
 "Records when a user or admin fails to login into the site (due to incorrect "
 "credentials)."
 msgstr ""
 
-#: classes/Setup.php:257
+#: classes/Setup.php:258
 msgid "Password reset"
 msgstr ""
 
-#: classes/Setup.php:258
+#: classes/Setup.php:259
 msgid "Records when a password reset is done."
 msgstr ""
 
-#: classes/Setup.php:265
+#: classes/Setup.php:266
 msgid "Post trashed"
 msgstr ""
 
-#: classes/Setup.php:266
+#: classes/Setup.php:267
 msgid "Records when a post was moved into trash."
 msgstr ""
 
-#: classes/Setup.php:273
+#: classes/Setup.php:274
 msgid "Post published"
 msgstr ""
 
-#: classes/Setup.php:274
+#: classes/Setup.php:275
 msgid "Records when a post was published."
 msgstr ""
 
-#: classes/Setup.php:281
+#: classes/Setup.php:282
 msgid "Post unpublished"
 msgstr ""
 
-#: classes/Setup.php:282
+#: classes/Setup.php:283
 msgid ""
 "Records when a post was unpublished (moved out of the published status)."
 msgstr ""
 
-#: classes/Setup.php:289
+#: classes/Setup.php:290
 msgid "Settings update (WP Admin Audit)"
 msgstr ""
 
-#: classes/Setup.php:290
+#: classes/Setup.php:291
 msgid "Records when the WP Admin Audit settings were updated."
 msgstr ""
 
-#: classes/Setup.php:306
+#: classes/Setup.php:307
 msgid "Plugin installation"
 msgstr ""
 
-#: classes/Setup.php:307
+#: classes/Setup.php:308
 msgid "Records when a new plugin was installed."
 msgstr ""
 
-#: classes/Setup.php:314
+#: classes/Setup.php:315
 msgid "Plugin deletion"
 msgstr ""
 
-#: classes/Setup.php:315
+#: classes/Setup.php:316
 msgid "Records when a plugin was deleted."
 msgstr ""
 
-#: classes/Setup.php:322
+#: classes/Setup.php:323
 msgid "Plugin activation"
 msgstr ""
 
-#: classes/Setup.php:323
+#: classes/Setup.php:324
 msgid "Records when a plugin was activated."
 msgstr ""
 
-#: classes/Setup.php:330
+#: classes/Setup.php:331
 msgid "Plugin deactivation"
 msgstr ""
 
-#: classes/Setup.php:331
+#: classes/Setup.php:332
 msgid "Records when a plugin was deactivated."
 msgstr ""
 
-#: classes/Setup.php:338
+#: classes/Setup.php:339
 msgid "Plugin update"
 msgstr ""
 
-#: classes/Setup.php:339
+#: classes/Setup.php:340
 msgid "Records when a plugin was updated."
 msgstr ""
 
-#: classes/Setup.php:346
+#: classes/Setup.php:347
 msgid "Theme installation"
 msgstr ""
 
-#: classes/Setup.php:347
+#: classes/Setup.php:348
 msgid "Records when a theme was installed."
 msgstr ""
 
-#: classes/Setup.php:354
+#: classes/Setup.php:355
 msgid "Theme deletion"
 msgstr ""
 
-#: classes/Setup.php:355
+#: classes/Setup.php:356
 msgid "Records when a theme was deleted."
 msgstr ""
 
-#: classes/Setup.php:362
+#: classes/Setup.php:363
 msgid "Theme switch"
 msgstr ""
 
-#: classes/Setup.php:363
+#: classes/Setup.php:364
 msgid "Records when the theme was switched."
 msgstr ""
 
-#: classes/Setup.php:370
+#: classes/Setup.php:371
 msgid "Theme update"
 msgstr ""
 
-#: classes/Setup.php:371
+#: classes/Setup.php:372
 msgid "Records when a theme was updated."
 msgstr ""
 
-#: classes/Setup.php:378
+#: classes/Setup.php:379
 msgid "Core update"
 msgstr ""
 
-#: classes/Setup.php:379
+#: classes/Setup.php:380
 msgid "Records when WordPress was updated."
 msgstr ""
 
-#: classes/Setup.php:386
+#: classes/Setup.php:387
 msgid "Media creation"
 msgstr ""
 
-#: classes/Setup.php:387
+#: classes/Setup.php:388
 msgid "Records when a new media item was created."
 msgstr ""
 
-#: classes/Setup.php:394
+#: classes/Setup.php:395
 msgid "Media deletion"
 msgstr ""
 
-#: classes/Setup.php:395
+#: classes/Setup.php:396
 msgid "Records when a media item was deleted."
 msgstr ""
 
-#: classes/Setup.php:402
+#: classes/Setup.php:403
 msgid "Media update"
 msgstr ""
 
-#: classes/Setup.php:403
+#: classes/Setup.php:404
 msgid "Records when a media item was updated."
 msgstr ""
 
@@ -546,11 +546,11 @@ msgid_plural "%s items"
 msgstr[0] ""
 msgstr[1] ""
 
-#: classes/Views/BaseList.php:457
+#: classes/Views/BaseList.php:449
 msgid "Search"
 msgstr ""
 
-#: classes/Views/BaseList.php:496
+#: classes/Views/BaseList.php:490
 msgid "Search list..."
 msgstr ""
 
@@ -570,45 +570,50 @@ msgstr ""
 msgid "Events"
 msgstr ""
 
-#: classes/Views/Dashboard.php:42
+#: classes/Views/Dashboard.php:44
 #, php-format
-msgid "%s events since %s"
+msgid "%d events"
 msgstr ""
 
-#: classes/Views/Dashboard.php:58
+#: classes/Views/Dashboard.php:46
+#, php-format
+msgid "%d events since %s"
+msgstr ""
+
+#: classes/Views/Dashboard.php:63
 #, php-format
 msgid "%d total"
 msgstr ""
 
-#: classes/Views/Dashboard.php:58
+#: classes/Views/Dashboard.php:63
 #, php-format
 msgid "%d active"
 msgstr ""
 
-#: classes/Views/Dashboard.php:63
+#: classes/Views/Dashboard.php:68
 msgid "Status"
 msgstr ""
 
-#: classes/Views/Dashboard.php:70
+#: classes/Views/Dashboard.php:75
 #, php-format
 msgid "Version: %s"
 msgstr ""
 
-#: classes/Views/Dashboard.php:81
+#: classes/Views/Dashboard.php:86
 #, php-format
 msgid "new version available: %s"
 msgstr ""
 
-#: classes/Views/Dashboard.php:91
+#: classes/Views/Dashboard.php:96
 msgid "latest version"
 msgstr ""
 
-#: classes/Views/Dashboard.php:102 classes/Views/Info.php:150
+#: classes/Views/Dashboard.php:107 classes/Views/Info.php:149
 msgid "Logo"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:26
-msgid "System Diagnosis"
+#: classes/Views/Diagnosis.php:26 classes/Views/Info.php:145
+msgid "System diagnosis"
 msgstr ""
 
 #: classes/Views/Diagnosis.php:37 classes/Views/EventDetails.php:94
@@ -619,11 +624,11 @@ msgstr ""
 msgid "Operating system"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:53 classes/Views/Info.php:280
+#: classes/Views/Diagnosis.php:53 classes/Views/Info.php:279
 msgid "WordPress version"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:57 classes/Views/Info.php:276
+#: classes/Views/Diagnosis.php:57 classes/Views/Info.php:275
 msgid "PHP version"
 msgstr ""
 
@@ -814,95 +819,91 @@ msgstr ""
 msgid "There was a problem sending out the email"
 msgstr ""
 
-#: classes/Views/Info.php:138 classes/Views/Info.php:142
+#: classes/Views/Info.php:137 classes/Views/Info.php:141
 msgid "tab-1"
 msgstr ""
 
-#: classes/Views/Info.php:139 classes/Views/Info.php:155
+#: classes/Views/Info.php:138 classes/Views/Info.php:154
 msgid "tab-2"
 msgstr ""
 
-#: classes/Views/Info.php:139 classes/Views/Info.php:157
+#: classes/Views/Info.php:138 classes/Views/Info.php:156
 msgid "Documentation"
 msgstr ""
 
-#: classes/Views/Info.php:140 classes/Views/Info.php:162
+#: classes/Views/Info.php:139 classes/Views/Info.php:161
 msgid "tab-3"
 msgstr ""
 
-#: classes/Views/Info.php:140
+#: classes/Views/Info.php:139
 msgid "Support"
 msgstr ""
 
 #: classes/Views/Info.php:146
-msgid "System diagnosis"
-msgstr ""
-
-#: classes/Views/Info.php:147
 msgid "Open the system diagnosis"
 msgstr ""
 
-#: classes/Views/Info.php:158
+#: classes/Views/Info.php:157
 msgid "Coming soon"
 msgstr ""
 
-#: classes/Views/Info.php:165
+#: classes/Views/Info.php:164
 msgid "Get support"
 msgstr ""
 
-#: classes/Views/Info.php:166
+#: classes/Views/Info.php:165
 msgid "Join our beta testers"
 msgstr ""
 
-#: classes/Views/Info.php:167
+#: classes/Views/Info.php:166
 msgid "Have an idea for a new sensor?"
 msgstr ""
 
-#: classes/Views/Info.php:171
+#: classes/Views/Info.php:170
 msgid "Send message"
 msgstr ""
 
-#: classes/Views/Info.php:176
+#: classes/Views/Info.php:175
 msgid "Be among the first to know when our notification system is ready!"
 msgstr ""
 
-#: classes/Views/Info.php:179
+#: classes/Views/Info.php:178
 msgid "Be among the first to know about our upcoming features"
 msgstr ""
 
-#: classes/Views/Info.php:186
+#: classes/Views/Info.php:185
 msgid ""
 "Please add a good description in the message so that we know what you are "
 "looking for!"
 msgstr ""
 
-#: classes/Views/Info.php:196 classes/Views/Layouts/UserOutline.php:47
+#: classes/Views/Info.php:195 classes/Views/Layouts/UserOutline.php:47
 msgid "Name"
 msgstr ""
 
-#: classes/Views/Info.php:200 classes/Views/Layouts/UserOutline.php:51
+#: classes/Views/Info.php:199 classes/Views/Layouts/UserOutline.php:51
 msgid "Email"
 msgstr ""
 
-#: classes/Views/Info.php:206
+#: classes/Views/Info.php:205
 msgid "Subject"
 msgstr ""
 
-#: classes/Views/Info.php:212
+#: classes/Views/Info.php:211
 msgid "Message"
 msgstr ""
 
-#: classes/Views/Info.php:230
+#: classes/Views/Info.php:229
 msgid ""
 "If activated, the following information will be automatically inserted into "
 "your message to us"
 msgstr ""
 
-#: classes/Views/Info.php:233
+#: classes/Views/Info.php:232
 msgid "Include site URL"
 msgstr ""
 
-#: classes/Views/Info.php:234
+#: classes/Views/Info.php:233
 msgid "Include site details"
 msgstr ""
 
@@ -945,33 +946,33 @@ msgstr ""
 msgid "(deleted)"
 msgstr ""
 
-#: classes/Views/Layouts/EventDetailsBase.php:93
+#: classes/Views/Layouts/EventDetailsBase.php:94
 msgid "Field"
 msgstr ""
 
-#: classes/Views/Layouts/EventDetailsBase.php:94
+#: classes/Views/Layouts/EventDetailsBase.php:95
 #: classes/Views/Layouts/WADAEvent.php:24
 msgid "New value"
 msgstr ""
 
-#: classes/Views/Layouts/EventDetailsBase.php:95
+#: classes/Views/Layouts/EventDetailsBase.php:96
 #: classes/Views/Layouts/WADAEvent.php:25
 msgid "Prior value"
 msgstr ""
 
-#: classes/Views/Layouts/EventDetailsBase.php:147
+#: classes/Views/Layouts/EventDetailsBase.php:148
 msgid "User subject"
 msgstr ""
 
-#: classes/Views/Layouts/EventDetailsBase.php:152
+#: classes/Views/Layouts/EventDetailsBase.php:153
 msgid "Post subject"
 msgstr ""
 
-#: classes/Views/Layouts/EventDetailsBase.php:156 classes/Views/Sensors.php:22
+#: classes/Views/Layouts/EventDetailsBase.php:157 classes/Views/Sensors.php:22
 msgid "Sensor"
 msgstr ""
 
-#: classes/Views/Layouts/EventDetailsBase.php:161
+#: classes/Views/Layouts/EventDetailsBase.php:162
 msgid "Object data"
 msgstr ""
 
@@ -1306,7 +1307,7 @@ msgstr ""
 msgid "Active"
 msgstr ""
 
-#: classes/Views/Sensor.php:80 classes/Views/Settings.php:100
+#: classes/Views/Sensor.php:80 classes/Views/Settings.php:101
 msgid "Save changes"
 msgstr ""
 
@@ -1378,24 +1379,29 @@ msgstr ""
 msgid "Keep events for:"
 msgstr ""
 
-#: classes/Views/Settings.php:91
+#: classes/Views/Settings.php:90
+msgid ""
+"Determines how long the records should be kept in the event log (before they "
+"are deleted)"
+msgstr ""
+
+#: classes/Views/Settings.php:92
 msgid "Cleanup event log"
 msgstr ""
 
-#: wp-admin-audit.php:163
+#: wp-admin-audit.php:164
 msgid "Every 15 minutes"
 msgstr ""
 
-#: wp-admin-audit.php:167
+#: wp-admin-audit.php:168
 msgid "Every 5 minutes"
 msgstr ""
 
-#: wp-admin-audit.php:171
+#: wp-admin-audit.php:172
 msgid "Every minute"
 msgstr ""
 
 #. Plugin URI of the plugin/theme
-#. Author URI of the plugin/theme
 msgid "https://wpadminaudit.com/"
 msgstr ""
 

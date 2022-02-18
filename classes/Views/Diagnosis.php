@@ -23,7 +23,7 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
         $allSettings = WADA_Settings::getAllSettings(true);
     ?>
         <div class="wrap">
-            <h1><?php _e('System Diagnosis', 'wp-admin-audit') ?></h1>
+            <h1><?php _e('System diagnosis', 'wp-admin-audit') ?></h1>
             <form id="<?php echo self::VIEW_IDENTIFIER; ?>" method="post">
                 <?php wp_nonce_field(self::VIEW_IDENTIFIER); ?>
                 <input type="hidden" name="page" value="<?php echo esc_attr($this->getCurrentPage()); ?>" />
