@@ -32,7 +32,7 @@ class WADA_Settings
                 'title' => __('Checking this option will remove all WP Admin Audit related data, including your event log, configuration settings etc.', 'wp-admin-audit')
             ),
             self::DB_VERSION => (object) array(
-                'defaultVal' => '1.0.2.0',
+                'defaultVal' => '1.0.3.0',
                 'getMethod' => 'getDatabaseVersion',
                 'setMethod' => 'setDatabaseVersion',
                 'externalType' => 'string',

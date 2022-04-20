@@ -45,6 +45,7 @@ class WADA_Layout_PostEvent extends WADA_Layout_EventDetailsBase
                     $postTypeName = __('Post', 'wp-admin-audit');
             }
 
+            $additionalParams = array();
             switch($this->event->sensor_id){
                 case WADA_Sensor_Base::EVT_POST_CREATE:
                     $title = sprintf(__('%s ID %d was created', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
@@ -54,6 +55,7 @@ class WADA_Layout_PostEvent extends WADA_Layout_EventDetailsBase
                     break;
                 case WADA_Sensor_Base::EVT_POST_DELETE:
                     $title = sprintf(__('%s ID %d was deleted', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
+                    $additionalParams[] = 'ONLY_SINGLE_VALUE';
                     break;
                 case WADA_Sensor_Base::EVT_POST_TRASHED:
                     $title = sprintf(__('%s ID %d was trashed', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
@@ -67,7 +69,8 @@ class WADA_Layout_PostEvent extends WADA_Layout_EventDetailsBase
             }
 
             $specialInfoKeys = array(array('info_key' => 'POST_STATUS_TRANSITION', 'callback' => array($this, 'skipLine')));
-            $this->renderTitleAndDefaultEventInfos($title, $subtitle, $specialInfoKeys);
+
+            $this->renderTitleAndDefaultEventInfos($title, $subtitle, $specialInfoKeys, $additionalParams);
             ?>
         </div>
     <?php

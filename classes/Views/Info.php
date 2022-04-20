@@ -141,7 +141,7 @@ class WADA_View_Info extends WADA_View_BaseForm
             <div class="nav-tab-content<?php echo ( $tab === 'tab-1' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-<?php esc_attr_e( 'tab-1', 'wp-admin-audit' ); ?>">
                 <div>
                     <div style="float:left;width:50%;margin:0;">
-                        <h3><?php echo 'WP Admin Audit Free'; ?> <?php echo '1.0.2.0'; ?></h3>
+                        <h3><?php echo 'WP Admin Audit Free'; ?> <?php echo '1.0.3.0'; ?></h3>
                         <h4><?php _e('System diagnosis', 'wp-admim-audit'); ?></h4>
                         <a href="?page=wp-admin-audit-info&subpage=diagnosis"><strong><?php _e('Open the system diagnosis', 'wp-admin-audit'); ?></strong></a>
                     </div>
@@ -265,11 +265,7 @@ class WADA_View_Info extends WADA_View_BaseForm
             <tbody>
             <tr>
                 <th><?php echo esc_html(WADA_Version::getProductName()); ?></th>
-                <td><?php echo esc_html(WADA_Version::getProductVersion(true)); ?></td>
-            </tr>
-            <tr>
-                <th><?php _e('Database version', 'wp-admin-audit'); ?></th>
-                <td><?php echo esc_html(WADA_Settings::getDatabaseVersion()); ?></td>
+                <td><?php echo esc_html(WADA_Version::getProductVersion(true)); ?> (DB: <?php echo esc_html(WADA_Settings::getDatabaseVersion()); ?>)</td>
             </tr>
             <tr>
                 <th><?php _e('PHP version', 'wp-admin-audit'); ?></th>

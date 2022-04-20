@@ -52,6 +52,14 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
         return $innerHtml;
     }
 
+    protected function renderDefaultEventInfosRowWithSingleValue($field, $infoValue, $cssClassCurrent = '', $cassClassPrior = ''){
+        $innerHtml = '<tr>';
+        $innerHtml .= '<td class="label">' . esc_html($field) . '</td>';
+        $innerHtml .= '<td class="value curr-value ' . $cssClassCurrent . '">' . esc_html($infoValue) . '</td>';
+        $innerHtml .= '</tr>';
+        return $innerHtml;
+    }
+
     protected function skipLine($field, $infoValue, $priorValue){
         WADA_Log::debug('skipLine!');
         return ''; // told ya!
@@ -65,14 +73,14 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
         return $this->renderDefaultEventInfosRow($field, $infoValue, $priorValue, $cssClassCurrent);
     }
 
-    protected function renderTitleAndDefaultEventInfos($title, $subtitle, $specialInfoKeys = array()){
+    protected function renderTitleAndDefaultEventInfos($title, $subtitle, $specialInfoKeys = array(), $additionalParams = array()){
         WADA_Log::debug('renderTitleAndDefaultEventInfos');
         $html = '<h3>'.$title.'</h3><h4>'.$subtitle.'</h4>';
 
         if(!$this->event->infos || count($this->event->infos) == 0){
             $innerHtml = '';
         }else {
-            $innerHtml = $this->renderDefaultEventInfosTable($specialInfoKeys);
+            $innerHtml = $this->renderDefaultEventInfosTable($specialInfoKeys, $additionalParams);
         }
 
         echo wp_kses_post($html.$innerHtml);
@@ -83,17 +91,26 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
      * Example: array(
      * *            array( 'sensor_id' => 12, 'info_key'           => 'POST_STATUS_TRANSITION', 'callback' => ($this, 'skipLine') ),
      *              array( 'sensor_id' => 5,  'info_key_prefix'    => 'DEL_DATA_',              'callback' => ($this, 'renderDeletedLines') ),
+     * @param array $additionalParams
+     * Example: array(
+     *              'ONLY_SINGLE_VALUE'
+     * )
      * @return string
      */
-    protected function renderDefaultEventInfosTable($specialInfoKeys = array()){
+    protected function renderDefaultEventInfosTable($specialInfoKeys = array(), $additionalParams = array()){
         $innerHtml = '';
+        $onlySingleValue = in_array('ONLY_SINGLE_VALUE', $additionalParams);
         if($this->event && $this->event->infos){
             $innerHtml = '<table class="data">';
             $innerHtml .= '<tbody>';
             $innerHtml .= '<tr>';
             $innerHtml .= '<th class="label">' . esc_html(__('Field', 'wp-admin-audit')) . '</th>';
-            $innerHtml .= '<th class="label">' . esc_html(__('New value', 'wp-admin-audit')) . '</th>';
-            $innerHtml .= '<th class="label">' . esc_html(__('Prior value', 'wp-admin-audit')) . '</th>';
+            if($onlySingleValue){
+                $innerHtml .= '<th class="label">' . esc_html(__('Value', 'wp-admin-audit')) . '</th>';
+            }else {
+                $innerHtml .= '<th class="label">' . esc_html(__('New value', 'wp-admin-audit')) . '</th>';
+                $innerHtml .= '<th class="label">' . esc_html(__('Prior value', 'wp-admin-audit')) . '</th>';
+            }
             $innerHtml .= '</tr>';
             foreach ($this->event->infos as $info) {
                 $renderedInfo = false;
@@ -112,7 +129,11 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
                     }
                 }
                 if(!$renderedInfo) {
-                    $innerHtml .= $this->renderDefaultEventInfosRow($info->info_key, $info->info_value, $info->prior_value);
+                    if($onlySingleValue){
+                        $innerHtml .= $this->renderDefaultEventInfosRowWithSingleValue($info->info_key, $info->info_value);
+                    }else{
+                        $innerHtml .= $this->renderDefaultEventInfosRow($info->info_key, $info->info_value, $info->prior_value);
+                    }
                 }
             }
             $innerHtml .= '</tbody>';

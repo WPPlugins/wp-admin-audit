@@ -31,15 +31,11 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                     <tbody>
                     <tr>
                         <th><?php echo WADA_Version::getProductName(); ?></th>
-                        <td><?php echo WADA_Version::getProductVersion(true); ?></td>
+                        <td><?php echo WADA_Version::getProductVersion(true); ?> (DB: <?php echo WADA_Settings::getDatabaseVersion(); ?>)</td>
                     </tr>
                     <tr>
                         <th><?php _e('Site', 'wp-admin-audit'); ?></th>
                         <td><?php echo get_site_url(); ?></td>
-                    </tr>
-                    <tr>
-                        <th><?php _e('Database version', 'wp-admin-audit'); ?></th>
-                        <td><?php echo WADA_Settings::getDatabaseVersion(); ?></td>
                     </tr>
                     <tr>
                         <th><?php _e('Operating system', 'wp-admin-audit'); ?></th>

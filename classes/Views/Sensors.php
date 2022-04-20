@@ -116,6 +116,9 @@ class WADA_View_Sensors extends WADA_View_BaseList
     protected function getActiveFilterFromRequest($default = -1){
         $active = $default;
         if(array_key_exists('active', $_GET)){
+            if(trim(strval($_GET['active'])) === ''){
+                return $default;
+            }
             $active = intval($_GET['active']);
             if($active < -1){
                 $active = -1;
