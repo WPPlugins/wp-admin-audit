@@ -18,7 +18,7 @@ class WADA_Sensor_Plg_WADA extends WADA_Sensor_Base
         add_action('wp_admin_audit_sensor_status_change', array($this, 'onSensorStatusChange'), 10, 3);
         add_action('wpadminaudit_sensor_update', array($this, 'onSensorUpdate'), 10, 3);
         add_action('wpadminaudit_settings_update', array($this, 'onSettingsUpdate'), 10, 2);
-        WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
+        //WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
     }
 
     /**

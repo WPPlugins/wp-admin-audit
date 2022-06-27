@@ -20,7 +20,7 @@ class WADA_Sensor_Post extends WADA_Sensor_Base
         add_action('wp_insert_post', array($this, 'onPostInsert'), 10, 3);
         add_action('transition_post_status', array($this, 'onPostTransitionStatus'), 10, 3);
         add_action('delete_post', array($this, 'onPostDelete'), 10, 2);
-        WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
+        //WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
     }
 
     protected function getWP_PostAttributesToRecord(){

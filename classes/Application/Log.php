@@ -62,9 +62,12 @@ class WADA_Log
 
             if( self::loggingPossible() || self::isLoggingForced() ){
                 $logFile = fopen($logFileName, "a");
-                $msg = date("Y-m-d H:i:s") . ' ' . $requestId . ' ' . $level . ' ' . $msg;
-                fwrite($logFile, $msg . "\n"); //write to the file
-                return true;
+                if($logFile){
+                    $msg = date("Y-m-d H:i:s") . ' ' . $requestId . ' ' . $level . ' ' . $msg;
+                    if(fwrite($logFile, $msg . "\n") !== false){ //write to the file
+                        return true;
+                    }
+                }
             }
 
         }
@@ -75,28 +78,31 @@ class WADA_Log
         $installLogFile = self::getInstallLogFile();
         if( self::loggingPossible($installLogFile, false) ){
             $logFile = fopen($installLogFile, "a");
-            $msg = date("Y-m-d H:i:s") . ' ' . $level . ' ' . $msg;
-            fwrite($logFile, $msg . "\n"); //write to the file
-            return true;
+            if($logFile){
+                $msg = date("Y-m-d H:i:s") . ' ' . $level . ' ' . $msg;
+                if(fwrite($logFile, $msg . "\n") !== false){ //write to the file
+                    return true;
+                }
+            }
         }
         return false;
     }
 
     public static function warning($msg, $typeNr=0)
     {
-        self::log($msg, self::WARNING, $typeNr);
+        return self::log($msg, self::WARNING, $typeNr);
     }
     public static function error($msg, $typeNr=0)
     {
-        self::log($msg, self::ERROR, $typeNr);
+        return self::log($msg, self::ERROR, $typeNr);
     }
     public static function debug($msg, $typeNr=0)
     {
-        self::log($msg, self::DEBUG, $typeNr);
+        return self::log($msg, self::DEBUG, $typeNr);
     }
     public static function info($msg, $typeNr=0)
     {
-        self::log($msg, self::INFO, $typeNr);
+        return self::log($msg, self::INFO, $typeNr);
     }
 
     public static function getLoggingLevel($entryType){
@@ -264,18 +270,22 @@ class WADA_Log
 
         if (!file_exists($logFile)){
             $logFileHandler = fopen($logFile, "w");
-            if ( !fwrite($logFileHandler, $head . "\n") ) {
-                throw new RuntimeException('Cannot write to log file '.$logFile);
+            if($logFileHandler){
+                if (fwrite($logFileHandler, $head . "\n") === false) {
+                    throw new RuntimeException('Cannot write to log file ' . $logFile);
+                }
+                fclose($logFileHandler);
             }
-            fclose($logFileHandler);
         }
 
         if (!file_exists($installLogFile)){
             $logFileHandler = fopen($installLogFile, "w");
-            if ( !fwrite($logFileHandler, $head . "\n") ) {
-                throw new RuntimeException('Cannot write to log file '.$installLogFile);
+            if($logFileHandler){
+                if (fwrite($logFileHandler, $head . "\n") === false) {
+                    throw new RuntimeException('Cannot write to log file ' . $installLogFile);
+                }
+                fclose($logFileHandler);
             }
-            fclose($logFileHandler);
         }
     }
 }

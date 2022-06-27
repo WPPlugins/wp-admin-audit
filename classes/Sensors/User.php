@@ -22,7 +22,7 @@ class WADA_Sensor_User extends WADA_Sensor_Base
         add_action('profile_update', array($this, 'onUserUpdate'), 10, 3);
         add_action('delete_user', array($this, 'onUserDelete'), 10, 3);
         add_action('password_reset', array($this, 'onUserPasswordReset'), 10, 2);
-        WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
+        //WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
     }
 
     /**

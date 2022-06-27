@@ -11,13 +11,13 @@ if(!defined('ABSPATH')){
 class WADA_Version
 {
     const PT_NAME = 'WP Admin Audit Free';
-    const PT_DATE = 'April 2022';
+    const PT_DATE = 'June 2022';
 
     const PT_TOP = '1';
-    const PT_SUB = '0';
-    const PT_FIX = '3';
+    const PT_SUB = '1';
+    const PT_FIX = '0';
     const PT_BET = '-';
-    const PT_BLD = '21';
+    const PT_BLD = '23';
 
     const FT_RET_OCT    = '36';
     /*

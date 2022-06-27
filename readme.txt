@@ -1,8 +1,8 @@
 === WP Admin Audit ===
 Contributors: brandtoss
 Tags: activity log, admin activity report, audit log, audit trail, security audit log, security event log, security incident log, siem, wordpress admin tracking, wordpress admin monitoring
-Tested up to: 5.9
-Stable tag: 1.0.3.0
+Tested up to: 6.0
+Stable tag: 1.1.0.0
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,14 @@ WP Admin Audit focuses on actions done by administrators and actions done by use
 
 == Changelog ==
 
+= 1.1.0 =
+*Release Date - June 27th, 2022*
+
+*   New sensors: WP general/writing/reading/discussion/media/permalink/privacy settings
+*   New feature: discover & install (missed) sensors via diagnostics view
+*   Fix for diagnostics view: download and delete log file buttons now work
+*   Fix for statistics on dashboard
+
 = 1.0.3 =
 *Release Date - April 20th, 2022*
 
@@ -77,15 +85,11 @@ WP Admin Audit focuses on actions done by administrators and actions done by use
 
 
 == Upgrade Notice ==
+= 1.1.0 =
+New sensors for settings, install sensors via diagnostics view, bug fixes
+
 = 1.0.3 =
 Fix sorting functionality on sensor list view, UI improvements
 
 = 1.0.2 =
-Fix for even log retention period setting, German translation, UI improvements
-
-= 1.0.1 =
-Fix for install problem
-
-= 1.0.0 =
-Initial release
-
+Fix for event log retention period setting, German translation, UI improvements

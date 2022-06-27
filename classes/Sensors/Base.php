@@ -45,6 +45,13 @@ abstract class WADA_Sensor_Base
     const EVT_MEDIA_CREATE = 33;
     const EVT_MEDIA_DELETE = 34;
     const EVT_MEDIA_UPDATE = 35;
+    const EVT_SETTING_GENERAL_UPDATE = 36;
+    const EVT_SETTING_WRITING_UPDATE = 37;
+    const EVT_SETTING_READING_UPDATE = 38;
+    const EVT_SETTING_DISCUSSION_UPDATE = 39;
+    const EVT_SETTING_MEDIA_UPDATE = 40;
+    const EVT_SETTING_PERMALINK_UPDATE = 41;
+    const EVT_SETTING_PRIVACY_UPDATE = 42;
 
     const OBJ_TYPE_CORE_USER = 'WPU';
     const OBJ_TYPE_CORE_POST = 'WPP';
@@ -54,6 +61,7 @@ abstract class WADA_Sensor_Base
     const GRP_CORE = 'Core';
     const GRP_MEDIA = 'Media';
     const GRP_POST = 'Post';
+    const GRP_SETTING = 'Setting';
     const GRP_THEME = 'Theme';
     const GRP_USER = 'User';
     const GRP_PLUGIN = 'Plugin';

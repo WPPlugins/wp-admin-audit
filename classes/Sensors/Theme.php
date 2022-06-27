@@ -24,7 +24,7 @@ class WADA_Sensor_Theme extends WADA_Sensor_Base
         add_action('upgrader_process_complete', array($this, 'onThemeUpdate'), 10, 2);
         add_action('delete_theme', array($this, 'onThemeDeleteAttempt'));
         add_action('deleted_theme', array($this, 'onThemeDelete'), 10, 2);
-        WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
+        //WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
     }
 
     public function onAdminInit(){

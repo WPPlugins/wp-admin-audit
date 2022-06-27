@@ -43,19 +43,19 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
         return $default;
     }
 
-    protected function renderDefaultEventInfosRow($field, $infoValue, $priorValue, $cssClassCurrent = '', $cassClassPrior = ''){
+    protected function renderDefaultEventInfosRow($field, $infoValue, $priorValue, $cssClassCurrent = '', $cssClassPrior = '', $titleCurrent = '', $titlePrior = ''){
         $innerHtml = '<tr>';
         $innerHtml .= '<td class="label">' . esc_html($field) . '</td>';
-        $innerHtml .= '<td class="value curr-value ' . $cssClassCurrent . '">' . esc_html($infoValue) . '</td>';
-        $innerHtml .= '<td class="value prior-value ' . $cassClassPrior . '">' . esc_html($priorValue) . '</td>';
+        $innerHtml .= '<td class="value curr-value ' . $cssClassCurrent . '" title="'. esc_html($titleCurrent).'">' . esc_html($infoValue) . '</td>';
+        $innerHtml .= '<td class="value prior-value ' . $cssClassPrior . '" title="'. esc_html($titlePrior).'">' . esc_html($priorValue) . '</td>';
         $innerHtml .= '</tr>';
         return $innerHtml;
     }
 
-    protected function renderDefaultEventInfosRowWithSingleValue($field, $infoValue, $cssClassCurrent = '', $cassClassPrior = ''){
+    protected function renderDefaultEventInfosRowWithSingleValue($field, $infoValue, $cssClassCurrent = '', $titleCurrent = ''){
         $innerHtml = '<tr>';
         $innerHtml .= '<td class="label">' . esc_html($field) . '</td>';
-        $innerHtml .= '<td class="value curr-value ' . $cssClassCurrent . '">' . esc_html($infoValue) . '</td>';
+        $innerHtml .= '<td class="value curr-value ' . $cssClassCurrent . '" title="'. esc_html($titleCurrent).'">' . esc_html($infoValue) . '</td>';
         $innerHtml .= '</tr>';
         return $innerHtml;
     }
@@ -71,6 +71,22 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
         $priorValue = $infoValue;
         $infoValue = __('(deleted)', 'wp-admin-audit');
         return $this->renderDefaultEventInfosRow($field, $infoValue, $priorValue, $cssClassCurrent);
+    }
+
+    protected function renderBooleanValueLine($field, $infoValue, $priorValue){
+        $currTitle = $infoValue;
+        $priorTitle = $priorValue;
+        if($infoValue === '0' || $infoValue === '' || is_null($infoValue)){
+            $infoValue = __('No', 'wp-admin-audit');
+        }elseif($infoValue === '1'){
+            $infoValue = __('Yes', 'wp-admin-audit');
+        }
+        if($priorValue === '0' || $priorValue === '' || is_null($priorValue)){
+            $priorValue = __('No', 'wp-admin-audit');
+        }elseif($priorValue === '1'){
+            $priorValue = __('Yes', 'wp-admin-audit');
+        }
+        return $this->renderDefaultEventInfosRow($field, $infoValue, $priorValue, '', '', $currTitle, $priorTitle);
     }
 
     protected function renderTitleAndDefaultEventInfos($title, $subtitle, $specialInfoKeys = array(), $additionalParams = array()){
@@ -120,6 +136,11 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
                     $infoKeyPrefixMatch = (array_key_exists('info_key_prefix', $specialInfoKey) && (strpos($info->info_key , $specialInfoKey['info_key_prefix']) === 0));
 
                     if($sensorIdMatch && ($infoKeyMatch || $infoKeyPrefixMatch)){
+
+                        if($infoKeyMatch){
+                            $info->info_key = (array_key_exists('info_key_label', $specialInfoKey)) ? $specialInfoKey['info_key_label'] : $info->info_key;
+                        }
+
                         if(array_key_exists('callback', $specialInfoKey) && is_callable($specialInfoKey['callback'])){
                             WADA_Log::debug('going to execute: '.print_r($specialInfoKey['callback'], true));
                             $innerHtml .= call_user_func($specialInfoKey['callback'], $info->info_key, $info->info_value, $info->prior_value);
@@ -219,6 +240,15 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
             case WADA_Sensor_Base::EVT_POST_PUBLISHED:
             case WADA_Sensor_Base::EVT_POST_UNPUBLISHED:
                 $layout = new WADA_Layout_PostEvent($event);
+                break;
+            case WADA_Sensor_Base::EVT_SETTING_GENERAL_UPDATE:
+            case WADA_Sensor_Base::EVT_SETTING_WRITING_UPDATE:
+            case WADA_Sensor_Base::EVT_SETTING_READING_UPDATE:
+            case WADA_Sensor_Base::EVT_SETTING_DISCUSSION_UPDATE:
+            case WADA_Sensor_Base::EVT_SETTING_MEDIA_UPDATE:
+            case WADA_Sensor_Base::EVT_SETTING_PERMALINK_UPDATE:
+            case WADA_Sensor_Base::EVT_SETTING_PRIVACY_UPDATE:
+                $layout = new WADA_Layout_SettingEvent($event);
                 break;
             case WADA_Sensor_Base::EVT_USER_REGISTRATION:
             case WADA_Sensor_Base::EVT_USER_LOGIN:

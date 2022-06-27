@@ -176,6 +176,9 @@ class WADA_Model_Sensor extends WADA_Model_Base
             case WADA_Sensor_Base::GRP_POST:
                 $name = __('Post', 'wp-admin-audit');
                 break;
+            case WADA_Sensor_Base::GRP_SETTING:
+                $name = __('Setting', 'wp-admin-audit');
+                break;
             case WADA_Sensor_Base::GRP_THEME:
                 $name = __('Theme', 'wp-admin-audit');
                 break;

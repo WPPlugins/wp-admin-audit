@@ -17,7 +17,7 @@ class WADA_Sensor_Core extends WADA_Sensor_Base
 
     public function registerSensor(){
         add_action('upgrader_process_complete', array($this, 'onCoreUpdate'), 10, 2);
-        WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
+        //WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
     }
 
     /**

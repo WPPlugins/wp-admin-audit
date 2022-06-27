@@ -182,6 +182,7 @@
 table.form-table.wada-system-diagnosis th,
 table.form-table.wada-system-diagnosis td{
     padding:10px 10px 0px 0;
+    vertical-align: top;
 }
 
 table.form-table.wada-small-table th,

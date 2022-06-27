@@ -21,7 +21,7 @@ class WADA_Sensor_Media extends WADA_Sensor_Post
         add_action('attachment_updated', array($this, 'onEditMedia'), 10, 3);
         add_action('delete_attachment', array($this, 'onDeleteMedia'), 10, 2);
         add_filter('wp_handle_upload', array($this, 'recordUploadContext'), 10, 2);
-        WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
+        //WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
     }
 
     /**

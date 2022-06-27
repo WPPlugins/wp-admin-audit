@@ -32,7 +32,7 @@ class WADA_Setup
         $this->setupSensorsIfNeeded();
     }
 
-    protected function createTablesIfNotExisting(){
+    public function createTablesIfNotExisting(){
         WADA_Log::installLog('createTablesIfNotExisting');
         global $wpdb;
         $charsetCollate = $wpdb->get_charset_collate();
@@ -115,7 +115,7 @@ class WADA_Setup
         }
     }
 
-    protected function createIndexesIfNotExisting(){
+    public function createIndexesIfNotExisting(){
         $res = array();
         $res[] 	= WADA_Database::createIndexIfNotExists(
             WADA_Database::tbl_events(),
@@ -156,7 +156,7 @@ class WADA_Setup
         return $res;
     }
 
-    protected function setupStandardSettingsIfNeeded(){
+    public function setupStandardSettingsIfNeeded(){
         $settingsMetadata = WADA_Settings::getMetadataForAllSettings();
         //WADA_Log::installLog('setupStandardSettingsIfNeeded (all): '.print_r($settingsMetadata, true));
         foreach ($settingsMetadata as $settingId => $metadata) {
@@ -167,7 +167,7 @@ class WADA_Setup
         }
     }
 
-    protected function setupSensorsIfNeeded(){
+    public function setupSensorsIfNeeded(){
         if(!class_exists('WADA_Sensor_Base')){
             require_once('Sensors/Base.php');
         }
@@ -405,8 +405,64 @@ class WADA_Setup
             'event_group' => WADA_Sensor_Base::GRP_MEDIA,
             'event_category' => WADA_Sensor_Base::CAT_CORE
         ];
+        $sensors[WADA_Sensor_Base::EVT_SETTING_GENERAL_UPDATE] = ['id' => WADA_Sensor_Base::EVT_SETTING_GENERAL_UPDATE,
+            'severity' => 4,
+            'active' => 1,
+            'name' => __('General settings update', 'wp-admin-audit'),
+            'description' => __('Records when the WordPress general settings were updated.', 'wp-admin-audit'),
+            'event_group' => WADA_Sensor_Base::GRP_SETTING,
+            'event_category' => WADA_Sensor_Base::CAT_CORE
+        ];
+        $sensors[WADA_Sensor_Base::EVT_SETTING_WRITING_UPDATE] = ['id' => WADA_Sensor_Base::EVT_SETTING_WRITING_UPDATE,
+            'severity' => 4,
+            'active' => 1,
+            'name' => __('Writing settings update', 'wp-admin-audit'),
+            'description' => __('Records when the WordPress writing settings were updated.', 'wp-admin-audit'),
+            'event_group' => WADA_Sensor_Base::GRP_SETTING,
+            'event_category' => WADA_Sensor_Base::CAT_CORE
+        ];
+        $sensors[WADA_Sensor_Base::EVT_SETTING_READING_UPDATE] = ['id' => WADA_Sensor_Base::EVT_SETTING_READING_UPDATE,
+            'severity' => 4,
+            'active' => 1,
+            'name' => __('Reading settings update', 'wp-admin-audit'),
+            'description' => __('Records when the WordPress reading settings were updated.', 'wp-admin-audit'),
+            'event_group' => WADA_Sensor_Base::GRP_SETTING,
+            'event_category' => WADA_Sensor_Base::CAT_CORE
+        ];
+        $sensors[WADA_Sensor_Base::EVT_SETTING_DISCUSSION_UPDATE] = ['id' => WADA_Sensor_Base::EVT_SETTING_DISCUSSION_UPDATE,
+            'severity' => 4,
+            'active' => 1,
+            'name' => __('Discussion settings update', 'wp-admin-audit'),
+            'description' => __('Records when the WordPress discussion settings were updated.', 'wp-admin-audit'),
+            'event_group' => WADA_Sensor_Base::GRP_SETTING,
+            'event_category' => WADA_Sensor_Base::CAT_CORE
+        ];
+        $sensors[WADA_Sensor_Base::EVT_SETTING_MEDIA_UPDATE] = ['id' => WADA_Sensor_Base::EVT_SETTING_MEDIA_UPDATE,
+            'severity' => 4,
+            'active' => 1,
+            'name' => __('Media settings update', 'wp-admin-audit'),
+            'description' => __('Records when the WordPress media settings were updated.', 'wp-admin-audit'),
+            'event_group' => WADA_Sensor_Base::GRP_SETTING,
+            'event_category' => WADA_Sensor_Base::CAT_CORE
+        ];
+        $sensors[WADA_Sensor_Base::EVT_SETTING_PERMALINK_UPDATE] = ['id' => WADA_Sensor_Base::EVT_SETTING_PERMALINK_UPDATE,
+            'severity' => 4,
+            'active' => 1,
+            'name' => __('Permalink settings update', 'wp-admin-audit'),
+            'description' => __('Records when the WordPress permalink settings were updated.', 'wp-admin-audit'),
+            'event_group' => WADA_Sensor_Base::GRP_SETTING,
+            'event_category' => WADA_Sensor_Base::CAT_CORE
+        ];
+        $sensors[WADA_Sensor_Base::EVT_SETTING_PRIVACY_UPDATE] = ['id' => WADA_Sensor_Base::EVT_SETTING_PRIVACY_UPDATE,
+            'severity' => 4,
+            'active' => 1,
+            'name' => __('Privacy settings update', 'wp-admin-audit'),
+            'description' => __('Records when the WordPress privacy settings were updated.', 'wp-admin-audit'),
+            'event_group' => WADA_Sensor_Base::GRP_SETTING,
+            'event_category' => WADA_Sensor_Base::CAT_CORE
+        ];
 
-        self::addSensorsToDatabase($sensors);
+        return self::addSensorsToDatabase($sensors);
     }
 
     public static function addSensorsToDatabase($sensors){
@@ -417,6 +473,7 @@ class WADA_Setup
         $checkQuery .= 'WHERE sen.id IS NULL AND sensor_catalog.sensor_id > 0';
         //WADA_Log::installLog('addSensorsToDatabase: '.$checkQuery);
 
+        $nrSensorsAdded = 0;
         $sensorToAdd = $wpdb->get_results($checkQuery, ARRAY_A);
         if(count($sensorToAdd)>0) {
             WADA_Log::installLog('addSensorsToDatabase #sensors to add: '.count($sensorToAdd));
@@ -436,18 +493,20 @@ class WADA_Setup
                         WADA_Log::installLog('addSensorsToDatabase Failed to create sensor ' . $sensorId . ', error from model: '.$sensorModel->_last_error);
                     } else {
                         WADA_Log::installLog('addSensorsToDatabase Added sensor ' . $sensorId);
+                        $nrSensorsAdded++;
                     }
                 }
             }
         }else{
             WADA_Log::installLog('addSensorsToDatabase All sensors in DB, nothing new to add');
         }
+        return $nrSensorsAdded;
     }
 
 
     protected function runUpdatesAndMigrations(){
         WADA_Log::installLog('runUpdatesAndMigrations');
-        $currentVersion = '1.0.3.0';
+        $currentVersion = '1.1.0.0';
         $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
         $dbVersion = WADA_Settings::getDatabaseVersion('1.0.0');
 

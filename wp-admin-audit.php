@@ -3,8 +3,9 @@
  * Plugin Name: WP Admin Audit
  * Plugin URI: https://wpadminaudit.com/
  * Description: Monitor the security relevant activities on your site and get notified when something out of the usual is happening. Browse the event log to find out who did what at which time.
- * Version: 1.0.3.0
+ * Version: 1.1.0.0
  * Author: brandtoss
+ * Author URI: https://wpadminaudit.com/
  * License: GPL2
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
  * Requires at least: 5.3
@@ -34,7 +35,7 @@
 if ( ! class_exists( 'WpAdminAudit' ) ) {
     class WpAdminAudit
     {
-        public $version = '1.0.3.0';
+        public $version = '1.1.0.0';
         protected $eventListener;
 
         public function __construct()
@@ -53,7 +54,7 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
 
         protected static function errorLog($msg){
             if(self::isHeartbeatRequest()) return;
-            //$requestId = sprintf("%08x", abs(crc32($_SERVER['REMOTE_ADDR'] . $_SERVER['REQUEST_TIME'] . $_SERVER['REMOTE_PORT'])));
+            $requestId = sprintf("%08x", abs(crc32($_SERVER['REMOTE_ADDR'] . $_SERVER['REQUEST_TIME'] . $_SERVER['REMOTE_PORT'])));
             //error_log($requestId."\t".$msg);
         }
 
@@ -71,12 +72,12 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
                 return; // do not set up in that scenario
             }
 
-            /*
+
             // Find out what kind of fun WP was having
-            add_action ( 'shutdown', function() {
-                self::errorLog('WP->shutdown actions: '.print_r($GLOBALS['wp_actions'], true));
-            } );
-            */
+            //add_action ( 'shutdown', function() {
+            //    self::errorLog('WP->shutdown actions: '.print_r($GLOBALS['wp_actions'], true));
+            //} );
+
 
             if(!self::onFrontend() || (is_user_logged_in() && self::isRequestForRestAPI())){
                 self::errorLog('Go ahead');
@@ -88,6 +89,27 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
                 }
             }else{
                 self::errorLog('Skip WADA setup because Frontend: '.(self::onFrontend() ? 'y':'n').', Logged in: '.(is_user_logged_in() ? 'y':'n').', Rest API: '.(self::isRequestForRestAPI()?'y':'n'));
+            }
+
+            if ( isset( $_GET['wada_download'] ) && (sanitize_text_field($_GET['wada_download']) === "wada.log")) {
+                if(!check_admin_referer('wada_dwl_log')){
+                    die('Not allowed to download attachment');
+                }
+                $filePath = WADA_Log::getLogFile();
+                $fileName = 'wada.log';
+
+                header('Content-Description: File Transfer');
+                header('Content-Type: application/octet-stream');
+                header('Content-Disposition: attachment; filename="' . rawurldecode( $fileName ) . '"' );
+                header('Content-Transfer-Encoding: binary' );
+                header('Expires: 0');
+                header('Cache-Control: must-revalidate, post-check=0, pre-check=0' );
+                header('Pragma: public' );
+                header('Content-Length: ' . filesize( $filePath ) );
+                ob_clean();
+                flush();
+                readfile( $filePath );
+                exit;
             }
         }
 
@@ -122,6 +144,8 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
 
             add_action( 'wp_admin_audit_maintenance', array( 'WADA_Maintenance', 'scheduledRun' ) );
 
+            add_action( 'wp_ajax__wada_ajax_delete_log', array($this, 'doAjaxRouting') );
+            add_action( 'wp_ajax__wada_ajax_discover_install_sensors', array($this, 'doAjaxRouting') );
             add_action( 'wp_ajax__wada_ajax_events_list', array($this, 'doAjaxRouting') );
             add_action( 'wp_ajax__wada_ajax_sensors_list', array($this, 'doAjaxRouting') );
             add_action( 'wp_ajax__wada_ajax_sensors_status_toggle', array($this, 'doAjaxRouting') );
@@ -146,6 +170,14 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
                 case '_wada_ajax_cleanup_event_log':
                     $view = new WADA_View_Settings();
                     $view->cleanupEventLogAjaxResponse(); // will exit execution w/ die()
+                    break;
+                case '_wada_ajax_discover_install_sensors':
+                    $view = new WADA_View_Diagnosis();
+                    $view->discoverInstallSensorsAjaxResponse(); // will exit execution w/ die()
+                    break;
+                case '_wada_ajax_delete_log':
+                    $view = new WADA_View_Diagnosis();
+                    $view->deleteLogAjaxResponse(); // will exit execution w/ die()
                     break;
                 default:
                     WADA_Log::warning('doAjaxRouting action unknown: '.$action);
@@ -255,6 +287,9 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
             /*  */
             return false;
         }
+
+
+
 
 
     }

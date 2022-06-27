@@ -141,7 +141,7 @@ class WADA_View_Info extends WADA_View_BaseForm
             <div class="nav-tab-content<?php echo ( $tab === 'tab-1' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-<?php esc_attr_e( 'tab-1', 'wp-admin-audit' ); ?>">
                 <div>
                     <div style="float:left;width:50%;margin:0;">
-                        <h3><?php echo 'WP Admin Audit Free'; ?> <?php echo '1.0.3.0'; ?></h3>
+                        <h3><?php echo 'WP Admin Audit Free'; ?> <?php echo '1.1.0.0'; ?></h3>
                         <h4><?php _e('System diagnosis', 'wp-admim-audit'); ?></h4>
                         <a href="?page=wp-admin-audit-info&subpage=diagnosis"><strong><?php _e('Open the system diagnosis', 'wp-admin-audit'); ?></strong></a>
                     </div>
@@ -154,7 +154,9 @@ class WADA_View_Info extends WADA_View_BaseForm
             <div class="nav-tab-content<?php echo ( $tab === 'tab-2' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-<?php esc_attr_e( 'tab-2', 'wp-admin-audit' ); ?>">
                 <div>
                     <h3><?php esc_html_e( 'Documentation', 'wp-admin-audit' ); ?></h3>
-                    <div><?php esc_html_e( 'Coming soon', 'wp-admin-audit' ); ?></div>
+                    <p><?php _e('Find the documentation at our website'); ?>:</p>
+                    <p><a href="https://wpadminaudit.com/documentation" target="_blank"><strong>https://wpadminaudit.com/documentation</strong></a></p>
+
                 </div>
             </div>
 

@@ -40,10 +40,12 @@ class WADA_View_Dashboard extends WADA_View_BaseForm
                             <h3><?php _e('Events', 'wp-admin-audit'); ?></h3>
                             <ul>
                                 <li><?php
-                                    if(!isset($this->_stats['first_event']) || $this->_stats['first_event']||!property_exists('date_wp')){
-                                        echo sprintf(__('%d events', 'wp-admin-audit'), ('<span class="wada-db-stat-cr">' . $this->_stats['general_events']->totalEvents . '</span>'));
+                                    $nrEventsStr = ('<span class="wada-db-stat-cr">' . $this->_stats['general_events']->totalEvents . '</span>');
+                                    if(!isset($this->_stats['first_event']) || !$this->_stats['first_event'] || !property_exists($this->_stats['first_event'], 'date_wp')){
+                                        echo sprintf(__('%s events', 'wp-admin-audit'), $nrEventsStr);
                                     }else {
-                                        echo sprintf(__('%d events since %s', 'wp-admin-audit'), ('<span class="wada-db-stat-cr">' . $this->_stats['general_events']->totalEvents . '</span>'), $this->_stats['first_event']->date_wp);
+                                        $firstEventDateStr = $this->_stats['first_event']->date_wp;
+                                        echo sprintf(__('%s events since %s', 'wp-admin-audit'), $nrEventsStr, $firstEventDateStr);
                                     }?></li>
                                 <?php foreach($this->_stats['general_events']->bySeverityLevel AS $sevLevel):
                                     if($sevLevel->count == 0) continue; // skip zero entries ?>

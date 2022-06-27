@@ -114,7 +114,7 @@ class WADA_View_Events extends WADA_View_BaseList
         $eventGroupFilter->options = array('use_optgroup'=>true);
 
         $filterControls[] = $eventGroupFilter;
-        WADA_Log::debug('getFilterControls: '.print_r($filterControls, true));
+        // WADA_Log::debug('getFilterControls: '.print_r($filterControls, true));
 
         return $filterControls;
     }

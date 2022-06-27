@@ -25,7 +25,7 @@ class WADA_Sensor_Plugin extends WADA_Sensor_Base
         add_action('deactivated_plugin', array($this, 'onPluginDeactivate'), 10, 2);
         add_action('delete_plugin', array($this, 'onPluginDeleteAttempt'));
         add_action('deleted_plugin', array($this, 'onPluginDelete'), 10, 2);
-        WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
+        //WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
     }
 
     public function onAdminInit(){
