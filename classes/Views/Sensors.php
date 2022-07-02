@@ -306,6 +306,7 @@ class WADA_View_Sensors extends WADA_View_BaseList
         echo '<i>'.esc_html(__('Is an event critical to you missing?', 'wp-admin-audit')).'</i>';
         echo ' <a href="'.admin_url('/admin.php?page=wp-admin-audit-info&tab=tab-3&mode=sensor').'">'.esc_html(__('Let us know!', 'wp-admin-audit')).'</a>';
         echo '</div>';
+        parent::displayAfterList();
     }
 
     public function no_items() {

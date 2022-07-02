@@ -15,7 +15,6 @@ class WADA_View_Notifications extends WADA_View_BaseForm
     protected function handleFormSubmissions(){
         if(isset($_POST['submit'])){
             check_admin_referer(self::VIEW_IDENTIFIER);
-            wp_redirect(admin_url( '/admin.php?page=wp-admin-audit-info&tab=tab-3&mode=beta&src=notifications' ));
         }
     }
 
@@ -41,7 +40,7 @@ class WADA_View_Notifications extends WADA_View_BaseForm
                         <p><?php _e('Before we roll out the notifications to everyone, we want to do a round of testing with a group of enthusiastic beta testers.', 'wp-admin-audit'); ?></p>
                         <p><em><?php _e('Are you in?', 'wp-admin-audit'); ?></em></p>
                     </div>
-                    <p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="<?php esc_attr_e('Yes, let me know once it is ready for testing!', 'wp-admin-audit'); ?>"></p>
+                    <p class="submit"><a href="<?php echo admin_url( 'admin.php?page=wp-admin-audit-info&tab=tab-3&mode=beta&src=notifications' );?>" class="button button-primary"><?php esc_attr_e('Yes, let me know once it is ready for testing!', 'wp-admin-audit'); ?></a></p>
                 </div>
             </form>
         </div>

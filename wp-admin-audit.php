@@ -3,7 +3,7 @@
  * Plugin Name: WP Admin Audit
  * Plugin URI: https://wpadminaudit.com/
  * Description: Monitor the security relevant activities on your site and get notified when something out of the usual is happening. Browse the event log to find out who did what at which time.
- * Version: 1.1.0.0
+ * Version: 1.1.1.0
  * Author: brandtoss
  * Author URI: https://wpadminaudit.com/
  * License: GPL2
@@ -35,7 +35,7 @@
 if ( ! class_exists( 'WpAdminAudit' ) ) {
     class WpAdminAudit
     {
-        public $version = '1.1.0.0';
+        public $version = '1.1.1.0';
         protected $eventListener;
 
         public function __construct()
@@ -83,6 +83,7 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
                 self::errorLog('Go ahead');
                 $this->loadPluginDependencies();
                 $this->setupHooksAndFilters();
+                $this->completePendingUpdates();
 
                 if (did_action('init')){
                     $this->initWADA();
@@ -115,6 +116,7 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
 
         public function loadPluginDependencies(){
             require_once 'classes/Constants.php';
+            require_once 'classes/Setup.php';
             require_once 'classes/Application/Database.php';
             require_once 'classes/Application/EventListener.php';
             require_once 'classes/Application/Log.php';
@@ -147,9 +149,18 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
             add_action( 'wp_ajax__wada_ajax_delete_log', array($this, 'doAjaxRouting') );
             add_action( 'wp_ajax__wada_ajax_discover_install_sensors', array($this, 'doAjaxRouting') );
             add_action( 'wp_ajax__wada_ajax_events_list', array($this, 'doAjaxRouting') );
+            add_action( 'wp_ajax__wada_ajax_events_csv_export', array($this, 'doAjaxRouting') );
             add_action( 'wp_ajax__wada_ajax_sensors_list', array($this, 'doAjaxRouting') );
             add_action( 'wp_ajax__wada_ajax_sensors_status_toggle', array($this, 'doAjaxRouting') );
             add_action( 'wp_ajax__wada_ajax_cleanup_event_log', array($this, 'doAjaxRouting') );
+        }
+
+        public function completePendingUpdates(){
+            $setup = new WADA_Setup();
+            if($setup->isDatabaseUpdateNeeded()){
+                WADA_Log::info('completePendingUpdates');
+                $setup->installOrUpdate();
+            }
         }
 
         public function doAjaxRouting(){
@@ -159,6 +170,10 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
             switch($action){
                 case '_wada_ajax_events_list':
                     $view = new WADA_View_Events();
+                    break;
+                case '_wada_ajax_events_csv_export':
+                    $view = new WADA_View_Events();
+                    $view->csvExportAjaxResponse(); // will exit execution w/ die()
                     break;
                 case '_wada_ajax_sensors_list':
                     $view = new WADA_View_Sensors();
@@ -233,9 +248,11 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
             self::errorLog('initWADA');
             do_action( 'wp_admin_audit_loaded_pre_sensors', $this );
             //WADA_Log::info('initWADA hey hey');
-            $eventListener = new WADA_EventListener();
-            $this->eventListener = $eventListener;
-            $this->eventListener->startListening();
+            if(class_exists('WADA_EventListener')) {
+                $eventListener = new WADA_EventListener();
+                $this->eventListener = $eventListener;
+                $this->eventListener->startListening();
+            }
             // Done initializing, tell whoever is interested
             do_action( 'wp_admin_audit_loaded_post_sensors', $this );
         }
@@ -245,7 +262,6 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
         }
 
         public function installWADA(){
-            require_once 'classes/Setup.php';
             $setup = new WADA_Setup();
             $setup->installOrUpdate();
         }

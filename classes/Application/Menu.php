@@ -24,6 +24,7 @@ class WADA_Menu
         /* Based on icon-only.svg from WADA logo set */
         $iconBase64 = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTEuODM5IiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KCiA8Zz4KICA8dGl0bGU+TGF5ZXIgMTwvdGl0bGU+CiAgPHBhdGggaWQ9InN2Z18xIiBkPSJtNDUuOTcyNjQsMGw0My4wMjczNiwyNC44MzA1NWwwLDQ5LjYzMTc3bC00Mi45NDMzMiwyNC44MzA1NWwtNDMuMDI5MzIsLTI0LjgwMzE4bC0wLjAyNzM2LC00OS42MzE3N2w0Mi45NzI2NCwtMjQuODU3OTF6bTAuMDI3MzYsMTQuNTE4MzZsLTMwLjQzMjI3LDE3LjU4NTA1bDAsMzUuMTcyMDVsMzAuNDg4OTYsMTcuNTgzMDlsMzAuNDAyOTYsLTE3LjYxMDQ1bC0wLjAyNzM2LC0zNS4xNzAwOWwtMzAuNDMyMjcsLTE3LjU1OTY0em0tMC4wMDE5NSwxMC41NjA0MWwyMS4zMTgyMywxMi4zMTc1NWwwLDI0LjU1MTA1bC0yMS4zMTgyMywxMi4zMTc1NWwtMjEuMjkwODYsLTEyLjI5MDE4bC0wLjAyOTMyLC0yNC41Nzg0MWwyMS4zMjIxNCwtMTIuMzE5NWwtMC4wMDE5NSwwLjAwMTk1eiIgZmlsbC1ydWxlPSJldmVub2RkIiBmaWxsPSJjdXJyZW50Q29sb3IiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIvPgogPC9nPgo8L3N2Zz4=';
 
+       // TODO MAKE SLUG FLEXIBLE
         $pageTitleSuffix =  ' - ' . __('WP Admin Audit', 'wp-admin-audit');
         $mainPageHookSuffix = add_menu_page(
             __( 'WP Admin Audit', 'wp-admin-audit' ),
@@ -91,13 +92,6 @@ class WADA_Menu
     }
 
     public static function loadScreenOptions_eventsPage(){
-        $option = 'per_page';
-        $args   = array(
-            'label'   => __('Items per page', 'wada-admin-audit'),
-            'default' => 50,
-            'option'  => 'edit_post_per_page'
-        );
-        add_screen_option( $option, $args );
     }
 
     public static function loadScreenOptions_sensorsPage(){
@@ -169,7 +163,7 @@ class WADA_Menu
         }
 
         if($includeAdminStyles){
-            WADA_Log::debug('adminAssets Include admin styles (page'.$page.')');
+            WADA_Log::debug('adminAssets Include admin styles (page: '.$page.')');
             $assetsUrl = trailingslashit( plugins_url('wp-admin-audit') );
             wp_register_style('wada_admin_style', $assetsUrl . 'assets/css/wada.admin.css');
             wp_register_style('wada_toggle_style', $assetsUrl . 'assets/css/wada.toggle.css');
@@ -179,6 +173,9 @@ class WADA_Menu
             switch($page){
                 case 'wp-admin-audit-info':
                     WADA_ScriptUtils::loadTabs();
+                    break;
+                case 'wp-admin-audit-events':
+                    add_thickbox(); // for modal (used for CSV export)
                     break;
             }
         }

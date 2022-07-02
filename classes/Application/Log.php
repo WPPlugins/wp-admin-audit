@@ -31,6 +31,7 @@ class WADA_Log
             return true; // do not log anything DEBUG during heartbeat requests
         }
 
+        // TODO MAKE SLUG FLEXIBLE
         $logFileName = WP_PLUGIN_DIR."/wp-admin-audit/log/wada.log.php";
 
         try{
@@ -168,6 +169,7 @@ class WADA_Log
     }
 
     public static function getLogFileFolder(){
+        // TODO MAKE SLUG FLEXIBLE
         return WP_PLUGIN_DIR."/wp-admin-audit/log/";
     }
 

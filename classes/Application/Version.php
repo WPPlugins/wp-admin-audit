@@ -11,15 +11,16 @@ if(!defined('ABSPATH')){
 class WADA_Version
 {
     const PT_NAME = 'WP Admin Audit Free';
-    const PT_DATE = 'June 2022';
+    const PT_DATE = 'July 2022';
 
     const PT_TOP = '1';
     const PT_SUB = '1';
-    const PT_FIX = '0';
+    const PT_FIX = '1';
     const PT_BET = '-';
-    const PT_BLD = '23';
+    const PT_BLD = '35';
 
     const FT_RET_OCT    = '36';
+    const FT_CSV_EXP    = 'yeah';
     /*
     const FT_MLT_OCT    = '##V_MAX_MAILING_LISTS_OCT##';
     const FT_CAPTCHA    = '##V_CAPTCHA_PROTECTION##';
@@ -45,6 +46,7 @@ class WADA_Version
     const UD_LINK = 'https://wpadminaudit.com/upgrade/startup?utm_source=wada&utm_medium=upgrade&utm_campaign=intro';
     
     const FT_ID_RET = 'MAX_RET';
+    const FT_ID_CSV_EXP = 'CSV_EXP';
     /*
     const FT_ID_MLT = 'MAX_MLT';
     const FT_ID_CAPTCHA = 'CAPTCHA';
@@ -69,6 +71,7 @@ class WADA_Version
     public static function getFtMap(){
         $ftMap = array();
         $ftMap[self::FT_ID_RET]      = octdec(self::FT_RET_OCT);
+        $ftMap[self::FT_ID_CSV_EXP]  = (self::FT_CSV_EXP === 'true');
         /*
         $ftMap[self::FT_ID_MLT]      = octdec(self::FT_MLT_OCT);
         $ftMap[self::FT_ID_CAPTCHA]  = (self::FT_CAPTCHA === 'true');
@@ -90,7 +93,9 @@ class WADA_Version
     }
     
     public static function getMinV4Ft($ft){
-        $ftMap[self::FT_ID_RET]      = null;/*
+        $ftMap[self::FT_ID_RET]      = null;
+        $ftMap[self::FT_ID_CSV_EXP]  = self::UD_OPT_1;
+        /*
         $ftMap[self::FT_ID_MLT]      = null;
         $ftMap[self::FT_ID_CAPTCHA]  = self::UD_OPT_1;
         $ftMap[self::FT_ID_D_FOOTER] = self::UD_OPT_1;

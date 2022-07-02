@@ -78,7 +78,7 @@ class WADA_View_Settings extends WADA_View_BaseForm
                 <table class="form-table">
                     <tbody>
                     <tr>
-                        <th scope="row"><label><?php echo esc_html($periodNumMeta->label); echo ($lt ? ' <br/><em class="wada-greyed-out">'.sprintf(__('Maximum', 'wp-admin-audit').': '.__('%d days', 'wp-admin-audit'), intval($maxRetention)).'</em>' : ''); ?></label></th>
+                        <th scope="row"><label><?php echo esc_html($periodNumMeta->label); echo ($lt ? ' <br/><em class="wada-greyed-out" title="'.esc_attr('You need to upgrade your WP Admin Audit product edition to get a higher or unlimited retention period', 'wp-admin-audit').'">'.sprintf(__('Maximum', 'wp-admin-audit').': '.__('%d days', 'wp-admin-audit'), intval($maxRetention)).'</em>' : ''); ?></label></th>
                         <td><fieldset><?php
                             WADA_HtmlUtils::boolToggleField('unlimited_retention', __('Keep event log indefinitely', 'wp-admin-audit'), $retentionPeriodNum == 0, ($lt ? array('input_class' => 'wada-hidden', 'label_class' => 'wada-hidden') : array()));
                             ?></fieldset><fieldset class="limited_retention"><label><?php _e('Keep events for:', 'wp-admin-audit'); ?></label><?php

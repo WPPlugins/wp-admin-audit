@@ -73,6 +73,8 @@ class WADA_View_Dashboard extends WADA_View_BaseForm
                                     $currentVersion = WADA_Version::getProductVersion();
                                     $update_plugins = get_site_transient( 'update_plugins' );
                                     //WADA_Log::debug('Dashboard update_plugins: '.print_r($update_plugins, true));
+
+                                    // TODO MAKE SLUG FLEXIBLE
                                     $wadaSlug = 'wp-admin-audit/wp-admin-audit.php';
                                     $versionStr = sprintf(__('Version: %s', 'wp-admin-audit'), $currentVersion);
                                     $htmlPrefix = '';

@@ -65,6 +65,29 @@
     list-style:initial !important;
 }
 
+.wada-ui-button i.dashicons:before{
+    display: inline-block;
+    vertical-align: middle;
+}
+
+.wada-csv-export .button-list button{
+    display: flex;
+    width:85%;
+    height:30px;
+    margin:10px auto;
+}
+
+.wada-csv-export .button-list button:hover{
+    cursor:pointer;
+}
+
+.wada-csv-export .button-list button span.spinner{
+    margin: auto auto;
+}
+
+.wada-csv-export .button-list button span.wada-button-text{
+    margin: auto auto;
+}
 
 .wada-ul li{
     margin-left:20px;
@@ -135,6 +158,15 @@
     }
 }
 
+@media only screen and (max-width: 782px){
+    .wada-admin-table-per-page{
+        float:none !important;
+        clear:both;
+        width:100%;
+        text-align: center;
+    }
+}
+
 @media only screen and (max-width: 870px){
     .wada-welcome-panel.wada-dashboard .wada-welcome-panel-column li{
         display:list-item !important;
@@ -147,6 +179,10 @@
     top: 10px;
     right: 10px;
     padding: 10px 15px 10px 21px;
+}
+
+.wada-admin-table-per-page{
+    float:left;
 }
 
 .wada-version-status .wada-version-status-update-available{

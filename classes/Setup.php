@@ -503,22 +503,40 @@ class WADA_Setup
         return $nrSensorsAdded;
     }
 
+    protected function getCurrentDatabaseVersion(){
+        $currentVersion = '1.1.1.0';
+        return implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
+    }
+
+    public function isDatabaseUpdateNeeded(){
+        $dbVersion = WADA_Settings::getDatabaseVersion('1.0.0');
+        $currentVersion = $this->getCurrentDatabaseVersion();
+        $updateNeeded = (version_compare($currentVersion, $dbVersion, ">") || 'false' === 'true');
+        WADA_Log::installLog('isDatabaseUpdateNeeded Update needed (current: '.$currentVersion.', db version: '.$dbVersion.'): '.($updateNeeded?'yes':'no'));
+        return $updateNeeded;
+
+    }
 
     protected function runUpdatesAndMigrations(){
         WADA_Log::installLog('runUpdatesAndMigrations');
-        $currentVersion = '1.1.0.0';
-        $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
-        $dbVersion = WADA_Settings::getDatabaseVersion('1.0.0');
+        $updateNeeded = $this->isDatabaseUpdateNeeded();
 
-        $updateNeeded = (version_compare($currentVersion, $dbVersion, ">") || 'false' === 'true');
-
-        WADA_Log::installLog('runUpdatesAndMigrations Update needed (current: '.$currentVersion.', db version: '.$dbVersion.'): '.($updateNeeded?'yes':'no'));
         if(!$updateNeeded){
             return;
         }
 
-        if(version_compare("1.0", $dbVersion, ">")){
-             WADA_Settings::setDatabaseVersion("1.0"); // Hypothetical example for now
+        $dbVersion = WADA_Settings::getDatabaseVersion('1.0.0');
+        $currentVersion = $this->getCurrentDatabaseVersion();
+
+        WADA_Log::installLog('runUpdatesAndMigrations update needed (from '.$dbVersion.' to '.$currentVersion.')');
+
+        // **********************************************
+        // DB migrations, schema updates etc go here
+        // **********************************************
+
+        if(version_compare($currentVersion, $dbVersion, ">")){
+            WADA_Log::installLog('runUpdatesAndMigrations set DB version to '.$currentVersion);
+             WADA_Settings::setDatabaseVersion($currentVersion); // set DB to latest version
         }
 
     }

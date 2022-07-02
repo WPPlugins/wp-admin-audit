@@ -80,6 +80,30 @@ class WADA_HtmlUtils
         $textarea['required'] = 1;
         $textarea['disabled'] = 1;
 
+        $button = array();
+        $button['id'] = 1;
+        $button['name'] = 1;
+        $button['title'] = 1;
+        $button['class'] = 1;
+        $button['style'] = 1;
+        $button['disabled'] = 1;
+        $button['onclick'] = 1;
+
+        $aTag = array();
+        $aTag['id'] = 1;
+        $aTag['href'] = 1;
+        $aTag['name'] = 1;
+        $aTag['title'] = 1;
+        $aTag['class'] = 1;
+        $aTag['style'] = 1;
+
+        $iTag = array();
+        $iTag['id'] = 1;
+        $iTag['name'] = 1;
+        $iTag['title'] = 1;
+        $iTag['class'] = 1;
+        $iTag['style'] = 1;
+
         if($inputType === 'input' || $inputType === 'password') {
             $allowed_html['input'] = $input;
         } elseif ($inputType === 'checkbox') {
@@ -91,6 +115,12 @@ class WADA_HtmlUtils
             $allowed_html['optgroup'] = $optgroup;
         } elseif ($inputType === 'textarea') {
             $allowed_html['textarea'] = $textarea;
+        } elseif ($inputType === 'button') {
+            $allowed_html['button'] = $button;
+            $allowed_html['i'] = $iTag;
+        } elseif ($inputType === 'link') {
+            $allowed_html['a'] = $aTag;
+            $allowed_html['i'] = $iTag;
         }
 
         return $allowed_html;
@@ -187,6 +217,34 @@ class WADA_HtmlUtils
         $inputTag = '<textarea '.$cols.' '.$rows.' name="'.esc_attr($name).'" id="'.esc_attr($opt['id']).'" value="'.esc_attr($value).'" '.$opt['placeholder'].' '.$opt['disabled'].' class="wada-field-textarea '.esc_attr($opt['input_class']).'" '.$opt['required'].'>'.$infoIcon;
         $html = self::generateFieldAndLabelHtml($inputTag, $label, $labelOpeningTag, $opt);
         return self::returnAction('textarea', $html, $opt);
+    }
+
+    public static function button($name, $label=null, $iconClass=null, $onClick=null, $options=array()){
+        $opt = self::prepareOptions($options, $name);
+        $buttonTag = '<button name="'.esc_attr($name).'" id="'.esc_attr($opt['id']).'" '.$opt['disabled'].' class="wada-ui-button button '.esc_attr($opt['input_class']).'" '.($onClick?'onClick="'.esc_js($onClick).'"':'').' >';
+        if($iconClass){
+            $buttonTag .= '<i class="'.esc_html($iconClass).'"></i>';
+        }
+        if($label){
+            $buttonTag .= esc_html($label);
+        }
+        $buttonTag .= '</button>';
+        WADA_Log::debug('buttonTag: '.$buttonTag);
+        return self::returnAction('button', $buttonTag, $opt);
+    }
+
+    public static function buttonLink($name, $href, $label=null, $iconClass=null, $options=array()){
+        $opt = self::prepareOptions($options, $name);
+        $buttonTag = '<a href="'.esc_url($href).'" name="'.esc_attr($name).'" id="'.esc_attr($opt['id']).'" class="wada-ui-button button '.esc_attr($opt['input_class']).'" >';
+        if($iconClass){
+            $buttonTag .= '<i class="'.esc_html($iconClass).'"></i>';
+        }
+        if($label){
+            $buttonTag .= esc_html($label);
+        }
+        $buttonTag .= '</a>';
+        WADA_Log::debug('buttonLink: '.$buttonTag);
+        return self::returnAction('link', $buttonTag, $opt);
     }
 
     public static function selectField($name, $label=null, $value=null, $selectOptions=array(), $disabledSelectOptions=array(), $multiSelect=false, $options=array()){

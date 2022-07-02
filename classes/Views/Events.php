@@ -24,6 +24,7 @@ class WADA_View_Events extends WADA_View_BaseList
             'ajax'     => true // does this table support ajax?
         ) );
         add_action('admin_footer', array($this, 'loadJavascriptActions'));
+        WADA_ScriptUtils::loadCsvSepUtil();
     }
 
     function get_columns() {
@@ -83,6 +84,18 @@ class WADA_View_Events extends WADA_View_BaseList
         return $sensorId;
     }
 
+    protected function getDayLimitFilterFromRequest($default = 0){
+        $dayLimit = $default;
+        $allowedOptions = $this->getDayLimitOptions();
+        if(array_key_exists('days', $_GET)){
+            $reqValue = intval($_GET['days']);
+            if($reqValue > 0 && in_array($reqValue, $allowedOptions)){
+                $dayLimit = $reqValue;
+            }
+        }
+        return intval($dayLimit);
+    }
+
     protected function getSensorOptions(){
         global $wpdb;
         $sensorOptions = array();
@@ -102,6 +115,17 @@ class WADA_View_Events extends WADA_View_BaseList
         return $sensorOptions;
     }
 
+    protected function getDayLimitOptions(){
+        return array(0, 7, 30, 90);
+    }
+
+    function displayAfterList(){
+
+        /*  */
+
+        parent::displayAfterList();
+    }
+
     protected function getFilterControls(){
         $filterControls = array();
 
@@ -112,8 +136,11 @@ class WADA_View_Events extends WADA_View_BaseList
         $eventGroupFilter->label = null; // no need for label
         $eventGroupFilter->selectOptions = $this->getSensorOptions();
         $eventGroupFilter->options = array('use_optgroup'=>true);
-
         $filterControls[] = $eventGroupFilter;
+
+        /*  */
+
+
         // WADA_Log::debug('getFilterControls: '.print_r($filterControls, true));
 
         return $filterControls;
@@ -130,6 +157,7 @@ class WADA_View_Events extends WADA_View_BaseList
 
     protected function getItemsQuery($searchTerm = null){
         $sensorId = $this->getSensorFilterFromRequest();
+        $dayLimit = $this->getDayLimitFilterFromRequest();
         $sql= "SELECT evt.id, evt.occurred_on, evt.sensor_id, "
             ."evt.user_id, evt.user_name, evt.user_email, "
             ."evt.object_type, evt.object_id, evt.source_ip, "
@@ -156,11 +184,19 @@ class WADA_View_Events extends WADA_View_BaseList
             if($sensorId && $sensorId > 0){
                 $whereCond .= ' AND (evt.sensor_id = ' . intval($sensorId) .')';
             }
+            if($dayLimit > 0){
+                WADA_Log::debug('Filter with dayLimit: '.$dayLimit);
+                $whereCond .= ' AND (evt.occurred_on >= DATE(NOW() - INTERVAL '.intval($dayLimit).' DAY))';
+            }
             $sql .= ' WHERE ( ('.$whereCond;
         }else{
             $whereCond = array();
             if($sensorId && $sensorId > 0){
                 $whereCond[] = 'evt.sensor_id = ' . intval($sensorId);
+            }
+            if($dayLimit > 0){
+                WADA_Log::debug('Filter with dayLimit: '.$dayLimit);
+                $whereCond[] = '(evt.occurred_on >= DATE(NOW() - INTERVAL '.intval($dayLimit).' DAY))';
             }
             if(count($whereCond) > 0) {
                 $sql .= (' WHERE ' . implode(' AND ', $whereCond));
@@ -173,21 +209,32 @@ class WADA_View_Events extends WADA_View_BaseList
     function loadJavascriptActions(){ // override with extending functionality ?>
         <script type="text/javascript">
             function getAdditionalQueryVariables(){
-                console.log('[Events] getAdditionalQueryVariables: ');
+                //console.log('[Events] getAdditionalQueryVariables: ');
                 let data = {
                     sensor: jQuery('select[name=sensor]').val() || ''
                 };
-                console.log(data);
+                //console.log(data);
                 return data;
             }
             function getAdditionalParametersFromUrl(query){
-                console.log('[Events] getAdditionalParametersFromUrl: ');
-                console.log(query);
+                //console.log('[Events] getAdditionalParametersFromUrl: ');
+                //console.log(query);
                 let data = {
                     sensor: list.__query( query, 'sensor' ) || '',
                 };
-                console.log(data);
+                //console.log(data);
                 return data;
+            }
+            function registerOneTimeEvents(){
+                jQuery('.csv-export-go').on('click', function (e) {
+                    jQuery('#csv-export-msg').html('').removeClass('wada-error');
+                    jQuery(this).children('.wada-button-text').hide();
+                    jQuery(this).children('.spinner').addClass('is-active').show();
+                    jQuery('.csv-export-go').prop('disabled', true);
+                    let dayLimit = parseInt(jQuery(this).data('day-limit'));
+                    let csvSep = getCsvSeparator();
+                    startCsvExport(dayLimit, csvSep);
+                });
             }
             function registerAdditionalListEvents(){
                 jQuery('#sensor').on('change', function (e) {
@@ -198,12 +245,74 @@ class WADA_View_Events extends WADA_View_BaseList
             function unregisterAdditionalListEvents(){
                 jQuery('#sensor').off('change');
             }
+            function callAfterListUpdates(){
+                jQuery('#csv-nr-items').html(parseInt(jQuery('input#nr-items').val()));
+            }
+            function startCsvExport(dayLimit, csvSep){
+                console.log(dayLimit);
+                let data = list.getQueryVariablesFromInputs();
+                jQuery.extend(data, {
+                    days: dayLimit,
+                    csvsep: csvSep
+                });
+                console.log(data);
+                jQuery.ajax({
+                    url: ajaxurl,
+                    data: jQuery.extend({
+                        <?php echo static::NONCE_NAME; ?>: jQuery('#<?php echo static::NONCE_NAME; ?>').val(),
+                        action: '_wada_ajax_events_csv_export'
+                    }, data),
+                    success: function(data) {
+                        jQuery('.csv-export-go .wada-button-text').show();
+                        jQuery('.csv-export-go .spinner').removeClass('is-active').hide();
+                        jQuery('.csv-export-go').prop('disabled', false)
+                        tb_remove(); // close modal
+
+                        // Make CSV downloadable
+                        var downloadLink = document.createElement("a");
+                        var fileData = ['\ufeff'+data];
+
+                        var blobObject = new Blob(fileData,{
+                            type: "text/csv;charset=utf-8;"
+                        });
+
+                        var url = URL.createObjectURL(blobObject);
+                        downloadLink.href = url;
+                        let currDate = new Date();
+                        downloadLink.download = "events-"+currDate.toISOString().split('T')[0]+"-"+currDate.getHours()+currDate.getMinutes()+currDate.getSeconds()+".csv";
+
+                        // Actually download CSV
+                        document.body.appendChild(downloadLink);
+                        downloadLink.click();
+                        document.body.removeChild(downloadLink);
+                    },
+                    error: function(jqXHR, textStatus, errorThrown) {
+                        jQuery('.csv-export-go .wada-button-text').show();
+                        jQuery('.csv-export-go .spinner').removeClass('is-active').hide();
+                        jQuery('.csv-export-go').prop('disabled', false)
+                        jQuery('#csv-export-msg').html('<?php echo esc_js(__('Error while exporting. Please try again later.', 'wp-admin-audit')); ?>').addClass('wada-error');
+                    }
+                });
+            }
             (function ($) {
                 registerAdditionalListEvents();
+                registerOneTimeEvents();
             })(jQuery);
         </script>
         <?php
         parent::loadJavascriptActions(); // make sure base class also loads JS
+    }
+
+    function getCSVFilename(){ // override parent
+        return 'events-' . date( 'Y-m-d_His' ) . '.csv';
+    }
+
+    function csvExportAjaxResponse(){
+        WADA_Log::debug('csvExportAjaxResponse');
+        WADA_Log::debug('csvExportAjaxResponse GET: '.print_r($_GET, true));
+        check_ajax_referer(static::NONCE_ACTION, static::NONCE_NAME);
+
+        $this->csvDownload(true);
     }
 
 }
