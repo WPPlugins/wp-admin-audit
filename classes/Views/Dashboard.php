@@ -27,6 +27,8 @@ class WADA_View_Dashboard extends WADA_View_BaseForm
     }
 
     protected function displayForm(){
+        $pluginPath = 'wp-admin-audit';
+        $assetsUrl = trailingslashit( plugins_url($pluginPath) );
     ?>
         <div class="wrap">
             <h1><?php _e('Dashboard', 'wp-admin-audit'); ?></h1>
@@ -74,7 +76,6 @@ class WADA_View_Dashboard extends WADA_View_BaseForm
                                     $update_plugins = get_site_transient( 'update_plugins' );
                                     //WADA_Log::debug('Dashboard update_plugins: '.print_r($update_plugins, true));
 
-                                    // TODO MAKE SLUG FLEXIBLE
                                     $wadaSlug = 'wp-admin-audit/wp-admin-audit.php';
                                     $versionStr = sprintf(__('Version: %s', 'wp-admin-audit'), $currentVersion);
                                     $htmlPrefix = '';
@@ -108,7 +109,7 @@ class WADA_View_Dashboard extends WADA_View_BaseForm
                             </ul>
                         </div>
                         <div class="wada-welcome-panel-column wada-welcome-panel-last">
-                            <img src="<?php echo (trailingslashit( plugins_url('wp-admin-audit') ).'assets/img/logo_small.png'); ?>" alt="<?php _e( 'Logo', 'wp-admin-audit' ); ?>" id="wada-main-logo"/>
+                            <img src="<?php echo ($assetsUrl.'assets/img/logo_small.png'); ?>" alt="<?php _e( 'Logo', 'wp-admin-audit' ); ?>" id="wada-main-logo"/>
                         </div>
                     </div>
                 </div>

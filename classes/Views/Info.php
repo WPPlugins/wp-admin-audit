@@ -130,6 +130,8 @@ class WADA_View_Info extends WADA_View_BaseForm
     protected function displayForm(){
         $tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'tab-1';
         $envInfo = $this->getEnvironmentInfos();
+        $pluginPath = 'wp-admin-audit';
+        $assetsUrl = trailingslashit( plugins_url($pluginPath) );
     ?>
         <div class="wrap">
             <h1><?php _e('Info', 'wp-admin-audit') ?></h1>
@@ -141,12 +143,12 @@ class WADA_View_Info extends WADA_View_BaseForm
             <div class="nav-tab-content<?php echo ( $tab === 'tab-1' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-<?php esc_attr_e( 'tab-1', 'wp-admin-audit' ); ?>">
                 <div>
                     <div style="float:left;width:50%;margin:0;">
-                        <h3><?php echo 'WP Admin Audit Free'; ?> <?php echo '1.1.1.0'; ?></h3>
+                        <h3><?php echo 'WP Admin Audit'; ?> <?php echo '1.1.2.0'; ?></h3>
                         <h4><?php _e('System diagnosis', 'wp-admim-audit'); ?></h4>
                         <a href="?page=wp-admin-audit-info&subpage=diagnosis"><strong><?php _e('Open the system diagnosis', 'wp-admin-audit'); ?></strong></a>
                     </div>
                     <div style="float:left;width:50%;margin:0;">
-                        <img src="<?php echo (trailingslashit( plugins_url('wp-admin-audit') ).'assets/img/logo_small.png'); ?>" alt="<?php _e( 'Logo', 'wp-admin-audit' ); ?>" id="wada-main-logo"/>
+                        <img src="<?php echo ($assetsUrl.'assets/img/logo_small.png'); ?>" alt="<?php _e( 'Logo', 'wp-admin-audit' ); ?>" id="wada-main-logo"/>
                     </div>
                 </div>
             </div>

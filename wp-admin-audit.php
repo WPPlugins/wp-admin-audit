@@ -3,7 +3,7 @@
  * Plugin Name: WP Admin Audit
  * Plugin URI: https://wpadminaudit.com/
  * Description: Monitor the security relevant activities on your site and get notified when something out of the usual is happening. Browse the event log to find out who did what at which time.
- * Version: 1.1.1.0
+ * Version: 1.1.2.0
  * Author: brandtoss
  * Author URI: https://wpadminaudit.com/
  * License: GPL2
@@ -35,7 +35,7 @@
 if ( ! class_exists( 'WpAdminAudit' ) ) {
     class WpAdminAudit
     {
-        public $version = '1.1.1.0';
+        public $version = '1.1.2.0';
         protected $eventListener;
 
         public function __construct()
@@ -156,6 +156,7 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
         }
 
         public function completePendingUpdates(){
+            require_once 'classes/Setup.php';
             $setup = new WADA_Setup();
             if($setup->isDatabaseUpdateNeeded()){
                 WADA_Log::info('completePendingUpdates');
@@ -262,6 +263,7 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
         }
 
         public function installWADA(){
+            require_once 'classes/Setup.php';
             $setup = new WADA_Setup();
             $setup->installOrUpdate();
         }

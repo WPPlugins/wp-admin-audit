@@ -13,7 +13,6 @@ class WADA_EventListener
     public $sensors = array();
 
     public function __construct(){
-        // TODO MAKE SLUG FLEXIBLE
         $sensorSearchPath = WP_PLUGIN_DIR . '/wp-admin-audit/classes/Sensors/*.php';
         $sensorFiles = glob($sensorSearchPath);
         foreach ($sensorFiles as $sensorFile) {
@@ -32,7 +31,6 @@ class WADA_EventListener
         $this->sensors = array_merge($this->sensors, $extensionSensors);
 
         //WADA_Log::debug('EventListener all sensors: '.print_r($this->sensors, true));
-
     }
 
     public function startListening(){

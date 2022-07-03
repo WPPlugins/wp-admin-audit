@@ -228,7 +228,6 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
         WADA_Log::debug('discoverInstallSensorsAjaxResponse');
         check_ajax_referer('wada_sensor_discover_install');
 
-        // TODO MAKE SLUG FLEXIBLE
         require_once WP_PLUGIN_DIR.'/wp-admin-audit/classes/Setup.php';
         $wadaSetup = new WADA_Setup();
         $nrSensorsAdded = $wadaSetup->setupSensorsIfNeeded();

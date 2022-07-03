@@ -504,7 +504,7 @@ class WADA_Setup
     }
 
     protected function getCurrentDatabaseVersion(){
-        $currentVersion = '1.1.1.0';
+        $currentVersion = '1.1.2.0';
         return implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
     }
 

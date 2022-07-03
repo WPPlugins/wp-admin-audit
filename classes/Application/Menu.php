@@ -15,19 +15,12 @@ class WADA_Menu
         $capabilityMainMenu = 'manage_options';
         $slugMainMenu = 'wp-admin-audit';
 
-        // $iconBase64 = 'dashicons-privacy'; // alternative
-        /* The following icon is a version of the linked icon of the Noun project: https://thenounproject.com/icon/4227/
-         * The Noun project's icon was released into the public domain.
-         * */
-        // $iconBase64 = 'data:image/svg+xml;base64,PHN2ZyBoZWlnaHQ9JzEwMHB4JyB3aWR0aD0nMTAwcHgnICBmaWxsPSIjRkZGRkZGIiB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHhtbG5zOnhsaW5rPSJodHRwOi8vd3d3LnczLm9yZy8xOTk5L3hsaW5rIiB2ZXJzaW9uPSIxLjEiIHg9IjBweCIgeT0iMHB4IiB2aWV3Qm94PSIwIDAgOTEuODM5IDEwMCIgZW5hYmxlLWJhY2tncm91bmQ9Im5ldyAwIDAgOTEuODM5IDEwMCIgeG1sOnNwYWNlPSJwcmVzZXJ2ZSI+PHBhdGggZD0iTTg3LjAxNSw2MS43MDZjLTQuMjcxLTguNzE4LTEwLjg4Ni0xNC4wMjQtMjcuMTAzLTE0LjAyNGgtMS42OTNoLTEuNjQ2Yy01Ljg5OCwwLTkuMjI2LDAuNDQzLTE0LjIzOCwyLjAyNSAgQzMzLjY0OSw1Mi40NDEsMS40NzUsOTEuMTEzLDEuNDc1LDkxLjExM2MtMS45NjYsMS45NjYtMS45NjYsNS4xNDksMCw3LjExNkMyLjQ1OCw5OS4yMTIsMy43NCw5OS43LDUuMDIyLDk5LjcgIGMxLjI4OSwwLDIuNTc4LTAuNDg4LDMuNTYyLTEuNDcxbDMwLjYxOC0yOC4yNDJDMzkuMjU0LDcwLjcxNiwzOS44MTQsMTAwLDM5LjgxNCwxMDBoMzYuODI5bDAuNzk0LTI1LjU3OUw3OS45MTgsMTAwaDExLjkyMSAgQzkwLjMxNSw4NC4wNSw4OC4yNzEsNjQuMjY1LDg3LjAxNSw2MS43MDZ6IE01MC4zMzUsOTkuNzY2aC04LjM3MmwyNy43OTktNDkuNzI3YzIuNzY4LDAuNTYsNS4wNTksMS4zOTksNy4wMTIsMi40NDhMNTAuMzM1LDk5Ljc2NiAgeiI+PC9wYXRoPjxwYXRoIGQ9Ik03NS42MjEsMjYuMjExYzAsOS42MTYtNy43ODYsMTcuMzk2LTE3LjM4OSwxNy4zOTZoLTAuMDE0Yy0wLjAxMywwLTAuMDEzLDAtMC4wMjUsMGMtOS41OSwwLTE3LjM4My03Ljc4LTE3LjM4My0xNy4zOTYgIGMwLTEuODYyLDAuMzcxLTMuNjMzLDAuOTA1LTUuMzA2aDE2LjUwM2gxNi40OThDNzUuMjY0LDIyLjU3OCw3NS42MjEsMjQuMzQ5LDc1LjYyMSwyNi4yMTF6Ij48L3BhdGg+PHBvbHlnb24gcG9pbnRzPSI3Ni4xNTUsNC42MjMgNzQuNzE3LDE4LjIxNiA1OC4yMTksMTguMjE2IDQxLjcxNSwxOC4yMTYgNDAuMjc2LDQuNjIzIDU4LjIxOSwwICI+PC9wb2x5Z29uPjwvc3ZnPg==';
-
         /* Based on icon-only.svg from WADA logo set */
         $iconBase64 = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iOTEuODM5IiBoZWlnaHQ9IjEwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KCiA8Zz4KICA8dGl0bGU+TGF5ZXIgMTwvdGl0bGU+CiAgPHBhdGggaWQ9InN2Z18xIiBkPSJtNDUuOTcyNjQsMGw0My4wMjczNiwyNC44MzA1NWwwLDQ5LjYzMTc3bC00Mi45NDMzMiwyNC44MzA1NWwtNDMuMDI5MzIsLTI0LjgwMzE4bC0wLjAyNzM2LC00OS42MzE3N2w0Mi45NzI2NCwtMjQuODU3OTF6bTAuMDI3MzYsMTQuNTE4MzZsLTMwLjQzMjI3LDE3LjU4NTA1bDAsMzUuMTcyMDVsMzAuNDg4OTYsMTcuNTgzMDlsMzAuNDAyOTYsLTE3LjYxMDQ1bC0wLjAyNzM2LC0zNS4xNzAwOWwtMzAuNDMyMjcsLTE3LjU1OTY0em0tMC4wMDE5NSwxMC41NjA0MWwyMS4zMTgyMywxMi4zMTc1NWwwLDI0LjU1MTA1bC0yMS4zMTgyMywxMi4zMTc1NWwtMjEuMjkwODYsLTEyLjI5MDE4bC0wLjAyOTMyLC0yNC41Nzg0MWwyMS4zMjIxNCwtMTIuMzE5NWwtMC4wMDE5NSwwLjAwMTk1eiIgZmlsbC1ydWxlPSJldmVub2RkIiBmaWxsPSJjdXJyZW50Q29sb3IiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyIvPgogPC9nPgo8L3N2Zz4=';
 
-       // TODO MAKE SLUG FLEXIBLE
         $pageTitleSuffix =  ' - ' . __('WP Admin Audit', 'wp-admin-audit');
         $mainPageHookSuffix = add_menu_page(
-            __( 'WP Admin Audit', 'wp-admin-audit' ),
+            'WP Admin Audit',
             __( 'WP Admin Audit', 'wp-admin-audit' ),
             $capabilityMainMenu,
             $slugMainMenu,
@@ -164,7 +157,8 @@ class WADA_Menu
 
         if($includeAdminStyles){
             WADA_Log::debug('adminAssets Include admin styles (page: '.$page.')');
-            $assetsUrl = trailingslashit( plugins_url('wp-admin-audit') );
+            $pluginPath = 'wp-admin-audit';
+            $assetsUrl = trailingslashit( plugins_url($pluginPath) );
             wp_register_style('wada_admin_style', $assetsUrl . 'assets/css/wada.admin.css');
             wp_register_style('wada_toggle_style', $assetsUrl . 'assets/css/wada.toggle.css');
             wp_enqueue_style('wada_admin_style');
