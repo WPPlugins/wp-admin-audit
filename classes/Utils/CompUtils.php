@@ -11,6 +11,32 @@ if(!defined('ABSPATH')){
 class WADA_CompUtils
 {
     /**
+     * @param string $currentString
+     * @param string $priorString
+     * @return array
+     */
+    public static function getChangedString($keyName, $currentString, $priorString){
+        $changed = false;
+        if(is_null($currentString) && !is_null($priorString)){
+            $changed = true;
+        }elseif(!is_null($currentString) && is_null($priorString)){
+            $changed = true;
+        }elseif(!is_null($currentString) && !is_null($priorString) && $currentString != $priorString){
+            $changed = true;
+        }
+
+        if($changed){
+            return array(
+                'info_key' => $keyName,
+                'info_value' => $currentString,
+                'prior_value' => $priorString
+            );
+        }else{
+            return array();
+        }
+    }
+    
+    /**
      * @param object $previousObj
      * @param object $currentObject
      * @param array $attributes2Check
@@ -41,6 +67,57 @@ class WADA_CompUtils
         }
         //WADA_Log::debug('getChangedAttributes result: '.print_r($changedAttributes, true));
 
+        return $changedAttributes;
+    }
+
+    public static function getChangedObjectIdsInArrays($previousObjArray, $currentObjArray, $objectIdField, $objectIdFieldName = null, $returnAsEventInfoObj = true, $doCallbackForResults = null){
+        $changedAttributes = array();
+        $prevIds = array();
+        $currIds = array();
+
+        if(is_null($objectIdFieldName)){
+            $objectIdFieldName = $objectIdField;
+        }
+
+	    foreach($previousObjArray AS $prevObj){
+            $prevIds[] = $prevObj->$objectIdField;
+        }
+        foreach($currentObjArray AS $currObj){
+            $currIds[] = $currObj->$objectIdField;
+        }
+
+        $changedAttributes = self::getChangedIdsOfIdArrays($objectIdFieldName, $currIds, $prevIds, $returnAsEventInfoObj, $doCallbackForResults);
+        WADA_Log::debug('getChangedObjectIdsInArrays for field '.$objectIdField.', result: '.print_r($changedAttributes, true));
+
+        return $changedAttributes;
+    }
+
+    public static function getChangedIdsOfIdArrays($idName, $currIds, $prevIds, $returnAsEventInfoObj = true, $doCallbackForResults = null){
+        $changedAttributes = array();
+        $commonIdsArray = array_unique(array_merge($prevIds, $currIds), SORT_NUMERIC);
+
+        foreach($commonIdsArray AS $id){
+            $inPrevObjArray = in_array($id, $prevIds);
+            $inCurrObjArray = in_array($id, $currIds);
+
+            if($inPrevObjArray && $inCurrObjArray){
+                continue;
+            }
+
+            if($doCallbackForResults && is_callable($doCallbackForResults)){
+                $changedAttributes[] = call_user_func($doCallbackForResults, $id, $inCurrObjArray, $inPrevObjArray);
+            }else {
+                if ($returnAsEventInfoObj) {
+                    $changedAttributes[] = array(
+                        'info_key' => $idName,
+                        'info_value' => $inCurrObjArray ? $id : null,
+                        'prior_value' => $inPrevObjArray ? $id : null
+                    );
+                } else {
+                    $changedAttributes[] = $idName . $id;
+                }
+            }
+        }
         return $changedAttributes;
     }
 

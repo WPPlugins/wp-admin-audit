@@ -21,8 +21,6 @@ class WADA_Sensor_Settings extends WADA_Sensor_Base
     }
 
     public function onAdminInit(){
-        WADA_Log::debug('Settings -> onAdminInit');
-        WADA_Log::debug('Settings -> onAdminInit submit POST: '.print_r($_POST, true));
         $userCanManageOptions = current_user_can( 'manage_options' );
         $scriptName = array_key_exists('SCRIPT_NAME', $_SERVER) ? basename(sanitize_text_field($_SERVER['SCRIPT_NAME']), '.php') : '';
         $optionPage = array_key_exists('option_page', $_POST) ? sanitize_text_field($_POST['option_page']) : '';
@@ -36,7 +34,8 @@ class WADA_Sensor_Settings extends WADA_Sensor_Base
         if(!$userCanManageOptions || !$isOneOfTheSettingPages){
             return;
         }
-
+        WADA_Log::debug('Settings -> onAdminInit');
+        WADA_Log::debug('Settings -> onAdminInit POST: '.print_r($_POST, true));
         WADA_Log::debug('Settings -> onAdminInit SCRIPT_NAME: '.$scriptName);
         WADA_Log::debug('Settings -> onAdminInit option_page: '.$optionPage);
         WADA_Log::debug('Settings -> onAdminInit action: '.$action);

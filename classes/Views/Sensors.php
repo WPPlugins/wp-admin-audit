@@ -16,23 +16,24 @@ class WADA_View_Sensors extends WADA_View_BaseList
     const NONCE_ACTION = 'wada-ajax-sensors-list-nonce';
     const NONCE_NAME = '_wada_ajax_sensors_list_nonce';
 
-    public function __construct() {
+    public function __construct($viewConfig = array()) {
         $this->viewHeadline =  __('Sensors', 'wp-admin-audit');
         parent::__construct( array(
             'singular' => __( 'Sensor', 'wp-admin-audit' ), //singular name of the grouped records
             'plural'   => __( 'Sensors', 'wp-admin-audit' ), //plural name of the grouped records
             'ajax'     => true // does this table support ajax?
-        ) );
+        ), $viewConfig);
         add_action('admin_footer', array($this, 'loadJavascriptActions'));
     }
 
     function get_columns() {
         $colArray = array(
-            'id'    => __( 'ID', 'wp-admin-audit' ),
+            'title'    => __( 'Name', 'wp-admin-audit' ),
             'active'    => __( 'Active', 'wp-admin-audit' ),
             'severity'    => __( 'Severity', 'wp-admin-audit' ),
             'event_group'    => __( 'Event Group', 'wp-admin-audit' ),
-            'event_category'    => __( 'Event Category', 'wp-admin-audit' )
+            'event_category'    => __( 'Event Category', 'wp-admin-audit' ),
+            'id_only'    => __( 'ID', 'wp-admin-audit' )
         );
         $searchTerm = $this->getSearchTerm();
         if($searchTerm){
@@ -43,23 +44,23 @@ class WADA_View_Sensors extends WADA_View_BaseList
 
     public function get_sortable_columns() {
         return array(
-            'id' => array('id', 'asc'),
+            'title' => array('name', 'asc'),
             'severity' => array('severity', 'asc'),
             'active' => array('active', 'asc'),
             'event_group' => array('event_group', 'asc'),
-            'event_category' => array('event_category', 'asc')
+            'event_category' => array('event_category', 'asc'),
+            'id_only' => array('id', 'asc')
         );
     }
 
-    function column_id($item) {
-        WADA_Log::debug('column_id for item '.print_r($item, true));
-        $nonce = wp_create_nonce( 'wada_sensors_view' );
+    function column_title($item) {
+        $titleUrl = admin_url(sprintf(
+                'admin.php?page=wp-admin-audit-settings&tab=tab-sensors&subpage=sensor&amp;sid=%s',
+                absint( $item['id'] )
+        ));
         return sprintf(
-            '<a href="?page=wp-admin-audit-sensors&subpage=%s&amp;sid=%s&amp;_wpnonce=%s"><strong>%s</strong></a>',
-            'sensor',
-            absint( $item['id'] ),
-            $nonce,
-            '#'.absint($item['id']) . ' '.$this->formatSearchResult(esc_html($item['name']), $this->getSearchTerm())
+                '<a href="'.$titleUrl.'"><strong>%s</strong></a>',
+                $this->formatSearchResult(esc_html($item['name']), $this->getSearchTerm())
         );
     }
 
@@ -80,11 +81,12 @@ class WADA_View_Sensors extends WADA_View_BaseList
 
     function column_event_category($item){
         $eventCategories = WADA_Model_Sensor::getEventCategories();
-        return esc_html((array_key_exists($item['event_category'], $eventCategories) ? $eventCategories[$item['event_category']] : $item['event_category']));
+        $eventCategoryStr = (array_key_exists($item['event_category'], $eventCategories) ? $eventCategories[$item['event_category']] : $item['event_category']);
+        return $this->formatSearchResult(esc_html($eventCategoryStr), $this->getSearchTerm());
     }
 
     function column_event_group($item){
-        return esc_html($item['event_group_name']);
+        return $this->formatSearchResult(esc_html($item['event_group_name']), $this->getSearchTerm());
     }
 
     function toggleActionAjaxResponse(){
@@ -110,6 +112,10 @@ class WADA_View_Sensors extends WADA_View_BaseList
         if($active >= 0){
             return true;
         }
+        $eventGroup = $this->getEventGroupFilterFromRequest();
+        if($eventGroup){
+            return true;
+        }
         return false;
     }
 
@@ -130,16 +136,8 @@ class WADA_View_Sensors extends WADA_View_BaseList
         return $active;
     }
 
-    protected function getEventGroupFilterFromRequest($default = null){
-        $eventGroup = $default;
-        $allowedOptions = array_keys($this->getEventGroupOptions());
-        if(array_key_exists('event_group', $_GET)){
-            $reqValue = sanitize_text_field($_GET['event_group']);
-            if(in_array($reqValue, $allowedOptions)){
-                $eventGroup = $reqValue;
-            }
-        }
-        return $eventGroup;
+    protected function getEventGroupFilterFromRequest(){
+        return $this->getStringSelectionFromRequest('event_group', null, array_keys($this->getEventGroupOptions()));
     }
 
     protected function performAdditionalItemPreparation(){
@@ -210,7 +208,7 @@ class WADA_View_Sensors extends WADA_View_BaseList
         }
 
         $active = $this->getActiveFilterFromRequest();
-        $basePage = 'wp-admin-audit-sensors';
+        $basePage = 'wp-admin-audit-settings&tab=tab-sensors';
 
         $all = new stdClass();
         $all->page = $basePage;
@@ -254,10 +252,13 @@ class WADA_View_Sensors extends WADA_View_BaseList
         $eventGroupOptions = array();
         $eventGroupOptions[''] = __('All event groups', 'wp-admin-audit');
         $eventGroupOptions[WADA_Sensor_Base::GRP_CORE] = __('Core', 'wp-admin-audit');
+        $eventGroupOptions[WADA_Sensor_Base::GRP_COMMENT] = __('Comment', 'wp-admin-audit');
         $eventGroupOptions[WADA_Sensor_Base::GRP_MEDIA] = __('Media', 'wp-admin-audit');
-        $eventGroupOptions[WADA_Sensor_Base::GRP_POST] = __('Post', 'wp-admin-audit');
+        $eventGroupOptions[WADA_Sensor_Base::GRP_MENU] = __('Menu', 'wp-admin-audit');
         $eventGroupOptions[WADA_Sensor_Base::GRP_PLUGIN] = __('Plugin', 'wp-admin-audit');
+        $eventGroupOptions[WADA_Sensor_Base::GRP_POST] = __('Post', 'wp-admin-audit');
         $eventGroupOptions[WADA_Sensor_Base::GRP_SETTING] = __('Setting', 'wp-admin-audit');
+        $eventGroupOptions[WADA_Sensor_Base::GRP_TAXONOMY] = __('Taxonomy', 'wp-admin-audit');
         $eventGroupOptions[WADA_Sensor_Base::GRP_THEME] = __('Theme', 'wp-admin-audit');
         $eventGroupOptions[WADA_Sensor_Base::GRP_USER] = __('User', 'wp-admin-audit');
         $eventGroupOptions[WADA_Sensor_Base::GRP_PLG_WADA] = __('WP Admin Audit', 'wp-admin-audit');
@@ -282,11 +283,12 @@ class WADA_View_Sensors extends WADA_View_BaseList
             }
         }
 
+        asort($eventGroupOptions); // sort ascending by string value (not key)
+
         return $eventGroupOptions;
     }
 
-    protected function getFilterControls(){
-        $filterControls = array();
+    protected function getFilterControls($filterControls = array()){
 
         $eventGroupFilter = new stdClass();
         $eventGroupFilter->type = 'select';
@@ -296,15 +298,14 @@ class WADA_View_Sensors extends WADA_View_BaseList
         $eventGroupFilter->selectOptions = $this->getEventGroupOptions();
 
         $filterControls[] = $eventGroupFilter;
-        //WADA_Log::debug('getFilterControls: '.print_r($filterControls, true));
 
-        return $filterControls;
+        return parent::getFilterControls($filterControls);
     }
 
     protected function displayAfterList(){
         echo '<div style="text-align: center;">';
         echo '<i>'.esc_html(__('Is an event critical to you missing?', 'wp-admin-audit')).'</i>';
-        echo ' <a href="'.admin_url('/admin.php?page=wp-admin-audit-info&tab=tab-3&mode=sensor').'">'.esc_html(__('Let us know!', 'wp-admin-audit')).'</a>';
+        echo ' <a href="'.admin_url('/admin.php?page=wp-admin-audit-info&tab=tab-supp&mode=sensor').'">'.esc_html(__('Let us know!', 'wp-admin-audit')).'</a>';
         echo '</div>';
         parent::displayAfterList();
     }
@@ -318,7 +319,7 @@ class WADA_View_Sensors extends WADA_View_BaseList
             printf( __('No %s found for filter selection', 'wp-admin-audit'), $this->_args['plural']);
         }
         echo '</p>';
-        echo _e('Do you think we should add that sensor?').' <a href="'.admin_url('/admin.php?page=wp-admin-audit-info&tab=tab-3&mode=sensor').'">'.esc_html(__('Let us know!', 'wp-admin-audit')).'</a>';
+        echo _e('Do you think we should add that sensor?').' <a href="'.admin_url('/admin.php?page=wp-admin-audit-info&tab=tab-supp&mode=sensor').'">'.esc_html(__('Let us know!', 'wp-admin-audit')).'</a>';
     }
 
     function loadJavascriptActions(){ // override with extending functionality ?>

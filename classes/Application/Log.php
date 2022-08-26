@@ -31,24 +31,8 @@ class WADA_Log
             return true; // do not log anything DEBUG during heartbeat requests
         }
 
-        $logFileName = WP_PLUGIN_DIR."/wp-admin-audit/log/wada.log.php";
-
-        try{
-            self::initFile();
-        }catch(RuntimeException $e){
-            return false;
-        }
-
         $isInstallEntry = ($typeNr == WADA_Constants::LOGENTRY_INSTALLER);
-
-        global $wada_install_running;
-        $isInstallEntry = ($isInstallEntry || ($wada_install_running == 1));
-
-        if( $isInstallEntry == true ) {
-            return self::installLog($msg, $level); // during install don't do other tests...
-        }
-
-        if( self::loggingLevelSufficient( $level ) ) {
+        if( self::loggingLevelSufficient( $level ) || $isInstallEntry ) { // during install don't do other tests...
 
             $level = strtoupper($level);
             if(is_array($msg)){
@@ -60,7 +44,20 @@ class WADA_Log
 
             $requestId = sprintf("%08x", abs(crc32($_SERVER['REMOTE_ADDR'] . $_SERVER['REQUEST_TIME'] . $_SERVER['REMOTE_PORT'])));
 
-            if( self::loggingPossible() || self::isLoggingForced() ){
+            $loggingPossible = self::loggingPossible();
+            $loggingForced = self::isLoggingForced();
+
+            if(!$loggingPossible) {
+                try {
+                    self::initFile();
+                } catch (RuntimeException $e) {
+                    return false;
+                }
+                $loggingPossible = self::loggingPossible();
+            }
+
+            if( $loggingPossible || $loggingForced ){
+                $logFileName = self::getLogFile();
                 $logFile = fopen($logFileName, "a");
                 if($logFile){
                     $msg = date("Y-m-d H:i:s") . ' ' . $requestId . ' ' . $level . ' ' . $msg;
@@ -70,20 +67,6 @@ class WADA_Log
                 }
             }
 
-        }
-        return false;
-    }
-
-    public static function installLog($msg, $level='INFO'){
-        $installLogFile = self::getInstallLogFile();
-        if( self::loggingPossible($installLogFile, false) ){
-            $logFile = fopen($installLogFile, "a");
-            if($logFile){
-                $msg = date("Y-m-d H:i:s") . ' ' . $level . ' ' . $msg;
-                if(fwrite($logFile, $msg . "\n") !== false){ //write to the file
-                    return true;
-                }
-            }
         }
         return false;
     }
@@ -168,15 +151,12 @@ class WADA_Log
     }
 
     public static function getLogFileFolder(){
-        return WP_PLUGIN_DIR."/wp-admin-audit/log/";
+        $uploadDir = wp_upload_dir();
+        $uploadDir = $uploadDir['basedir'];
+        return $uploadDir.'/wp-admin-audit/';
     }
 
     public static function getLogFile($logFileName = 'wada.log.php'){
-        $logPath = self::getLogFileFolder();
-        return $logPath . $logFileName;
-    }
-
-    public static function getInstallLogFile($logFileName = 'wada.install.log.php'){
         $logPath = self::getLogFileFolder();
         return $logPath . $logFileName;
     }
@@ -256,17 +236,19 @@ class WADA_Log
     /**
      * @throws RuntimeException
      */
-    public static function initFile()
-    {
+    public static function initFile(){
+        $logsDirectory = rtrim(self::getLogFileFolder(),'/');
+        if (!is_dir($logsDirectory)){ // Make sure log directory exists
+            mkdir($logsDirectory, 0755, true);
+        }
+
         $logFile = self::getLogFile();
-        $installLogFile = self::getInstallLogFile();
-        // We only need to make sure the file exists
-        if (file_exists($logFile) && file_exists($installLogFile))
-        {
+        if(file_exists($logFile)){ // We only need to make sure the file exists
             return;
         }
-        // Build the log file header.
-        $head = self::generateFileHeader();
+
+        // Only when file was not existing before, initialize it
+        $head = self::generateFileHeader();  // Build the log file header
 
         if (!file_exists($logFile)){
             $logFileHandler = fopen($logFile, "w");
@@ -278,14 +260,5 @@ class WADA_Log
             }
         }
 
-        if (!file_exists($installLogFile)){
-            $logFileHandler = fopen($installLogFile, "w");
-            if($logFileHandler){
-                if (fwrite($logFileHandler, $head . "\n") === false) {
-                    throw new RuntimeException('Cannot write to log file ' . $installLogFile);
-                }
-                fclose($logFileHandler);
-            }
-        }
     }
 }

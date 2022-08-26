@@ -13,17 +13,20 @@ class WADA_Layout_PostOutline implements WADA_Layout_LayoutInterface
     const LAYOUT_IDENTIFIER = 'wada-layout-post-outline';
     public $wpPost;
     public $postId;
+    public $event;
 
     /**
      * @param WP_Post $wpPost
+     * @param object $event
      */
-    public function __construct($wpPost, $postId){
+    public function __construct($wpPost, $event){
         $this->wpPost = $wpPost;
-        $this->postId = $postId;
+        $this->event = $event;
+        $this->postId = $event->object_id;
     }
 
-    public function display($returnAsHtml = false){
-        if($returnAsHtml){
+    public function display($returnAsString = false){
+        if($returnAsString){
             ob_start();
         }
         if($this->wpPost):
@@ -32,7 +35,7 @@ class WADA_Layout_PostOutline implements WADA_Layout_LayoutInterface
             <?php
             $postDate = WADA_DateUtils::formatWPDatetimeForWP($this->wpPost->post_date);
             ?>
-            <table class="data">
+            <table class="data wada-detail-table">
                 <tbody>
                 <tr>
                     <td class="label"><?php _e('ID', 'wp-admin-audit'); ?></td>
@@ -56,14 +59,19 @@ class WADA_Layout_PostOutline implements WADA_Layout_LayoutInterface
     <?php
         else: ?>
         <div class="<?php echo self::LAYOUT_IDENTIFIER; ?>">
-            <table class="data">
+            <table class="data wada-detail-table">
                 <tbody>
                 <tr>
                     <td class="label"><?php _e('ID', 'wp-admin-audit'); ?></td>
                     <td class="value"><?php echo esc_html($this->postId); ?></td>
                 </tr>
                 <tr>
-                    <td class="value" colspan="2"><strong><?php _e('Post no longer existing', 'wp-admin-audit'); ?></strong></td>
+                    <td class="value" colspan="2">
+                        <strong>
+                            <?php if($this->event->event_group == WADA_Sensor_Base::GRP_MEDIA): ?><?php _e('Media subject no longer existing', 'wp-admin-audit'); ?>
+                            <?php else: ?><?php _e('Post no longer existing', 'wp-admin-audit'); ?><?php endif; ?>
+                        </strong>
+                    </td>
                 </tr>
                 </tbody>
             </table>
@@ -71,10 +79,11 @@ class WADA_Layout_PostOutline implements WADA_Layout_LayoutInterface
     <?php
         endif;
 
-        if($returnAsHtml){
+        if($returnAsString){
             $html = ob_get_contents();
             ob_end_clean();
             return $html;
         }
+        return '';
     }
 }

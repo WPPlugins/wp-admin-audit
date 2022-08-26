@@ -50,7 +50,7 @@ class WADA_Model_Event extends WADA_Model_Base
 
     protected function save(){
         global $wpdb;
-        $query = 'INSERT INTO '.WADA_Database::tbl_events();
+        $query = 'INSERT INTO '.WADA_Model_Event::getTable();
         $query .= ' (';
         $query .= 'id,';
         $query .= 'occurred_on,';
@@ -109,21 +109,32 @@ class WADA_Model_Event extends WADA_Model_Base
             WADA_Log::debug('Event->save ok (sensor: '.$this->_data->sensor_id.') inserted id: '.$this->_id);
             if($this->_id > 0 && $this->_data->infos){
                 $this->storeEventInfos($this->_id, $this->_data->infos);
-                $eventAfterSaving = $this->loadData(true);
-                $checkValueFull = self::getFullCheckValue($eventAfterSaving);
+                $this->loadData();
+                $checkValueFull = self::getFullCheckValue($this->_data);
                 $this->updateEventWithFullCheckValue($this->_id, $checkValueFull);
+            }
+            if($this->_id > 0
+                && defined('WADA_Version::FT_ID_REPLICATE') // check first, because this may be run during update of WADA where it has not yet existed
+                && WADA_Version::getFtSetting(WADA_Version::FT_ID_REPLICATE)){
+                $this->queueReplications($this->_id);
             }
         }
         return $this->_id;
     }
 
+    protected function queueReplications($eventId){
+        /* @@REMOVE_START_WADA_startup@@ */
+        /*  */
+        /* @@REMOVE_END_WADA_startup@@ */
+    }
+
     protected function updateEventWithFullCheckValue($eventId, $checkValueFull){
         global $wpdb;
         if($eventId > 0 && $checkValueFull) {
-            $query = 'UPDATE ' . WADA_Database::tbl_events() . ' SET ';
+            $query = 'UPDATE ' . WADA_Model_Event::getTable() . ' SET ';
             $query .= 'check_value_full = %s ';
             $query .= 'WHERE id = %d';
-            return $wpdb->get_results($wpdb->prepare($query, $checkValueFull, $eventId));
+            return $wpdb->query($wpdb->prepare($query, $checkValueFull, $eventId));
         }
         return false;
     }
@@ -215,7 +226,7 @@ class WADA_Model_Event extends WADA_Model_Base
     protected function loadData($onlyReturnNoInternalUpdate = false){
         if($this->_id){
             global $wpdb;
-            $query = "SELECT evt.*, sen.name as sensor_name, sen.severity, sen.event_group, sen.event_category FROM ".$this->getTable()." evt "
+            $query = "SELECT evt.*, sen.name as sensor_name, sen.description as sensor_description, sen.severity, sen.event_group, sen.event_category FROM ".$this->getTable()." evt "
             ."LEFT JOIN ".WADA_Database::tbl_sensors() ." sen ON (evt.sensor_id = sen.id) "
             ."WHERE evt.id = %d ";
             $eventObj = $wpdb->get_row($wpdb->prepare($query, $this->_id));
@@ -225,9 +236,29 @@ class WADA_Model_Event extends WADA_Model_Base
                 if($eventObj->user_id > 0){
                     $eventObj->user = get_userdata(absint($eventObj->user_id));
                 }
+                $occurredOn = WADA_DateUtils::formatUTCasDatetimeForWP($eventObj->occurred_on);
+                $sensorName = $eventObj->sensor_name ? $eventObj->sensor_name : sprintf(__('Sensor ID %d', 'wp-admin-audit'), $eventObj->sensor_id);
+                $eventObj->summary_full = trim('#'.$eventObj->id.' '.$sensorName.' / '.$occurredOn);
+                $eventObj->summary_short = trim('#'.$eventObj->id.' '.$sensorName);
+
+                if(method_exists('WADA_Model_Sensor', 'getSeverityNameForLevel')) {
+                    $eventObj->severity_text = WADA_Model_Sensor::getSeverityNameForLevel($eventObj->severity, strval($eventObj->severity));
+                }else{
+                    $eventObj->severity_text = $eventObj->severity;
+                }
 
                 $query = 'SELECT * FROM ' . WADA_Database::tbl_event_infos() . ' WHERE event_id = %d ORDER BY id';
                 $eventObj->infos = $wpdb->get_results($wpdb->prepare($query, $this->_id));
+
+                $eventObj->audit_head = null;
+                $eventObj->audit_full = null;
+
+                /* @@REMOVE_START_WADA_business@@ */
+                /* @@REMOVE_START_WADA_startup@@ */
+                /*  */
+                /* @@REMOVE_END_WADA_startup@@ */
+                /* @@REMOVE_END_WADA_business@@ */
+
             }
 
             if($onlyReturnNoInternalUpdate){

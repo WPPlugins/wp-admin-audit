@@ -128,22 +128,22 @@ class WADA_View_Info extends WADA_View_BaseForm
     }
 
     protected function displayForm(){
-        $tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'tab-1';
+        $tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'tab-info';
         $envInfo = $this->getEnvironmentInfos();
         $pluginPath = 'wp-admin-audit';
         $assetsUrl = trailingslashit( plugins_url($pluginPath) );
     ?>
         <div class="wrap">
-            <h1><?php _e('Info', 'wp-admin-audit') ?></h1>
+            <h1><?php _e('Info', 'wp-admin-audit'); ?></h1>
             <h2 class="nav-tab-wrapper">
-                <a href="<?php echo admin_url('/admin.php?page=wp-admin-audit-info'); ?>&tab=tab-1" class="nav-tab<?php echo ( $tab === 'tab-1' ? ' nav-tab-active' : '' ); ?>" data-slug="<?php esc_attr_e( 'tab-1', 'wp-admin-audit' ); ?>"><?php esc_html_e( 'Info', 'wp-admin-audit' ); ?></a>
-                <a href="<?php echo admin_url('/admin.php?page=wp-admin-audit-info'); ?>&tab=tab-2" class="nav-tab<?php echo ( $tab === 'tab-2' ? ' nav-tab-active' : '' ); ?>" data-slug="<?php esc_attr_e( 'tab-2', 'wp-admin-audit' ); ?>"><?php esc_html_e( 'Documentation', 'wp-admin-audit' ); ?></a>
-                <a href="<?php echo admin_url('/admin.php?page=wp-admin-audit-info'); ?>&tab=tab-3" class="nav-tab<?php echo ( $tab === 'tab-3' ? ' nav-tab-active' : '' ); ?>" data-slug="<?php esc_attr_e( 'tab-3', 'wp-admin-audit' ); ?>"><?php esc_html_e( 'Support', 'wp-admin-audit' ); ?></a>
+                <a href="<?php echo admin_url('/admin.php?page=wp-admin-audit-info'); ?>&tab=tab-info" class="nav-tab<?php echo ( $tab === 'tab-info' ? ' nav-tab-active' : '' ); ?>" data-slug="tab-info"><?php esc_html_e( 'Info', 'wp-admin-audit' ); ?></a>
+                <a href="<?php echo admin_url('/admin.php?page=wp-admin-audit-info'); ?>&tab=tab-docs" class="nav-tab<?php echo ( $tab === 'tab-docs' ? ' nav-tab-active' : '' ); ?>" data-slug="tab-docs"><?php esc_html_e( 'Documentation', 'wp-admin-audit' ); ?></a>
+                <a href="<?php echo admin_url('/admin.php?page=wp-admin-audit-info'); ?>&tab=tab-supp" class="nav-tab<?php echo ( $tab === 'tab-supp' ? ' nav-tab-active' : '' ); ?>" data-slug="tab-supp"><?php esc_html_e( 'Support', 'wp-admin-audit' ); ?></a>
             </h2>
-            <div class="nav-tab-content<?php echo ( $tab === 'tab-1' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-<?php esc_attr_e( 'tab-1', 'wp-admin-audit' ); ?>">
+            <div class="nav-tab-content<?php echo ( $tab === 'tab-info' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-tab-info">
                 <div>
                     <div style="float:left;width:50%;margin:0;">
-                        <h3><?php echo 'WP Admin Audit'; ?> <?php echo '1.1.2.0'; ?></h3>
+                        <h3><?php echo 'WP Admin Audit'; ?> <?php echo '1.2.0'; ?></h3>
                         <h4><?php _e('System diagnosis', 'wp-admim-audit'); ?></h4>
                         <a href="?page=wp-admin-audit-info&subpage=diagnosis"><strong><?php _e('Open the system diagnosis', 'wp-admin-audit'); ?></strong></a>
                     </div>
@@ -153,16 +153,15 @@ class WADA_View_Info extends WADA_View_BaseForm
                 </div>
             </div>
 
-            <div class="nav-tab-content<?php echo ( $tab === 'tab-2' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-<?php esc_attr_e( 'tab-2', 'wp-admin-audit' ); ?>">
+            <div class="nav-tab-content<?php echo ( $tab === 'tab-docs' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-tab-docs">
                 <div>
                     <h3><?php esc_html_e( 'Documentation', 'wp-admin-audit' ); ?></h3>
                     <p><?php _e('Find the documentation at our website'); ?>:</p>
-                    <p><a href="https://wpadminaudit.com/documentation" target="_blank"><strong>https://wpadminaudit.com/documentation</strong></a></p>
-
+                    <p><a href="https://wpadminaudit.com/documentation?utm_source=wada-plg&utm_medium=referral&utm_campaign=info&utm_content=plugin+info+documentation" target="_blank"><strong>https://wpadminaudit.com/documentation</strong></a></p>
                 </div>
             </div>
 
-            <div class="nav-tab-content<?php echo ( $tab === 'tab-3' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-<?php esc_attr_e( 'tab-3', 'wp-admin-audit' ); ?>">
+            <div class="nav-tab-content<?php echo ( $tab === 'tab-supp' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-tab-supp">
                 <h3><?php
                     $modeUrlParam = '';
                     $supportFormTitle = __('Get support', 'wp-admim-audit');
@@ -189,7 +188,7 @@ class WADA_View_Info extends WADA_View_BaseForm
                         _e('Please add a good description in the message so that we know what you are looking for!', 'wp-admin-audit');
                     }
                     ?>
-                    <form action="<?php echo esc_url(admin_url('/admin.php?page=wp-admin-audit-info') . '&tab=tab-3' . $modeUrlParam); ?>" id="contactForm" method="post">
+                    <form action="<?php echo esc_url(admin_url('/admin.php?page=wp-admin-audit-info') . '&tab=tab-supp' . $modeUrlParam); ?>" id="contactForm" method="post">
                         <?php wp_nonce_field(self::VIEW_IDENTIFIER); ?>
                         <div>
                             <fieldset style="display:inline-block;vertical-align:top;">

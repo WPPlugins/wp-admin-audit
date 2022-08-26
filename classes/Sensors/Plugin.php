@@ -25,13 +25,19 @@ class WADA_Sensor_Plugin extends WADA_Sensor_Base
         add_action('deactivated_plugin', array($this, 'onPluginDeactivate'), 10, 2);
         add_action('delete_plugin', array($this, 'onPluginDeleteAttempt'));
         add_action('deleted_plugin', array($this, 'onPluginDelete'), 10, 2);
+        add_action('pre_auto_update', array($this, 'onBeforeAutomaticUpdate'), 10, 3);
+        add_action('automatic_updates_complete', array($this, 'onAutomaticUpdatesComplete'));
         //WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
     }
 
     public function onAdminInit(){
-        $isInstall = self::matchEvent(array('action' => 'install'), $_POST);
-        $isUpdate = self::matchEvent(array('action' => 'update'), $_POST);
-        if(!$isInstall && !$isUpdate) return false; // skip, this was not a plugin install
+        $isInstall = self::matchEvent(array('action' => 'install'), $_REQUEST);
+        $isUpdate = self::matchEvent(array('action' => 'update'), $_REQUEST);
+        $isUploadPlugin = self::matchEvent(array('action' => 'upload-plugin'), $_REQUEST);
+        $isUpdatePlugin = self::matchEvent(array('action' => 'update-plugin'), $_REQUEST);
+        $isDelete = self::matchEvent(array('action' => 'delete'), $_REQUEST) || self::matchEvent(array('action' => 'delete-selected'), $_REQUEST);
+        if(!$isInstall && !$isUpdate && !$isUploadPlugin && !$isUpdatePlugin && !$isDelete) return false; // skip, this was not a plugin install etc
+
         $allPlugins = get_plugins();
         foreach($allPlugins AS $pluginFile => $plugin){
             $pluginBefore = new stdClass();
@@ -42,6 +48,7 @@ class WADA_Sensor_Plugin extends WADA_Sensor_Base
             $this->pluginsBefore[$pluginFile] = $pluginBefore;
             $this->pluginsBefore[$pluginDirPath] = $pluginBefore; // twice is a charm
         }
+        return true;
     }
 
     /**
@@ -62,9 +69,12 @@ class WADA_Sensor_Plugin extends WADA_Sensor_Base
         $res->infos[] = self::getEventInfoElement('PLUGIN_SLUG', array_key_exists('slug', $_POST) ? sanitize_text_field($_POST['slug']) : null);
 
         $pastVersion = null;
-        if($res->overwrite === 'update-plugin'){ // we went into it as an installation, but it turns out the plugin already exists -> go for plugin update event instead
+        if($res->overwrite === 'update-plugin' || $res->overwrite === 'downgrade-plugin'){ // we went into it as an installation, but it turns out the plugin already exists -> go for plugin update event instead
             $eventType = self::EVT_PLUGIN_UPDATE;
             $pluginPathForSearch = wp_normalize_path($res->upgradeDestination);
+            WADA_Log::debug('onPluginUpdate overwrite active: '.$res->overwrite);
+            WADA_Log::debug('onPluginUpdate pluginPathForSearch: '.$pluginPathForSearch);
+            WADA_Log::debug('onPluginUpdate pluginsBefore: '.print_r($this->pluginsBefore, true));
             $pastVersion = array_key_exists($pluginPathForSearch, $this->pluginsBefore) ? $this->pluginsBefore[$pluginPathForSearch]->Version : null;
         }
         $res->infos[] = self::getEventInfoElement('OP_SUCCESS', $res->updateSuccessful ? 1 : 0);
@@ -170,6 +180,22 @@ class WADA_Sensor_Plugin extends WADA_Sensor_Base
         $infos[] = self::getEventInfoElement('DELETION_RESULT', $deleted ? 1 : 0);
         WADA_Log::debug('onPluginDelete infos (incl. from earlier caching): '.print_r($infos, true));
         return $this->storePluginEvent(self::EVT_PLUGIN_DELETE, array('infos' => $infos));
+    }
+
+    /**
+     * @param string $type The type of update: 'core', 'theme', 'plugin', or 'translation'
+     * @param object $item The update offer
+     * @param string $context The filesystem context (path) against which filesystem access and status should be checked
+     */
+    public function onBeforeAutomaticUpdate($type, $item, $context){
+        WADA_Log::debug('onBeforeAutomaticUpdate type: '.$type.', item: '.print_r($item, true).', context: '.$context);
+    }
+
+    /**
+     * @param array $updateResults
+     */
+    public function onAutomaticUpdatesComplete($updateResults){
+        WADA_Log::debug('onAutomaticUpdatesComplete updateResults: '.print_r($updateResults, true));
     }
 
     /**

@@ -26,6 +26,17 @@ class WADA_Model_Stats extends WADA_Model_BaseReadOnly
         if(array_search('first_event', $options) !== false){
             $res['first_event'] = $this->getFirstEvent();
         }
+        if(array_search('general_notifications', $options) !== false){
+            $res['general_notifications'] = $this->getNotificationCounts();
+        }
+        if(array_search('inactive_admins', $options) !== false){
+            $res['inactive_admins'] = $this->getInactiveAdminCounts();
+        }
+        if(array_search('login_attempts', $options) !== false){
+            $res['login_attempts_7d'] = $this->getLoginAttempts('7d');
+            $res['login_attempts_30d'] = $this->getLoginAttempts('30d');
+            $res['login_attempts_90d'] = $this->getLoginAttempts('90d');
+        }
         $this->_data = $res;
     }
 
@@ -54,7 +65,7 @@ class WADA_Model_Stats extends WADA_Model_BaseReadOnly
             .') sev_stats GROUP BY severity';
         $eventCounts = $wpdb->get_results($sql);
         $severitiesOnFile = array_column($eventCounts, 'severity');
-        $severityLevels = WADA_Model_Sensor::getSeverityLevels();
+        $severityLevels = WADA_Model_Sensor::getSeverityLevels(true);
 
         $totalEventCount = 0;
         $severityResult = array();
@@ -80,6 +91,45 @@ class WADA_Model_Stats extends WADA_Model_BaseReadOnly
         return $result;
     }
 
+    public function getLoginAttempts($timeFrame = '7d'){
+        global $wpdb;
+
+        $loginsView = new WADA_View_Logins();
+        $_REQUEST['timef'] = $timeFrame; // for filtering of login attempts
+        $nrIpAddresses = $loginsView->getNrOfItems();
+        WADA_Log::debug('getLoginAttempts: '.print_r($nrIpAddresses, true));
+        return $nrIpAddresses;
+    }
+
+    protected function getInactiveUsersCountFor($inactiveSinceDays, $userIdsInScope, $currUtc){
+        $inActiveUsersQuery = WADA_UserUtils::getInactiveUsersQuery($inactiveSinceDays, $userIdsInScope, $currUtc);
+        global $wpdb;
+        $sql= "SELECT count(*) as inactive_cr FROM (".$inActiveUsersQuery." ) inact";
+        return $wpdb->get_var($sql);
+    }
+
+    public function getInactiveAdminCounts(){
+        global $wpdb;
+
+        $currUtc = WADA_DateUtils::getUTCforMySQLTimestamp();
+        $allAdminIds = get_users(
+            array(
+                'fields' => 'ID',
+                'role__in' => array('administrator')
+            )
+        );
+
+        $result = array();
+        $checkInActiveDays = array(7, 14, 30, 90);
+        foreach($checkInActiveDays AS $day){
+            $inActiveCr = $this->getInactiveUsersCountFor($day, $allAdminIds, $currUtc);
+            if($inActiveCr > 0){
+                $result[] = (object)array('days' => $day, 'nr_inactive' => $inActiveCr);
+            }
+        }
+
+        return $result;
+    }
 
     public function getSensorCounts(){
         global $wpdb;
@@ -102,7 +152,43 @@ class WADA_Model_Stats extends WADA_Model_BaseReadOnly
         $result = new stdClass();
         $result->totalSensors = $totalSensors;
         $result->bySensorStatus = $sensorStatusCount;
-        //WADA_Log::debug('WADA_Model_Stats->getSensorCounts result: '.print_r($result, true));
+        WADA_Log::debug('WADA_Model_Stats->getSensorCounts result: '.print_r($result, true));
+
+        return $result;
+    }
+
+
+
+
+    public function getNotificationCounts(){
+        global $wpdb;
+
+        $sql = 'SELECT active, count(*) as notification_cr FROM '.WADA_Database::tbl_notifications().' GROUP BY active';
+        $notificationCounts = $wpdb->get_results($sql);
+
+        $totalNotifications = 0;
+        $notificationStatusCount = new stdClass();
+        $notificationStatusCount->active = 0;
+        $notificationStatusCount->inactive = 0;
+        foreach($notificationCounts AS $notificationStatus){
+            $totalNotifications += $notificationStatus->notification_cr;
+            if($notificationStatus->active == 1){
+                $notificationStatusCount->active += $notificationStatus->notification_cr;
+            }else{
+                $notificationStatusCount->inactive += $notificationStatus->notification_cr;
+            }
+        }
+        $result = new stdClass();
+        $result->totalNotifications = $totalNotifications;
+        $result->byNotificationStatus = $notificationStatusCount;
+
+        $sql = 'SELECT count(*) as event_notification_cr FROM '.WADA_Database::tbl_event_notifications().' ';
+        $eventNotificationCr = $wpdb->get_var($sql);
+        $result->eventNotificationCr = $eventNotificationCr;
+
+        $sql = 'SELECT count(*) as queue_cr FROM '.WADA_Database::tbl_notification_queue().' ';
+        $queueCr = $wpdb->get_var($sql);
+        $result->queueCr = $queueCr;
 
         return $result;
     }

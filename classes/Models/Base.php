@@ -51,7 +51,7 @@ abstract class WADA_Model_Base
             }
             $this->_id = property_exists($dataForObj, 'id') ? $dataForObj->id : 0;
             $this->_data = $dataForObj;
-            WADA_Log::debug('Binding successful for: '.print_r($this->_data, true));
+            //WADA_Log::debug('Binding successful for: '.print_r($this->_data, true));
             return true;
         }else{
             WADA_Log::error('Binding failed for '.print_r($data, true));
@@ -74,6 +74,17 @@ abstract class WADA_Model_Base
             if($this->_data){
                 return true;
             }
+        }
+        return false;
+    }
+
+    protected function deleteRowById(){
+        if($this->_id){
+            global $wpdb;
+            $query = 'DELETE FROM '.$this->getTable().' WHERE id = %d';
+            $res = $wpdb->query($wpdb->prepare($query, $this->_id));
+            WADA_Log::debug('deleteRowById table '.$this->getTable().', id: '.$this->_id.', result: '.$res);
+            return $res;
         }
         return false;
     }

@@ -2,7 +2,7 @@
 Contributors: brandtoss
 Tags: activity log, admin activity report, audit log, audit trail, security audit log, security event log, security incident log, siem, wordpress admin tracking, wordpress admin monitoring
 Tested up to: 6.0
-Stable tag: 1.1.2.0
+Stable tag: 1.2.0
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -51,6 +51,16 @@ WP Admin Audit focuses on actions done by administrators and actions done by use
 
 == Changelog ==
 
+= 1.2.0 =
+*Release Date - August 26th, 2022*
+
+*   Total of additional 19 new sensors for WP core events (categories, tags, comments, menus)
+*   Plugin now keeps track of last user activity, and allows to for example identify inactive admins
+*   Plugin now monitors login attempts, and allows to find the source (IP addresses) of automated / brute-force login attempts
+*   New admin dashboard widget: "Last Activities" (can be disabled in settings)
+*   User interface improvement: add severity filter to events list
+*   Bug fix: post meta data changes are recorded as well on post update
+
 = 1.1.2 =
 *Release Date - July 3rd, 2022*
 
@@ -98,12 +108,12 @@ WP Admin Audit focuses on actions done by administrators and actions done by use
 
 
 == Upgrade Notice ==
+= 1.2.0 =
+19 additional sensors/events supported, track user active status, monitor login attempts, dashboard widgets, bug fixes
+
 = 1.1.2 =
 Fix installation issue
 
 = 1.1.1 =
 Fix so that new sensors are installed by default, fix beta tester button, several UI improvements
-
-= 1.1.0 =
-New sensors for settings, install sensors via diagnostics view, bug fixes
 

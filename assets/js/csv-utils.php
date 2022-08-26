@@ -17,7 +17,7 @@ class WADA_Script_Utils_CSV
         // Credit MB.
         // Source https://stackoverflow.com/questions/1011628/detecting-regional-settings-list-separator-from-web
         // Not working in all browsers
-        $recognizeCsvSep = "
+        return "
             function getCsvSeparator() {
                 var list = ['a', 'b'], str;
                 if (list.toLocaleString) {
@@ -29,8 +29,6 @@ class WADA_Script_Utils_CSV
                 return ',';
             }
         ";
-
-        return $recognizeCsvSep;
     }
 
 }

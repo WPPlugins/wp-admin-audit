@@ -14,9 +14,13 @@ class WADA_View_Sensor extends WADA_View_BaseForm
     public $item = null;
 
     public function __construct($id = null){
+        $this->viewHeadline = __('Sensor details', 'wp-admin-audit');
+        $this->parentHeadlineLink = admin_url('admin.php?page=wp-admin-audit-settings&tab=tab-sensors');
+        $this->parentHeadline =  __('Sensors', 'wp-admin-audit');
         if($id){
             $model = new WADA_Model_Sensor($id);
             $this->item = $model->_data;
+            $this->viewHeadline = __('Sensor details', 'wp-admin-audit').' - '. esc_html('#'.absint($this->item->id) . ' '.$this->item->name);
         }
     }
 
@@ -64,7 +68,7 @@ class WADA_View_Sensor extends WADA_View_BaseForm
         WADA_Log::debug('View/Sensor->displayForm item: '.print_r($this->item, true));
     ?>
         <div class="wrap">
-            <h1><?php _e('Sensor details', 'wp-admin-audit').' - '. esc_html('#'.absint($this->item->id) . ' '.$this->item->name   ); ?></h1>
+            <?php echo $this->printHeadersAndBreadcrumb(); ?>
             <h4><?php echo esc_html($eventCat . ' / ' . $this->item->event_group_name); ?></h4>
             <p><?php echo esc_html($this->item->description); ?></p>
             <?php echo esc_html($extensionText); ?>

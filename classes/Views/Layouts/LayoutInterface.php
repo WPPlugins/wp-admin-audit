@@ -10,5 +10,5 @@ if(!defined('ABSPATH')){
 
 interface WADA_Layout_LayoutInterface
 {
-    public function display($returnAsHtml = false);
+    public function display($returnAsString = false);
 }

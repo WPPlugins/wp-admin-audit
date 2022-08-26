@@ -52,21 +52,52 @@ abstract class WADA_Sensor_Base
     const EVT_SETTING_MEDIA_UPDATE = 40;
     const EVT_SETTING_PERMALINK_UPDATE = 41;
     const EVT_SETTING_PRIVACY_UPDATE = 42;
+    const EVT_PLG_WADA_NOTIFICATION_CREATE = 43;
+    const EVT_PLG_WADA_NOTIFICATION_UPDATE = 44;
+    const EVT_PLG_WADA_NOTIFICATION_DELETE = 45;
+    const EVT_POST_CATEGORY_ASSIGN_UPDATE = 46;
+    const EVT_POST_TAG_ASSIGN_UPDATE = 47;
+    const EVT_CATEGORY_CREATE = 48;
+    const EVT_CATEGORY_UPDATE = 49;
+    const EVT_CATEGORY_DELETE = 50;
+    const EVT_POST_TAG_CREATE = 51;
+    const EVT_POST_TAG_UPDATE = 52;
+    const EVT_POST_TAG_DELETE = 53;
+    const EVT_COMMENT_CREATE = 54;
+    const EVT_COMMENT_UPDATE = 55;
+    const EVT_COMMENT_DELETE = 56;
+    const EVT_COMMENT_TRASHED = 57;
+    const EVT_COMMENT_UNTRASHED = 58;
+    const EVT_COMMENT_APPROVED = 59;
+    const EVT_COMMENT_UNAPPROVED = 60;
+    const EVT_COMMENT_SPAMMED = 61;
+    const EVT_MENU_CREATE = 62;
+    const EVT_MENU_UPDATE = 63;
+    const EVT_MENU_DELETE = 64;
 
     const OBJ_TYPE_CORE_USER = 'WPU';
     const OBJ_TYPE_CORE_POST = 'WPP';
+    const OBJ_TYPE_CORE_TERM = 'WPT';
+    const OBJ_TYPE_CORE_COMMENT = 'WPC';
+    const OBJ_TYPE_CORE_MENU = 'WPM';
     const OBJ_TYPE_PLG_WADA_SENSOR = 'PLG_WADA_S';
+    const OBJ_TYPE_PLG_WADA_NOTIFICATION = 'PLG_WADA_N';
     const OBJ_TYPE_PLG_WC_PRODUCT = 'PLG_WC_P';
 
     const GRP_CORE = 'Core';
+    const GRP_COMMENT = 'Comment';
     const GRP_MEDIA = 'Media';
+    const GRP_MENU = 'Menu';
     const GRP_POST = 'Post';
     const GRP_SETTING = 'Setting';
+    const GRP_TAXONOMY = 'Taxonomy';
     const GRP_THEME = 'Theme';
     const GRP_USER = 'User';
     const GRP_PLUGIN = 'Plugin';
     const GRP_PLG_WADA = 'Wada';
     const GRP_PLG_WC_PRODUCT = 'Wooc_Product';
+
+    const WADA_PSEUDO_USER_ID = -987654321;
 
     const CAT_CORE = 'Core';
     const CAT_PLUGIN = 'Plugin';
@@ -114,10 +145,7 @@ abstract class WADA_Sensor_Base
     protected static function cleanupEventInfoArray($infos){
         $cleanedInfos = array();
         WADA_Log::debug('cleanupEventInfoArray infos: '.print_r($infos, true));
-        if(is_null($infos)
-            || !is_array($infos)
-            || (is_array($infos) && (count($infos) == 0))
-        ){
+        if(!is_array($infos) || (count($infos) == 0)){
             WADA_Log::debug('cleanupEventInfoArray return empty array');
             return $cleanedInfos;
         }
@@ -145,7 +173,8 @@ abstract class WADA_Sensor_Base
         $event->infos = (property_exists($event, 'infos') ? self::cleanupEventInfoArray($event->infos) : array());
         $event->check_value_head = WADA_Model_Event::getHeaderCheckValue($event);
         $eventModel = new WADA_Model_Event();
-        if($eventModel->store($event)){
+        if($eventModel->store($event)){ // part of storing the eventModel's _data variable is updated
+            do_action('wp_admin_audit_new_event', $eventModel->_id, $eventModel->_data);
             return true;
         }
         return false;
@@ -160,7 +189,7 @@ abstract class WADA_Sensor_Base
         }
 
         if($wpUser instanceof WP_User){
-            WADA_Log::debug('getEventDefaults wpUser '.print_r($wpUser, true));
+            //WADA_Log::debug('getEventDefaults wpUser '.print_r($wpUser, true));
             $userId = $wpUser->ID;
             $userName = $wpUser->user_login;
             $userEmail = $wpUser->user_email ;

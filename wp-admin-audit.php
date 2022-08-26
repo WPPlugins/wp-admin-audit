@@ -3,12 +3,12 @@
  * Plugin Name: WP Admin Audit
  * Plugin URI: https://wpadminaudit.com/
  * Description: Monitor the security relevant activities on your site and get notified when something out of the usual is happening. Browse the event log to find out who did what at which time.
- * Version: 1.1.2.0
+ * Version: 1.2.0
  * Author: brandtoss
  * Author URI: https://wpadminaudit.com/
  * License: GPL2
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
- * Requires at least: 5.3
+ * Requires at least: 5.6
  * Requires PHP: 5.6
  *
  * Text Domain: wp-admin-audit
@@ -35,7 +35,7 @@
 if ( ! class_exists( 'WpAdminAudit' ) ) {
     class WpAdminAudit
     {
-        public $version = '1.1.2.0';
+        public $version = '1.2.0';
         protected $eventListener;
 
         public function __construct()
@@ -54,7 +54,7 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
 
         protected static function errorLog($msg){
             if(self::isHeartbeatRequest()) return;
-            $requestId = sprintf("%08x", abs(crc32($_SERVER['REMOTE_ADDR'] . $_SERVER['REQUEST_TIME'] . $_SERVER['REMOTE_PORT'])));
+            //$requestId = sprintf("%08x", abs(crc32($_SERVER['REMOTE_ADDR'] . $_SERVER['REQUEST_TIME'] . $_SERVER['REMOTE_PORT'])));
             //error_log($requestId."\t".$msg);
         }
 
@@ -72,45 +72,26 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
                 return; // do not set up in that scenario
             }
 
-
             // Find out what kind of fun WP was having
             //add_action ( 'shutdown', function() {
             //    self::errorLog('WP->shutdown actions: '.print_r($GLOBALS['wp_actions'], true));
             //} );
 
-
-            if(!self::onFrontend() || (is_user_logged_in() && self::isRequestForRestAPI())){
+            if(!self::onFrontend() || (is_user_logged_in())){
                 self::errorLog('Go ahead');
                 $this->loadPluginDependencies();
                 $this->setupHooksAndFilters();
                 $this->completePendingUpdates();
+
+                if(is_admin()){
+                    $lastActivityWidget = new WADA_Widget_LastActivities();
+                }
 
                 if (did_action('init')){
                     $this->initWADA();
                 }
             }else{
                 self::errorLog('Skip WADA setup because Frontend: '.(self::onFrontend() ? 'y':'n').', Logged in: '.(is_user_logged_in() ? 'y':'n').', Rest API: '.(self::isRequestForRestAPI()?'y':'n'));
-            }
-
-            if ( isset( $_GET['wada_download'] ) && (sanitize_text_field($_GET['wada_download']) === "wada.log")) {
-                if(!check_admin_referer('wada_dwl_log')){
-                    die('Not allowed to download attachment');
-                }
-                $filePath = WADA_Log::getLogFile();
-                $fileName = 'wada.log';
-
-                header('Content-Description: File Transfer');
-                header('Content-Type: application/octet-stream');
-                header('Content-Disposition: attachment; filename="' . rawurldecode( $fileName ) . '"' );
-                header('Content-Transfer-Encoding: binary' );
-                header('Expires: 0');
-                header('Cache-Control: must-revalidate, post-check=0, pre-check=0' );
-                header('Pragma: public' );
-                header('Content-Length: ' . filesize( $filePath ) );
-                ob_clean();
-                flush();
-                readfile( $filePath );
-                exit;
             }
         }
 
@@ -121,19 +102,28 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
             require_once 'classes/Application/EventListener.php';
             require_once 'classes/Application/Log.php';
             require_once 'classes/Application/Maintenance.php';
+            require_once 'classes/Application/Router.php';
             require_once 'classes/Application/Settings.php';
+            require_once 'classes/Application/Updater.php';
             require_once 'classes/Application/Version.php';
+            require_once 'classes/Notification/NotificationLog.php';
+            require_once 'classes/Notification/NotificationQueue.php';
+            require_once 'classes/Notification/NotificationSender.php';
+            require_once 'classes/Notification/NotificationEmailSender.php';
+            require_once 'classes/Utils/CommentUtils.php';
             require_once 'classes/Utils/CompUtils.php';
             require_once 'classes/Utils/DateUtils.php';
             require_once 'classes/Utils/FileUtils.php';
+            require_once 'classes/Utils/PHPUtils.php';
+            require_once 'classes/Utils/PostUtils.php';
             require_once 'classes/Utils/ScriptUtils.php';
+            require_once 'classes/Utils/TermUtils.php';
             require_once 'classes/Utils/UserUtils.php';
             require_once 'classes/Utils/UpgraderUtils.php';
             if(is_admin()){
                 require_once 'classes/Application/Menu.php';
                 require_once 'classes/Utils/HtmlUtils.php';
             }
-            //WADA_Log::debug('loadPluginDependencies done');
         }
 
         public function setupHooksAndFilters(){
@@ -141,18 +131,19 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
                 WADA_Log::debug('WADA Setup POST: ' . print_r($_POST, true));
             }
             add_action( 'init', array( $this, 'initWADA' ), 5 );
-            add_action( 'admin_menu', array($this, 'addMenusOfWADA') );
+            add_action( 'admin_menu', array( 'WADA_Menu', 'adminMenu' ) );
             add_action( 'admin_enqueue_scripts', array( 'WADA_Menu', 'adminAssets' ) );
 
+            // Schedules
             add_action( 'wp_admin_audit_maintenance', array( 'WADA_Maintenance', 'scheduledRun' ) );
+            add_action( 'wp_admin_audit_queue_work', array( 'WADA_NotificationQueue', 'workOnQueue' ), 10 );
+            add_action( 'wp_admin_audit_queue_work', array( 'WADA_Replicator_Worker', 'workOnPendingReplications' ), 9 ); // same hook, higher priority for replications
 
-            add_action( 'wp_ajax__wada_ajax_delete_log', array($this, 'doAjaxRouting') );
-            add_action( 'wp_ajax__wada_ajax_discover_install_sensors', array($this, 'doAjaxRouting') );
-            add_action( 'wp_ajax__wada_ajax_events_list', array($this, 'doAjaxRouting') );
-            add_action( 'wp_ajax__wada_ajax_events_csv_export', array($this, 'doAjaxRouting') );
-            add_action( 'wp_ajax__wada_ajax_sensors_list', array($this, 'doAjaxRouting') );
-            add_action( 'wp_ajax__wada_ajax_sensors_status_toggle', array($this, 'doAjaxRouting') );
-            add_action( 'wp_ajax__wada_ajax_cleanup_event_log', array($this, 'doAjaxRouting') );
+            // Internal hooks
+            add_action( 'wp_admin_audit_new_event', array( 'WADA_NotificationQueue', 'matchAndQueueEvent' ), 10, 2 );
+
+            // Ajax
+            WADA_Router::setupAjaxHooks();
         }
 
         public function completePendingUpdates(){
@@ -161,48 +152,6 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
             if($setup->isDatabaseUpdateNeeded()){
                 WADA_Log::info('completePendingUpdates');
                 $setup->installOrUpdate();
-            }
-        }
-
-        public function doAjaxRouting(){
-            $view = null;
-            $action = sanitize_text_field($_GET['action']);
-            WADA_Log::debug('doAjaxRouting: '.$action);
-            switch($action){
-                case '_wada_ajax_events_list':
-                    $view = new WADA_View_Events();
-                    break;
-                case '_wada_ajax_events_csv_export':
-                    $view = new WADA_View_Events();
-                    $view->csvExportAjaxResponse(); // will exit execution w/ die()
-                    break;
-                case '_wada_ajax_sensors_list':
-                    $view = new WADA_View_Sensors();
-                    break;
-                case '_wada_ajax_sensors_status_toggle':
-                    $view = new WADA_View_Sensors();
-                    $view->toggleActionAjaxResponse(); // will exit execution w/ die()
-                    break;
-                case '_wada_ajax_cleanup_event_log':
-                    $view = new WADA_View_Settings();
-                    $view->cleanupEventLogAjaxResponse(); // will exit execution w/ die()
-                    break;
-                case '_wada_ajax_discover_install_sensors':
-                    $view = new WADA_View_Diagnosis();
-                    $view->discoverInstallSensorsAjaxResponse(); // will exit execution w/ die()
-                    break;
-                case '_wada_ajax_delete_log':
-                    $view = new WADA_View_Diagnosis();
-                    $view->deleteLogAjaxResponse(); // will exit execution w/ die()
-                    break;
-                default:
-                    WADA_Log::warning('doAjaxRouting action unknown: '.$action);
-            }
-            if($view && method_exists($view, 'ajax_response')){
-                WADA_Log::debug('doAjaxRouting Ajax routed '.$action);
-                $view->ajax_response();
-            }else{
-                WADA_Log::warning('doAjaxRouting Failed routing of '.$action);
             }
         }
 
@@ -222,18 +171,20 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
             return $schedules;
         }
 
-        function autoload($className)
-        {
-            if(strpos( $className , 'WADA_Layout_' ) === 0){
+        function autoload($className){
+            if(strpos($className , 'WADA_Layout_' ) === 0){
                 $namePart = substr($className, strlen('WADA_Layout_'));
                 $inclPath = 'classes/Views/Layouts/'.$namePart.'.php';
-                //self::errorLog('WADA->autoload layout '.$namePart.' via '.$inclPath);
                 require_once $inclPath;
-            }else {
-                $folders = array('Model', 'Sensor', 'View');
-                if (strpos($className, 'WADA_') === 0) {
-                    foreach ($folders as $folder) {
-                        if (strpos($className, 'WADA_' . $folder . '_') === 0) {
+            }elseif(strpos($className , 'WADA_Widget_' ) === 0) {
+                $namePart = substr($className, strlen('WADA_Widget_'));
+                $inclPath = 'classes/Views/Widgets/' . $namePart . '.php';
+                require_once $inclPath;
+            }else{
+                $folders = array('Model', 'Sensor', 'View', 'Replicator');
+                if(strpos($className, 'WADA_') === 0) {
+                    foreach($folders as $folder) {
+                        if(strpos($className, 'WADA_' . $folder . '_') === 0) {
                             $namePart = substr($className, strlen('WADA_' . $folder . '_'));
                             $inclPath = 'classes/' . $folder . 's/' . $namePart . '.php';
                             //self::errorLog('WADA->autoload ' . $folder . ' ' . $namePart . ' via ' . $inclPath);
@@ -254,12 +205,9 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
                 $this->eventListener = $eventListener;
                 $this->eventListener->startListening();
             }
+
             // Done initializing, tell whoever is interested
             do_action( 'wp_admin_audit_loaded_post_sensors', $this );
-        }
-
-        public function addMenusOfWADA(){
-            WADA_Menu::adminMenu();
         }
 
         public function installWADA(){
@@ -268,15 +216,17 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
             $setup->installOrUpdate();
         }
 
-        public function deactivateWADA(){
-            // we can do some cleanup or notifications if needed
+        public function deactivateWADA(){ // we do some cleanup or notifications if needed
+            $setup = new WADA_Setup();
+            $setup->unscheduleEvents();
+            // TODO ONCE WE HAVE REPLICATION MAKE SURE THE PLUGIN DEACTIVATION EVENT GETS SENT
         }
 
         public static function onFrontend(){
             $onLoginScreen = parse_url(site_url('wp-login.php'), PHP_URL_PATH) === parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
             $isAdmin = is_admin();
             $restApi = self::isRequestForRestAPI();
-            $isCron = (defined('DOING_CRON') && DOING_CRON);
+            $isCron = wp_doing_cron();
             $isWPCli = (defined('WP_CLI') && WP_CLI);
             if($isAdmin || $restApi || $onLoginScreen || $isCron || $isWPCli){
                 return false;
@@ -303,17 +253,14 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
             }
 
             /*  */
+
             return false;
         }
 
+    } // class end
 
+    $adminAudit = WpAdminAudit::getInstance(); // init and run
 
-
-
-    }
-
-    $adminAudit = WpAdminAudit::getInstance();
-
-    spl_autoload_register(array($adminAudit, 'autoload'));
+    spl_autoload_register(array($adminAudit, 'autoload')); // register autoloader
 
 }

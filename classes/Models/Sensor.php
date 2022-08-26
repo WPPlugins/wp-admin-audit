@@ -32,8 +32,8 @@ class WADA_Model_Sensor extends WADA_Model_Base
         );
     }
 
-    public static function getSeverityLevels(){
-        return array(
+    public static function getSeverityLevels($mostSevereFirst=false){
+        $levels = array(
             static::SEVERITY_DEBUG => __('Debug', 'wp-admin-audit'),
             static::SEVERITY_LOW => __('Low', 'wp-admin-audit'),
             static::SEVERITY_MEDIUM => __('Medium', 'wp-admin-audit'),
@@ -41,6 +41,23 @@ class WADA_Model_Sensor extends WADA_Model_Base
             static::SEVERITY_SEVERE => __('Severe', 'wp-admin-audit'),
             static::SEVERITY_EMERGENCY => __('Emergency', 'wp-admin-audit')
         );
+        if($mostSevereFirst){
+            return array_reverse($levels, true);
+        }
+        return $levels;
+    }
+
+    public static function getSeverityNameForLevel($severityLevel, $default = null){
+        $severityLevel = intval($severityLevel);
+        $severityLevels = self::getSeverityLevels();
+        if(array_key_exists($severityLevel, $severityLevels)){
+            return $severityLevels[$severityLevel];
+        }else{
+            if(is_null($default)) {
+                return sprintf(__('Unknown value: %s', 'wp-admin-audit'), strval($severityLevel));
+            }
+        }
+        return $default;
     }
 
     public static function getEventCategories(){
@@ -48,6 +65,18 @@ class WADA_Model_Sensor extends WADA_Model_Base
             WADA_Sensor_Base::CAT_CORE => __('WP Core', 'wp-admin-audit'),
             WADA_Sensor_Base::CAT_PLUGIN => __('Plugin', 'wp-admin-audit')
         );
+    }
+
+    public static function getEventCategoryName($eventCategory, $default = null){
+        $eventCategories = self::getEventCategories();
+        if(array_key_exists($eventCategory, $eventCategories)){
+            return $eventCategories[$eventCategory];
+        }else{
+            if(is_null($default)) {
+                return sprintf(__('Unknown value: %s', 'wp-admin-audit'), strval($eventCategory));
+            }
+        }
+        return $default;
     }
 
     protected function check(){
@@ -78,7 +107,7 @@ class WADA_Model_Sensor extends WADA_Model_Base
         $sensorBeforeUpdate = $this->loadData(true);
         WADA_Log::debug('Sensor->save sensorBeforeUpdate: '.print_r($sensorBeforeUpdate, true));
         global $wpdb;
-        $query = 'INSERT INTO '.WADA_Database::tbl_sensors();
+        $query = 'INSERT INTO '.WADA_Model_Sensor::getTable();
         $query .= ' (';
         $query .= 'id,';
         $query .= 'extension_id,';
@@ -123,7 +152,7 @@ class WADA_Model_Sensor extends WADA_Model_Base
             WADA_Log::debug('Sensor->save sensorAfterUpdate: '.print_r($sensorAfterUpdate, true));
             WADA_Log::debug('Sensor->save ok, inserted id: '.$this->_id);
 
-            do_action('wpadminaudit_sensor_update', $this->_id, $sensorAfterUpdate, $sensorBeforeUpdate);
+            do_action('wp_admin_audit_sensor_update', $this->_id, $sensorAfterUpdate, $sensorBeforeUpdate);
         }
         return $this->_id;
     }
@@ -135,11 +164,8 @@ class WADA_Model_Sensor extends WADA_Model_Base
     public function loadSensorsOfGroup($sensorGroup){
         $sensorGroup = $this->normalizeSensorGroup($sensorGroup);
         global $wpdb;
-        $query = 'SELECT * FROM '.$this->getTable().' WHERE event_group = %s';
+        $query = 'SELECT * FROM '.WADA_Model_Sensor::getTable().' WHERE event_group = %s';
         $this->_data = $wpdb->get_results($wpdb->prepare($query, $sensorGroup));
-        if($this->_data){
-            return true;
-        }
     }
 
     public static function setActiveStatus($id, $status){
@@ -150,10 +176,10 @@ class WADA_Model_Sensor extends WADA_Model_Base
         }
         $id = absint($id);
         global $wpdb;
-        $query = 'SELECT active FROM '.self::getTable().' WHERE id=%d';
+        $query = 'SELECT active FROM '.WADA_Model_Sensor::getTable().' WHERE id=%d';
         $previousStatus = $wpdb->get_var($wpdb->prepare($query, $id));
         WADA_Log::debug('Sensor->setActiveStatus id '.$id.', new status: '.$status.', current/previous status: '.$previousStatus);
-        $res = $wpdb->update(static::getTable(), array('active' => $status), array('id' => $id));
+        $res = $wpdb->update(WADA_Model_Sensor::getTable(), array('active' => $status), array('id' => $id));
         if($res === false){
             WADA_Log::error('Sensor->setActiveStatus: '.$wpdb->last_error);
             WADA_Log::error('Sensor->setActiveStatus query was: '.$wpdb->last_query);
@@ -175,6 +201,9 @@ class WADA_Model_Sensor extends WADA_Model_Base
                 break;
             case WADA_Sensor_Base::GRP_POST:
                 $name = __('Post', 'wp-admin-audit');
+                break;
+            case WADA_Sensor_Base::GRP_TAXONOMY:
+                $name = __('Taxonomy', 'wp-admin-audit');
                 break;
             case WADA_Sensor_Base::GRP_SETTING:
                 $name = __('Setting', 'wp-admin-audit');
@@ -205,7 +234,7 @@ class WADA_Model_Sensor extends WADA_Model_Base
             global $wpdb;
             $query = "SELECT sen.*, ext.name as extension_name, ext.active as extension_active, "
                 ."ext.plugin_folder as extension_plugin_folder, ext.ext_api_version as extension_api_version "
-                ."FROM ".WADA_Database::tbl_sensors()." sen "
+                ."FROM ".WADA_Model_Sensor::getTable()." sen "
                 ."LEFT JOIN ".WADA_Database::tbl_extensions() ." ext ON (sen.extension_id = ext.id) "
                 ."WHERE sen.id = %d ";
             $sensorObj = $wpdb->get_row($wpdb->prepare($query, $this->_id));
@@ -222,6 +251,78 @@ class WADA_Model_Sensor extends WADA_Model_Base
 
         }
         return false;
+    }
+
+    public static function getAllSensors($onlyActive = true, $filterForSeverity = array(), $orderByCond = array('name')){
+        global $wpdb;
+        $sql = "SELECT sen.id, sen.name, sen.description, "
+            ."sen.severity, sen.active, sen.event_group, sen.event_category, "
+            ."sen.extension_id, ext.active as extension_active, ext.name as extension_name, "
+            ."ext.plugin_folder as extension_plugin_folder, ext.ext_api_version as extension_api_version "
+            ."FROM ".WADA_Model_Sensor::getTable()." sen "
+            ."LEFT JOIN ".WADA_Database::tbl_extensions() . " ext ON (sen.extension_id = ext.id) ";
+        $where = array();
+        if($onlyActive){
+            $where[] = "(sen.active = '1')";
+        }
+        if(is_array($filterForSeverity) && count($filterForSeverity)){
+            $sevLevels = self::getSeverityLevels();
+            $sevLevelCodes = array_keys($sevLevels);
+            $sevFilterValues = array();
+            foreach($filterForSeverity AS $sevFilter){
+                if(in_array(intval($sevFilter), $sevLevelCodes)){
+                    $sevFilterValues[] = intval($sevFilter);
+                }
+            }
+            if(count($sevFilterValues)){
+                $where[] = "(sen.severity IN (".implode(',', $sevFilterValues)."))";
+            }
+        }
+        $allowedOrderCond = array('id', 'name', 'severity', 'active', 'event_group', 'event_category');
+        $orderConditions = array();
+        if(is_array($orderByCond) && count($orderByCond)){
+            foreach($orderByCond AS $orderBy){
+                $addToCond = false;
+                $orderField = 'name';
+                $orderDirection = 'ASC';
+                if(is_array($orderBy) && count($orderBy) == 2){
+                    if(in_array($orderBy[0], $allowedOrderCond)){
+                        $addToCond = true;
+                        $orderField = $orderBy[0];
+                    }
+                    if(strtoupper($orderBy[1]) === 'DESC'){
+                        $orderDirection = 'DESC';
+                    }
+                }elseif(is_string($orderBy)){
+                    if(in_array($orderBy, $allowedOrderCond)){
+                        $addToCond = true;
+                        $orderField = $orderBy;
+                    }
+                }
+                if($addToCond){
+                    $orderConditions[] = 'sen.'.$orderField.' '.$orderDirection;
+                }
+            }
+        }
+
+        if(count($where)) {
+            $sql .= (' WHERE ' . implode(' AND ', $where));
+        }
+        if(count($orderConditions)) {
+            $sql .= (' ORDER BY ' . implode(', ', $orderConditions));
+        }
+
+        WADA_Log::debug('getAllSensors sql: '.$sql);
+        $res = $wpdb->get_results( $sql, 'ARRAY_A' );
+
+        if($res && count($res)){
+            for($i=0;$i<count($res);$i++){
+                $res[$i]['event_group_name'] = self::getEventGroupName($res[$i]['event_group']);
+            }
+        }
+        //WADA_Log::debug('getAllSensors '.print_r($res, true));
+
+        return $res;
     }
 
 }

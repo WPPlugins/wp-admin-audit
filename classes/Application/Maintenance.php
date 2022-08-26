@@ -12,7 +12,21 @@ class WADA_Maintenance
 {
     public static function scheduledRun(){
         WADA_Log::info('Maintenance->scheduledRun');
+        self::doUserAccountAutoAdjustments();
+        self::sendUserPasswordChangeReminders();
         self::cleanupEventLog();
+    }
+    
+    public static function doUserAccountAutoAdjustments(){
+        if(WADA_Version::getFtSetting(WADA_Version::FT_ID_UAC_AUTO_A)){
+            WADA_UserUtils::doUserAccountAutoAdjustments();
+        }
+    }
+
+    public static function sendUserPasswordChangeReminders(){
+        if(WADA_Version::getFtSetting(WADA_Version::FT_ID_UAC_ENF_PWC)){
+            WADA_UserUtils::sendUserPasswordChangeReminders();
+        }
     }
 
     public static function cleanupEventLog(){

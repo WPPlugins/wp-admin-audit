@@ -25,9 +25,10 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
     protected function displayForm(){
         global $wpdb, $wp_version;
         $allSettings = WADA_Settings::getAllSettings(true);
+        //WADA_Log::debug('Diagnosis -> allSettings: '.print_r($allSettings, true));
     ?>
         <div class="wrap">
-            <h1><?php _e('System diagnosis', 'wp-admin-audit') ?></h1>
+            <h1><?php _e('System diagnosis', 'wp-admin-audit'); ?></h1>
             <form id="<?php echo self::VIEW_IDENTIFIER; ?>" method="post">
                 <?php wp_nonce_field(self::VIEW_IDENTIFIER); ?>
                 <input type="hidden" name="page" value="<?php echo esc_attr($this->getCurrentPage()); ?>" />
@@ -88,7 +89,7 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                             try {
                                 $nowTime = new DateTime('now');
                                 $timezoneTime = new DateTime('now', wp_timezone());
-                                echo esc_html($timezoneTime->format('Y-m-d H:i:s') . ' ('.wp_timezone()->getName().')<br/>'.$nowTime->format('Y-m-d H:i:s') . ' (UTC)');
+                                echo esc_html($timezoneTime->format('Y-m-d H:i:s') . ' ('.wp_timezone()->getName().')').'<br/>'.esc_html($nowTime->format('Y-m-d H:i:s') . ' (UTC)');
                             } catch (Exception $e) {
                                 _e('Error', 'wp-admin-audit').': '.esc_html($e->getMessage());
                             }?>
@@ -101,12 +102,24 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                             $delLogNonce = wp_create_nonce('wada_del_log');
                             $discoverInstNonce = wp_create_nonce('wada_sensor_discover_install');
                             ?>
-                            <div><a href="<?php echo admin_url('admin.php?wada_download=wada.log&_wpnonce='.$dwlLogNonce); ?>" target="_blank"><?php _e( 'Download', 'wp-admin-audit' );?></a><br/></div>
+                            <div style="margin-top:10px;"><span id="downloadLog" class="wada-link"><?php _e( 'Download log', 'wp-admin-audit' );?></span></div>
+                            <input type="hidden" id="wada-dwl-nonce" value="<?php echo $dwlLogNonce; ?>" />
                             <input type="hidden" id="wada-del-nonce" value="<?php echo $delLogNonce; ?>" />
                             <input type="hidden" id="wada-discover-install-nonce" value="<?php echo $discoverInstNonce; ?>" />
-                            <div style="margin-top:10px;"><a href="#" id="deleteLog"><?php _e( 'Delete log file', 'wp-admin-audit' );?></a></div>
+                            <div style="margin-top:10px;"><span id="deleteLog" class="wada-link"><?php _e( 'Delete log file', 'wp-admin-audit' );?></span></div>
                         </td>
                     </tr>
+                    <?php if(WADA_Version::getFtSetting(WADA_Version::FT_ID_NOTI) && WADA_NotificationQueue::getNextUnprocessedEvent()): ?>
+                    <tr>
+                        <th><?php _e('Queue', 'wp-admin-audit'); ?></th>
+                        <td><?php
+                            $processQueueNonce = wp_create_nonce('wada_process_queue');
+                            ?>
+                            <input type="hidden" id="wada-process-queue-nonce" value="<?php echo $processQueueNonce; ?>" />
+                            <div style="margin-top:10px;"><span id="processQueue" class="wada-link"><?php _e( 'Process queue', 'wp-admin-audit' );?></span></div>
+                        </td>
+                    </tr>
+                    <?php endif; ?>
                     <tr>
                         <th><?php _e('Sensors', 'wp-admin-audit'); ?></th>
                         <td><div><?php
@@ -129,14 +142,14 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                             </table><?php
                              ?>
                             </div>
-                            <div style="margin-top:10px;"><a href="#" id="discoverInstallSensors"><?php _e( 'Discover & install sensors', 'wp-admin-audit' );?></a></div>
+                            <div style="margin-top:10px;"><span id="discoverInstallSensors" class="wada-link"><?php _e( 'Discover & install sensors', 'wp-admin-audit' );?></span></div>
                         </td>
                     </tr>
                     <tr>
                         <th><?php _e( 'Settings', 'wp-admin-audit' ); ?></th>
                         <td>
                             <table><?php foreach($allSettings AS $key => $obj){
-                                ?><tr><td><?php echo esc_html($key); ?></td><td><?php echo esc_html($obj->value); ?></td></tr><?php
+                                ?><tr><td><?php echo esc_html($key); ?></td><td><?php echo esc_html($obj->niceValue); ?></td></tr><?php
                             }?>
                             </table>
                         </td>
@@ -152,14 +165,67 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
         ?>
         <script type="text/javascript">
             (function ($) {
+                $('#downloadLog').on('click', function (e) {
+                    e.preventDefault();
+                    let data = {};
+                    jQuery.ajax({
+                        url: ajaxurl,
+                        data: jQuery.extend({
+                            _wpnonce: jQuery('#wada-dwl-nonce').val(),
+                            action: '_wada_ajax_download_log'
+                        }, data),
+                        success: function(data) {
+                            // Make log file downloadable
+                            var downloadLink = document.createElement("a");
+                            var fileData = ['\ufeff'+data];
+
+                            var blobObject = new Blob(fileData,{
+                                type: "text/plain;charset=utf-8;"
+                            });
+
+                            var url = URL.createObjectURL(blobObject);
+                            downloadLink.href = url;
+                            let currDate = new Date();
+                            downloadLink.download = "wada-"+currDate.toISOString().split('T')[0]+"-"+currDate.getHours()+currDate.getMinutes()+currDate.getSeconds()+".log";
+
+                            // Actually download CSV
+                            document.body.appendChild(downloadLink);
+                            downloadLink.click();
+                            document.body.removeChild(downloadLink);
+                        }
+                    });
+                });
                 $('#deleteLog').on('click', function (e) {
                     e.preventDefault();
+                    if( !confirm( '<?php echo esc_js(__('Are you sure you want to delete the log file contents?', 'wp-admin-audit')); ?>' ) ) {
+                        return false;
+                    }
                     let data = {};
                     jQuery.ajax({
                         url: ajaxurl,
                         data: jQuery.extend({
                             _wpnonce: jQuery('#wada-del-nonce').val(),
                             action: '_wada_ajax_delete_log'
+                        }, data),
+                        success: function (response) {
+                            var resp = jQuery.parseJSON(response);
+                            if(resp && resp.success){
+                                alert(resp.msg);
+                            }else{
+                                console.log(response);
+                                console.log(resp);
+                            }
+                        }
+                    });
+                });
+                $('#processQueue').on('click', function (e) {
+                    e.preventDefault();
+                    let data = {};
+                    jQuery.ajax({
+                        url: ajaxurl,
+                        data: jQuery.extend({
+                            _wpnonce: jQuery('#wada-process-queue-nonce').val(),
+                            action: '_wada_ajax_process_queue'
                         }, data),
                         success: function (response) {
                             var resp = jQuery.parseJSON(response);
@@ -222,6 +288,28 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
         $response = array('success' => $res, 'msg' => $msg);
 
         die( json_encode( $response ) );
+    }
+
+    function downloadLogAjaxRespsonse(){
+        if(!check_admin_referer('wada_dwl_log')){
+            die('Not allowed to download attachment');
+        }
+        $filePath = WADA_Log::getLogFile();
+        $fileName = 'wada.log';
+
+        // Throw away any output sent up until this point
+        ob_end_clean();
+        header('Content-Description: File Transfer');
+        header('Content-Type: application/octet-stream');
+        header('Content-Disposition: attachment; filename="' . rawurldecode( $fileName ) . '"' );
+        header('Content-Transfer-Encoding: binary' );
+        header('Expires: 0');
+        header('Cache-Control: must-revalidate, post-check=0, pre-check=0' );
+        header('Pragma: public' );
+        header('Content-Length: ' . filesize( $filePath ) );
+        $out = fopen( 'php://output', 'w' );
+        readfile( $filePath, false, $out );
+        die();
     }
 
     function discoverInstallSensorsAjaxResponse(){

@@ -16,16 +16,22 @@ require_once 'Application/Version.php';
 
 class WADA_Setup
 {
+    public $schedules = array(
+        array('scheduleName' => 'wp_admin_audit_maintenance',           'recurrence' => 'twicedaily', 'nextRunDelta' => 300),
+        array('scheduleName' => 'wp_admin_audit_queue_work',    'recurrence' => '1min', 'nextRunDelta' => 60)
+    );
+
     public function installOrUpdate(){
         WADA_Log::initFile(); // we need to make sure that on installation the log files get created
-        WADA_Log::installLog('installOrUpdate');
+        WADA_Log::info('installOrUpdate');
         $this->setupInitialDatabaseIfNeeded();
         $this->runUpdatesAndMigrations();
         $this->scheduleEvents();
+        $this->createUploadsDirectory();
     }
 
     protected function setupInitialDatabaseIfNeeded(){
-        WADA_Log::installLog('setupInitialDatabaseIfNeeded');
+        WADA_Log::info('setupInitialDatabaseIfNeeded');
         $this->createTablesIfNotExisting();
         $this->createIndexesIfNotExisting();
         $this->setupStandardSettingsIfNeeded();
@@ -33,12 +39,12 @@ class WADA_Setup
     }
 
     public function createTablesIfNotExisting(){
-        WADA_Log::installLog('createTablesIfNotExisting');
+        WADA_Log::info('createTablesIfNotExisting');
         global $wpdb;
         $charsetCollate = $wpdb->get_charset_collate();
 
         $tblSQLs = array();
-        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".WADA_Database::tbl_sensors()." (
+        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".$wpdb->prefix."wada_sensors (
                       id INT NOT NULL,
                       extension_id INT NOT NULL DEFAULT 0,
                       severity INT NULL,
@@ -49,7 +55,7 @@ class WADA_Setup
                       event_category VARCHAR(45) NULL,
                       PRIMARY KEY (id)
                       ) ".$charsetCollate.";";
-        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".WADA_Database::tbl_events()." (
+        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".$wpdb->prefix."wada_events (
                       id INT NOT NULL AUTO_INCREMENT,
                       occurred_on TIMESTAMP NOT NULL,
                       sensor_id INT NOT NULL,
@@ -66,7 +72,7 @@ class WADA_Setup
                       replication_done TINYINT(1) NOT NULL DEFAULT 0,
                       PRIMARY KEY (id)
                       ) ".$charsetCollate.";";
-        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".WADA_Database::tbl_event_infos()." (
+        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".$wpdb->prefix."wada_event_infos (
                       id INT NOT NULL AUTO_INCREMENT,
                       event_id INT NOT NULL,
                       info_key VARCHAR(45) NOT NULL,
@@ -74,7 +80,16 @@ class WADA_Setup
                       prior_value TEXT NULL,
                       PRIMARY KEY (id)
                       ) ".$charsetCollate.";";
-        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".WADA_Database::tbl_extensions()." (
+        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".$wpdb->prefix."wada_event_replications (
+                      id INT NOT NULL AUTO_INCREMENT,
+                      event_id INT NOT NULL,
+                      replicator_id INT NOT NULL,
+                      queued_at TIMESTAMP NOT NULL,
+                      replication_attempts INT NOT NULL DEFAULT 0,
+                      replication_completed TINYINT(1) NOT NULL DEFAULT 0,
+                      PRIMARY KEY (id)
+                      ) ".$charsetCollate.";";
+        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".$wpdb->prefix."wada_extensions (
                       id INT NOT NULL AUTO_INCREMENT,
                       active TINYINT(1) NOT NULL DEFAULT 0,
                       name VARCHAR(45) NOT NULL,
@@ -82,86 +97,207 @@ class WADA_Setup
                       ext_api_version INT NOT NULL,
                       PRIMARY KEY (id)
                       ) ".$charsetCollate.";";
-        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".WADA_Database::tbl_settings()." (
+        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".$wpdb->prefix."wada_settings (
                       id INT NOT NULL,
                       setting_value TEXT NULL,
                       PRIMARY KEY (id)
                       ) ".$charsetCollate.";";
-        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".WADA_Database::tbl_notifications()." (
+        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".$wpdb->prefix."wada_notifications (
                       id INT NOT NULL AUTO_INCREMENT,
+                      name VARCHAR(190) NULL,
                       active TINYINT(1) NOT NULL DEFAULT 1,
-                      notification_type INT NOT NULL,
-                      observed_sensor_id INT NULL,
-                      observed_user_id INT NULL,
-                      target_type INT NULL,
-                      target_user_id INT NULL,
-                      target_group_id INT NULL,
-                      target_value TEXT NULL,
                       PRIMARY KEY (id)
                       ) ".$charsetCollate.";";
-        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".WADA_Database::tbl_event_notifications()." (
+        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".$wpdb->prefix."wada_notification_targets (
+                            id INT NOT NULL AUTO_INCREMENT,
+                            notification_id INT NOT NULL,
+                            channel_type VARCHAR(45) NOT NULL,
+                            target_type VARCHAR(45) NOT NULL,
+                            target_id INT NULL,
+                            target_str_id VARCHAR(190) NULL,
+                            PRIMARY KEY (id)
+                            ) ".$charsetCollate.";";
+        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".$wpdb->prefix."wada_notification_triggers (
+                            id INT NOT NULL AUTO_INCREMENT,
+                            notification_id INT NOT NULL,
+                            trigger_type VARCHAR(45) NOT NULL,
+                            trigger_id INT NULL,
+                            trigger_str_id VARCHAR(190) NULL,
+                            PRIMARY KEY (id)
+                            ) ".$charsetCollate.";";
+        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".$wpdb->prefix."wada_event_notifications (
                       id INT NOT NULL AUTO_INCREMENT,
                       event_id INT NOT NULL,
                       notification_id INT NOT NULL,
                       sent TINYINT(0) NOT NULL DEFAULT 0,
                       sent_on TIMESTAMP NULL,
-                      success TINYINT(0) NOT NULL DEFAULT 0,
-                      log_messages TEXT NULL,
+                      send_errors TINYINT(0) NOT NULL DEFAULT 0,
                       PRIMARY KEY (id)
                       ) ".$charsetCollate.";";
-
+        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".$wpdb->prefix."wada_notification_queue_map (
+                      id INT NOT NULL AUTO_INCREMENT,
+                      event_notification_id INT NOT NULL,
+                      queue_id INT NOT NULL,
+                      PRIMARY KEY (id)
+                      ) ".$charsetCollate.";";
+        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".$wpdb->prefix."wada_notification_queue (
+                        id INT NOT NULL AUTO_INCREMENT,
+                        channel_type VARCHAR(45) NOT NULL,
+                        email_address VARCHAR(255) NULL,
+                        tel_nr VARCHAR(255) NULL,
+                        attempt_count INT NOT NULL DEFAULT 0,
+                        lock_id INT NULL,
+                        is_locked TINYINT(1) NOT NULL DEFAULT 0,
+                        last_lock TIMESTAMP NULL,
+                        PRIMARY KEY (id)
+                        ) ".$charsetCollate.";";
+        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".$wpdb->prefix."wada_event_notification_log (
+                        id INT NOT NULL AUTO_INCREMENT,
+                        event_notification_id INT NOT NULL,
+                        event_time TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+                        event_type INT NOT NULL,
+                        channel_type VARCHAR(45) NOT NULL,
+                        recips TEXT NULL DEFAULT NULL,
+                        int_val1 INT NULL,
+                        int_val2 INT NULL,
+                        int_val3 INT NULL,
+                        int_val4 INT NULL,
+                        msg TEXT NULL DEFAULT NULL,
+                        PRIMARY KEY (id)
+                        ) ".$charsetCollate.";";
+        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".$wpdb->prefix."wada_users (
+                        user_id INT NOT NULL,
+                        last_seen TIMESTAMP NULL,
+                        last_login TIMESTAMP NULL,
+                        last_pw_change TIMESTAMP NULL,
+                        last_pw_change_reminder TIMESTAMP NULL,
+                        tracked_since TIMESTAMP NULL,
+                        PRIMARY KEY (user_id)
+                        ) ".$charsetCollate.";";
+        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".$wpdb->prefix."wada_logins (
+                        id INT NOT NULL AUTO_INCREMENT,
+                        login_date DATE NOT NULL,
+                        login_successful TINYINT(1) NOT NULL,
+                        user_login VARCHAR(127) NOT NULL,
+                        user_login_existing TINYINT(1) NOT NULL,
+                        user_id INT NULL,
+                        ip_address VARBINARY(16) NOT NULL,
+                        PRIMARY KEY (id)
+                        ) ".$charsetCollate.";";
+        
         foreach($tblSQLs as $tableSql){
             $wpdb->query($tableSql);
         }
     }
 
     public function createIndexesIfNotExisting(){
+        global $wpdb;
         $res = array();
         $res[] 	= WADA_Database::createIndexIfNotExists(
-            WADA_Database::tbl_events(),
+            $wpdb->prefix.'wada_events',
             'wada_events_sensors_idx1',
             array('sensor_id'));
 
         $res[] 	= WADA_Database::createIndexIfNotExists(
-            WADA_Database::tbl_events(),
+            $wpdb->prefix.'wada_events',
             'wada_events_users_idx1',
             array('user_id'));
 
         $res[] 	= WADA_Database::createIndexIfNotExists(
-            WADA_Database::tbl_events(),
+            $wpdb->prefix.'wada_events',
             'wada_events_objects_idx1',
             array('object_id'));
 
         $res[] 	= WADA_Database::createIndexIfNotExists(
-            WADA_Database::tbl_event_infos(),
+            $wpdb->prefix.'wada_event_infos',
             'wada_event_infos_events_idx1',
             array('event_id'));
 
         $res[] 	= WADA_Database::createIndexIfNotExists(
-            WADA_Database::tbl_event_notifications(),
+            $wpdb->prefix.'wada_event_notifications',
             'wada_event_notifications_events_idx1',
             array('event_id'));
 
         $res[] 	= WADA_Database::createIndexIfNotExists(
-            WADA_Database::tbl_event_notifications(),
+            $wpdb->prefix.'wada_event_notifications',
             'wada_event_notifications_notifications_idx1',
             array('notification_id'));
 
+        $res[] 	= WADA_Database::createIndexIfNotExists(
+            $wpdb->prefix.'wada_event_notifications',
+            'wada_event_notifications_event_noti_idx1',
+            array('event_id', 'notification_id'));
+
+        $res[] 	= WADA_Database::createIndexIfNotExists(
+            $wpdb->prefix.'wada_notification_targets',
+            'wada_notification_targets_notifications_idx1',
+            array('notification_id'));
+
+        $res[] 	= WADA_Database::createIndexIfNotExists(
+            $wpdb->prefix.'wada_notification_targets',
+            'wada_notification_targets_target_type_idx1',
+            array('target_type'));
+
+        $res[] 	= WADA_Database::createIndexIfNotExists(
+            $wpdb->prefix.'wada_notification_triggers',
+            'wada_notification_triggers_notifications_idx1',
+            array('notification_id'));
+
+        $res[] 	= WADA_Database::createIndexIfNotExists(
+            $wpdb->prefix.'wada_notification_triggers',
+            'wada_notification_triggers_trigger_type_idx1',
+            array('trigger_type'));
+
+        $res[] 	= WADA_Database::createIndexIfNotExists(
+            $wpdb->prefix.'wada_notification_queue',
+            'wada_notification_queue_channel_type_idx1',
+            array('channel_type'));
+
+        $res[] 	= WADA_Database::createIndexIfNotExists(
+            $wpdb->prefix.'wada_notification_queue_map',
+            'wada_notification_queue_map_evnoti_idx1',
+            array('event_notification_id'));
+
+        $res[] 	= WADA_Database::createIndexIfNotExists(
+            $wpdb->prefix.'wada_notification_queue_map',
+            'wada_notification_queue_map_queue_idx1',
+            array('queue_id'));
+
+        $res[] 	= WADA_Database::createIndexIfNotExists(
+            $wpdb->prefix.'wada_notification_queue_map',
+            'wada_notification_queue_map_evnoti_queue_idx1',
+            array('event_notification_id', 'queue_id'));
+
+        $res[] 	= WADA_Database::createIndexIfNotExists(
+            $wpdb->prefix.'wada_event_notification_log',
+            'wada_event_notification_log_evnoti_idx1',
+            array('event_notification_id'));
+
+        $res[] 	= WADA_Database::createIndexIfNotExists(
+            $wpdb->prefix.'wada_logins',
+            'wada_logins_ip_addr_idx1',
+            array('ip_address'));
+
+        $res[] 	= WADA_Database::createIndexIfNotExists(
+            $wpdb->prefix.'wada_event_replications',
+            'wada_event_replications_events_idx1',
+            array('event_id'));
+
         $filteredRes = array_filter($res);
         if(count($filteredRes)>0) {
-            WADA_Log::installLog('createIndexesIfNotExisting res: ' . print_r($res, true));
+            WADA_Log::info('createIndexesIfNotExisting res: ' . print_r($res, true));
         }else{
-            WADA_Log::installLog('createIndexesIfNotExisting All indexes already there');
+            WADA_Log::info('createIndexesIfNotExisting All indexes already there');
         }
         return $res;
     }
 
     public function setupStandardSettingsIfNeeded(){
         $settingsMetadata = WADA_Settings::getMetadataForAllSettings();
-        //WADA_Log::installLog('setupStandardSettingsIfNeeded (all): '.print_r($settingsMetadata, true));
-        foreach ($settingsMetadata as $settingId => $metadata) {
-            //WADA_Log::installLog('setupStandardSettingsIfNeeded (setting id ' . $settingId . '): '.print_r($metadata, true));
-            if(!WADA_Settings::doesSettingExist($settingId)){
+        //WADA_Log::info('setupStandardSettingsIfNeeded (all): '.print_r($settingsMetadata, true));
+        foreach ($settingsMetadata as $settingProperty => $metadata) {
+            //WADA_Log::info('setupStandardSettingsIfNeeded (settingProperty ' . $settingProperty . '): '.print_r($metadata, true));
+            if(!WADA_Settings::doesSettingExist($metadata->settingId)){
                 call_user_func(array('WADA_Settings', $metadata->setMethod), $metadata->defaultVal);
             }
         }
@@ -171,297 +307,10 @@ class WADA_Setup
         if(!class_exists('WADA_Sensor_Base')){
             require_once('Sensors/Base.php');
         }
-        $sensors = array();
-        $sensors[WADA_Sensor_Base::EVT_USER_REGISTRATION] = ['id' => WADA_Sensor_Base::EVT_USER_REGISTRATION,
-            'severity' => 2,
-            'active' => 1,
-            'name' => __('Registration', 'wp-admin-audit'),
-            'description' => __('Records when an account is created by a user registration.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_USER,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_USER_LOGIN] = ['id' => WADA_Sensor_Base::EVT_USER_LOGIN,
-            'severity' => 1,
-            'active' => 1,
-            'name' => __('Login', 'wp-admin-audit'),
-            'description' => __('Records when a user or admin logs into your WordPress site.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_USER,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_USER_LOGOUT] = ['id' => WADA_Sensor_Base::EVT_USER_LOGOUT,
-            'severity' => 1,
-            'active' => 1,
-            'name' => __('Logout', 'wp-admin-audit'),
-            'description' => __('Records when a user or admin logs out of your WordPress site.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_USER,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_USER_UPDATE] = ['id' => WADA_Sensor_Base::EVT_USER_UPDATE,
-            'severity' => 2,
-            'active' => 1,
-            'name' => __('User update', 'wp-admin-audit'),
-            'description' => __('Records when a user profile was edited.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_USER,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_USER_DELETE] = ['id' => WADA_Sensor_Base::EVT_USER_DELETE,
-            'severity' => 3,
-            'active' => 1,
-            'name' => __('User deletion', 'wp-admin-audit'),
-            'description' => __('Records when a user account was deleted.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_USER,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_POST_CREATE] = ['id' => WADA_Sensor_Base::EVT_POST_CREATE,
-            'severity' => 2,
-            'active' => 1,
-            'name' => __('Post creation', 'wp-admin-audit'),
-            'description' => __('Records when a post was created.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_POST,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_POST_UPDATE] = ['id' => WADA_Sensor_Base::EVT_POST_UPDATE,
-            'severity' => 2,
-            'active' => 1,
-            'name' => __('Post update', 'wp-admin-audit'),
-            'description' => __('Records when a post was updated.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_POST,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_POST_DELETE] = ['id' => WADA_Sensor_Base::EVT_POST_DELETE,
-            'severity' => 3,
-            'active' => 1,
-            'name' => __('Post deletion', 'wp-admin-audit'),
-            'description' => __('Records when a post was deleted.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_POST,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_PLG_WADA_SENSOR_UPDATE] = ['id' => WADA_Sensor_Base::EVT_PLG_WADA_SENSOR_UPDATE,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('Sensor update (WP Admin Audit)', 'wp-admin-audit'),
-            'description' => __('Records when a WP Admin Audit sensor was updated.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_PLG_WADA,
-            'event_category' => WADA_Sensor_Base::CAT_PLUGIN
-        ];
-        $sensors[WADA_Sensor_Base::EVT_USER_LOGIN_FAILED] = ['id' => WADA_Sensor_Base::EVT_USER_LOGIN_FAILED,
-            'severity' => 3,
-            'active' => 1,
-            'name' => __('Login failed', 'wp-admin-audit'),
-            'description' => __('Records when a user or admin fails to login into the site (due to incorrect credentials).', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_USER,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_USER_PASSWORD_RESET] = ['id' => WADA_Sensor_Base::EVT_USER_PASSWORD_RESET,
-            'severity' => 3,
-            'active' => 1,
-            'name' => __('Password reset', 'wp-admin-audit'),
-            'description' => __('Records when a password reset is done.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_USER,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_POST_TRASHED] = ['id' => WADA_Sensor_Base::EVT_POST_TRASHED,
-            'severity' => 3,
-            'active' => 1,
-            'name' => __('Post trashed', 'wp-admin-audit'),
-            'description' => __('Records when a post was moved into trash.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_POST,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_POST_PUBLISHED] = ['id' => WADA_Sensor_Base::EVT_POST_PUBLISHED,
-            'severity' => 2,
-            'active' => 1,
-            'name' => __('Post published', 'wp-admin-audit'),
-            'description' => __('Records when a post was published.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_POST,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_POST_UNPUBLISHED] = ['id' => WADA_Sensor_Base::EVT_POST_UNPUBLISHED,
-            'severity' => 2,
-            'active' => 1,
-            'name' => __('Post unpublished', 'wp-admin-audit'),
-            'description' => __('Records when a post was unpublished (moved out of the published status).', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_POST,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_PLG_WADA_SETTINGS_UPDATE] = ['id' => WADA_Sensor_Base::EVT_PLG_WADA_SETTINGS_UPDATE,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('Settings update (WP Admin Audit)', 'wp-admin-audit'),
-            'description' => __('Records when the WP Admin Audit settings were updated.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_PLG_WADA,
-            'event_category' => WADA_Sensor_Base::CAT_PLUGIN
-        ];
-        /* No setup of non-core IDs:
-            const EVT_PLG_PSEUDO = 16;
-            const EVT_PLG_WC_PRODUCT_CREATE = 17;
-            const EVT_PLG_WC_PRODUCT_UPDATE = 18;
-            const EVT_PLG_WC_PRODUCT_PUBLISHED = 19;
-            const EVT_PLG_WC_PRODUCT_UNPUBLISHED = 20;
-            const EVT_PLG_WC_PRODUCT_TRASHED = 21;
-            const EVT_PLG_WC_PRODUCT_DELETED = 22;
-        */
-        $sensors[WADA_Sensor_Base::EVT_PLUGIN_INSTALL] = ['id' => WADA_Sensor_Base::EVT_PLUGIN_INSTALL,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('Plugin installation', 'wp-admin-audit'),
-            'description' => __('Records when a new plugin was installed.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_PLUGIN,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_PLUGIN_DELETE] = ['id' => WADA_Sensor_Base::EVT_PLUGIN_DELETE,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('Plugin deletion', 'wp-admin-audit'),
-            'description' => __('Records when a plugin was deleted.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_PLUGIN,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_PLUGIN_ACTIVATE] = ['id' => WADA_Sensor_Base::EVT_PLUGIN_ACTIVATE,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('Plugin activation', 'wp-admin-audit'),
-            'description' => __('Records when a plugin was activated.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_PLUGIN,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_PLUGIN_DEACTIVATE] = ['id' => WADA_Sensor_Base::EVT_PLUGIN_DEACTIVATE,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('Plugin deactivation', 'wp-admin-audit'),
-            'description' => __('Records when a plugin was deactivated.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_PLUGIN,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_PLUGIN_UPDATE] = ['id' => WADA_Sensor_Base::EVT_PLUGIN_UPDATE,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('Plugin update', 'wp-admin-audit'),
-            'description' => __('Records when a plugin was updated.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_PLUGIN,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_THEME_INSTALL] = ['id' => WADA_Sensor_Base::EVT_THEME_INSTALL,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('Theme installation', 'wp-admin-audit'),
-            'description' => __('Records when a theme was installed.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_THEME,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_THEME_DELETE] = ['id' => WADA_Sensor_Base::EVT_THEME_DELETE,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('Theme deletion', 'wp-admin-audit'),
-            'description' => __('Records when a theme was deleted.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_THEME,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_THEME_SWITCH] = ['id' => WADA_Sensor_Base::EVT_THEME_SWITCH,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('Theme switch', 'wp-admin-audit'),
-            'description' => __('Records when the theme was switched.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_THEME,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_THEME_UPDATE] = ['id' => WADA_Sensor_Base::EVT_THEME_UPDATE,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('Theme update', 'wp-admin-audit'),
-            'description' => __('Records when a theme was updated.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_THEME,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_CORE_UPDATE] = ['id' => WADA_Sensor_Base::EVT_CORE_UPDATE,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('Core update', 'wp-admin-audit'),
-            'description' => __('Records when WordPress was updated.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_CORE,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_MEDIA_CREATE] = ['id' => WADA_Sensor_Base::EVT_MEDIA_CREATE,
-            'severity' => 2,
-            'active' => 1,
-            'name' => __('Media creation', 'wp-admin-audit'),
-            'description' => __('Records when a new media item was created.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_MEDIA,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_MEDIA_DELETE] = ['id' => WADA_Sensor_Base::EVT_MEDIA_DELETE,
-            'severity' => 3,
-            'active' => 1,
-            'name' => __('Media deletion', 'wp-admin-audit'),
-            'description' => __('Records when a media item was deleted.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_MEDIA,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_MEDIA_UPDATE] = ['id' => WADA_Sensor_Base::EVT_MEDIA_UPDATE,
-            'severity' => 2,
-            'active' => 1,
-            'name' => __('Media update', 'wp-admin-audit'),
-            'description' => __('Records when a media item was updated.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_MEDIA,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_SETTING_GENERAL_UPDATE] = ['id' => WADA_Sensor_Base::EVT_SETTING_GENERAL_UPDATE,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('General settings update', 'wp-admin-audit'),
-            'description' => __('Records when the WordPress general settings were updated.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_SETTING,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_SETTING_WRITING_UPDATE] = ['id' => WADA_Sensor_Base::EVT_SETTING_WRITING_UPDATE,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('Writing settings update', 'wp-admin-audit'),
-            'description' => __('Records when the WordPress writing settings were updated.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_SETTING,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_SETTING_READING_UPDATE] = ['id' => WADA_Sensor_Base::EVT_SETTING_READING_UPDATE,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('Reading settings update', 'wp-admin-audit'),
-            'description' => __('Records when the WordPress reading settings were updated.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_SETTING,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_SETTING_DISCUSSION_UPDATE] = ['id' => WADA_Sensor_Base::EVT_SETTING_DISCUSSION_UPDATE,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('Discussion settings update', 'wp-admin-audit'),
-            'description' => __('Records when the WordPress discussion settings were updated.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_SETTING,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_SETTING_MEDIA_UPDATE] = ['id' => WADA_Sensor_Base::EVT_SETTING_MEDIA_UPDATE,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('Media settings update', 'wp-admin-audit'),
-            'description' => __('Records when the WordPress media settings were updated.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_SETTING,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_SETTING_PERMALINK_UPDATE] = ['id' => WADA_Sensor_Base::EVT_SETTING_PERMALINK_UPDATE,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('Permalink settings update', 'wp-admin-audit'),
-            'description' => __('Records when the WordPress permalink settings were updated.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_SETTING,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-        $sensors[WADA_Sensor_Base::EVT_SETTING_PRIVACY_UPDATE] = ['id' => WADA_Sensor_Base::EVT_SETTING_PRIVACY_UPDATE,
-            'severity' => 4,
-            'active' => 1,
-            'name' => __('Privacy settings update', 'wp-admin-audit'),
-            'description' => __('Records when the WordPress privacy settings were updated.', 'wp-admin-audit'),
-            'event_group' => WADA_Sensor_Base::GRP_SETTING,
-            'event_category' => WADA_Sensor_Base::CAT_CORE
-        ];
-
+        if(!class_exists('WADA_SensorsDB')){
+            require_once('Sensors/SensorsDB.php');
+        }
+        $sensors = WADA_SensorsDB::getSensors();
         return self::addSensorsToDatabase($sensors);
     }
 
@@ -469,56 +318,115 @@ class WADA_Setup
         global $wpdb;
         $sensorIds = array_column($sensors, 'id');
         $checkQuery = 'SELECT sensor_catalog.sensor_id AS id FROM (SELECT 0 AS sensor_id UNION ALL SELECT '. implode(' UNION ALL SELECT ', $sensorIds).') sensor_catalog ';
-        $checkQuery .= 'LEFT JOIN '.WADA_Database::tbl_sensors().' sen ON (sensor_catalog.sensor_id = sen.id) ';
+        $checkQuery .= 'LEFT JOIN '.$wpdb->prefix.'wada_sensors sen ON (sensor_catalog.sensor_id = sen.id) ';
         $checkQuery .= 'WHERE sen.id IS NULL AND sensor_catalog.sensor_id > 0';
-        //WADA_Log::installLog('addSensorsToDatabase: '.$checkQuery);
+        //WADA_Log::info('addSensorsToDatabase: '.$checkQuery);
 
         $nrSensorsAdded = 0;
         $sensorToAdd = $wpdb->get_results($checkQuery, ARRAY_A);
         if(count($sensorToAdd)>0) {
-            WADA_Log::installLog('addSensorsToDatabase #sensors to add: '.count($sensorToAdd));
+            WADA_Log::info('addSensorsToDatabase #sensors to add: '.count($sensorToAdd));
             $sensorIdsToAdd = array_column($sensorToAdd, 'id');
 
-            //WADA_Log::installLog('addSensorsToDatabase sensorToAdd '.print_r($sensorToAdd, true));
-            //WADA_Log::installLog('addSensorsToDatabase sensorIdsToAdd: '.print_r($sensorIdsToAdd, true));
+            //WADA_Log::info('addSensorsToDatabase sensorToAdd '.print_r($sensorToAdd, true));
+            //WADA_Log::info('addSensorsToDatabase sensorIdsToAdd: '.print_r($sensorIdsToAdd, true));
 
             $sensorModel = new WADA_Model_Sensor();
 
             foreach ($sensorIdsToAdd as $sensorId) {
                 if ($sensorId > 0 && array_key_exists($sensorId, $sensors)) {
                     $newSensor = $sensors[$sensorId];
-                    WADA_Log::installLog('setupSensorsIfNeeded add sensor ' . print_r($newSensor, true));
+                    WADA_Log::info('setupSensorsIfNeeded add sensor ' . print_r($newSensor, true));
                     $res = $sensorModel->store($newSensor);
                     if ($res === false) {
-                        WADA_Log::installLog('addSensorsToDatabase Failed to create sensor ' . $sensorId . ', error from model: '.$sensorModel->_last_error);
+                        WADA_Log::info('addSensorsToDatabase Failed to create sensor ' . $sensorId . ', error from model: '.$sensorModel->_last_error);
                     } else {
-                        WADA_Log::installLog('addSensorsToDatabase Added sensor ' . $sensorId);
+                        WADA_Log::info('addSensorsToDatabase Added sensor ' . $sensorId);
                         $nrSensorsAdded++;
                     }
                 }
             }
+            WADA_Log::info('addSensorsToDatabase #Sensors added: '.$nrSensorsAdded);
         }else{
-            WADA_Log::installLog('addSensorsToDatabase All sensors in DB, nothing new to add');
+            WADA_Log::info('addSensorsToDatabase All sensors in DB, nothing new to add');
         }
         return $nrSensorsAdded;
     }
 
     protected function getCurrentDatabaseVersion(){
-        $currentVersion = '1.1.2.0';
-        return implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
+        $currentVersion = '1.2.0';
+        $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
+        $currentVersion = $currentVersion.'.'.intval('70'); // attach build version as 4th level
+        return $currentVersion;
     }
 
     public function isDatabaseUpdateNeeded(){
         $dbVersion = WADA_Settings::getDatabaseVersion('1.0.0');
         $currentVersion = $this->getCurrentDatabaseVersion();
         $updateNeeded = (version_compare($currentVersion, $dbVersion, ">") || 'false' === 'true');
-        WADA_Log::installLog('isDatabaseUpdateNeeded Update needed (current: '.$currentVersion.', db version: '.$dbVersion.'): '.($updateNeeded?'yes':'no'));
+
+        if($updateNeeded){
+            WADA_Log::info('isDatabaseUpdateNeeded UPDATE NEEDED (current: ' . $currentVersion . ', db version: ' . $dbVersion . ')');
+        }else{
+            WADA_Log::debug('isDatabaseUpdateNeeded No updated needed (current: ' . $currentVersion . ', db version: ' . $dbVersion . ')');
+        }
+
+        if('false' === 'true' && isset($_GET['devforce'])){
+            WADA_Log::info('isDatabaseUpdateNeeded FORCE WP AUTO UPDATE');
+            wp_maybe_auto_update();
+        }
+
+        if('false' === 'true' && isset($_GET['devforce'])){
+            WADA_Log::info('isDatabaseUpdateNeeded FORCE MAINTENANCE RUN');
+            if(class_exists('WADA_Maintenance')) {
+                WADA_Maintenance::scheduledRun();
+            }
+        }
+
         return $updateNeeded;
+    }
+
+    protected function doAllMigrations(){
+        if(!class_exists('WADA_Migration_Base')){
+            require_once('Application/Migrations/Base.php');
+        }
+
+        // this defines the scope and the order of the migrations
+        $migrationPaths = array();
+        $migrationPaths[] = dirname(__FILE__) .'/Application/Migrations/1.2/';
+        $migrationPaths[] = dirname(__FILE__) .'/Application/Migrations/1.5/';
+        $migrationPaths[] = dirname(__FILE__) .'/Application/Migrations/2.0/';
+        $files = array();
+
+        foreach($migrationPaths AS $migrationPath){
+            $newFiles = array_diff(scandir($migrationPath), array('.', '..'));
+            $newFiles = array_map(function($newFile) use ($migrationPath){ return $migrationPath.$newFile; }, $newFiles);
+            $files = array_merge($files, $newFiles);
+        }
+
+        WADA_Log::debug('doAllMigration files: '.print_r($files, true));
+        foreach($files AS $file){
+            $pathInfo = pathinfo($file);
+            if($pathInfo['extension'] === 'php'){
+                require_once($file);
+                $className = 'WADA_Migration_'.$pathInfo['filename'];
+                if(class_exists($className, false)){
+                    /** @var WADA_Migration_Base $migration */
+                    $migration = new $className();
+                    WADA_Log::debug('doAllMigration '.$className);
+                    if($migration && method_exists($migration, 'isMigrationApplicable') && $migration->isMigrationApplicable()){
+                        if(method_exists($migration, 'doMigration')){
+                            $migration->doMigration();
+                        }
+                    }
+                }
+            }
+        }
 
     }
 
     protected function runUpdatesAndMigrations(){
-        WADA_Log::installLog('runUpdatesAndMigrations');
+        WADA_Log::info('runUpdatesAndMigrations');
         $updateNeeded = $this->isDatabaseUpdateNeeded();
 
         if(!$updateNeeded){
@@ -528,21 +436,43 @@ class WADA_Setup
         $dbVersion = WADA_Settings::getDatabaseVersion('1.0.0');
         $currentVersion = $this->getCurrentDatabaseVersion();
 
-        WADA_Log::installLog('runUpdatesAndMigrations update needed (from '.$dbVersion.' to '.$currentVersion.')');
+        WADA_Log::info('runUpdatesAndMigrations update needed (from '.$dbVersion.' to '.$currentVersion.')');
 
-        // **********************************************
-        // DB migrations, schema updates etc go here
-        // **********************************************
+        $this->doAllMigrations();
 
         if(version_compare($currentVersion, $dbVersion, ">")){
-            WADA_Log::installLog('runUpdatesAndMigrations set DB version to '.$currentVersion);
-             WADA_Settings::setDatabaseVersion($currentVersion); // set DB to latest version
+            WADA_Log::info('runUpdatesAndMigrations set DB version to: '.$currentVersion);
+            WADA_Settings::setDatabaseVersion($currentVersion); // set DB to latest version
+            $dbVersion = WADA_Settings::getDatabaseVersion('1.0.0');
+            WADA_Log::info('runUpdatesAndMigrations DB version now: '.$dbVersion);
         }
 
     }
 
-    protected function scheduleEvents(){
-        wp_clear_scheduled_hook( 'wp_admin_audit_maintenance' ); // remove the one set by earlier install/update
-        wp_schedule_event( time() + 60, 'twicedaily', 'wp_admin_audit_maintenance' ); // (re-)add schedule
+    public function scheduleEvents(){
+        WADA_Log::debug('scheduleEvents, but first do unschedule');
+        $this->unscheduleEvents(); // remove the ones set by earlier install/update
+        foreach($this->schedules AS $schedule){
+            $res = wp_schedule_event(time() + intval($schedule['nextRunDelta']), $schedule['recurrence'], $schedule['scheduleName']); // (re-)add schedule
+            WADA_Log::debug('scheduleEvents scheduled '.$schedule['scheduleName'].' ('.$schedule['recurrence'].'), res: '.$res);
+        }
+    }
+
+    public function unscheduleEvents(){
+        foreach($this->schedules AS $schedule){
+            $res = wp_clear_scheduled_hook($schedule['scheduleName']);
+            WADA_Log::debug('unscheduleEvents unscheduled '.$schedule['scheduleName'].', res: '.$res);
+        }
+    }
+
+    public function createUploadsDirectory(){
+        $uploadDir = wp_upload_dir();
+        $uploadDir = $uploadDir['basedir'];
+        $logsDirectory = $uploadDir.'/wp-admin-audit';
+
+        if (!is_dir($logsDirectory)){
+            return mkdir($logsDirectory, 0755, true);
+        }
+        return true;
     }
 }

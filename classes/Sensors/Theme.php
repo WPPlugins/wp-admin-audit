@@ -28,6 +28,13 @@ class WADA_Sensor_Theme extends WADA_Sensor_Base
     }
 
     public function onAdminInit(){
+        $isInstall = self::matchEvent(array('action' => 'install'), $_REQUEST);
+        $isUpdate = self::matchEvent(array('action' => 'update'), $_REQUEST);
+        $isUploadTheme = self::matchEvent(array('action' => 'upload-theme'), $_REQUEST);
+        $isUpdateTheme = self::matchEvent(array('action' => 'update-theme'), $_REQUEST);
+        $isDelete = self::matchEvent(array('action' => 'delete'), $_REQUEST) || self::matchEvent(array('action' => 'delete-selected'), $_REQUEST);
+        if(!$isInstall && !$isUpdate && !$isUploadTheme && !$isUpdateTheme && !$isDelete) return false; // skip, this was not a theme install etc
+
         $allThemes = wp_get_themes();
         foreach($allThemes AS $key => $theme){
             $themeBefore = new stdClass();
@@ -63,7 +70,7 @@ class WADA_Sensor_Theme extends WADA_Sensor_Base
         }
 
         $pastVersion = null;
-        if($res->overwrite === 'update-theme'){ // we went into it as an installation, but it turns out the theme already exists -> go for theme update event instead
+        if($res->overwrite === 'update-theme' || $res->overwrite === 'downgrade-theme'){ // we went into it as an installation, but it turns out the theme already exists -> go for theme update event instead
             $eventType = self::EVT_THEME_UPDATE;
             WADA_Log::warning('onThemeInstall Override! (theme: '.$res->destinationName.')');
             WADA_Log::debug('onThemeInstall themesBefore: '.print_r($this->themesBefore, true));
