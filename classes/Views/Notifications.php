@@ -242,40 +242,23 @@ class WADA_View_Notifications extends WADA_View_BaseList
 
     function loadJavascriptActions(){ // override with extending functionality ?>
         <script type="text/javascript">
-            function getAdditionalQueryVariables(){
-                //console.log('[Events] getAdditionalQueryVariables: ');
-                let data = {
-                 //   sensor: jQuery('select[name=sensor]').val() || ''
-                };
-                //console.log(data);
-                return data;
-            }
-            function getAdditionalParametersFromUrl(query){
-                //console.log('[Events] getAdditionalParametersFromUrl: ');
-                //console.log(query);
-                let data = {
-              //      sensor: list.__query( query, 'sensor' ) || '',
-                };
-                //console.log(data);
-                return data;
-            }
-            function registerAdditionalListEvents(){
-                jQuery('.sensor-status-toggle').on('change', function (e) {
+            function <?php $this->jsPrefix(); ?>registerAdditionalListEvents(){
+                jQuery('#<?php $this->listFormId(); ?> .sensor-status-toggle').on('change', function (e) {
                     let id = parseInt(this.name.substr(6)); // taking name and stripping 'active' prefix
                     let active = jQuery(this).prop('checked');
                     if(id > 0){
                         toggleNotificationStatus({'id':id, 'active':active});
                     }
                 });
-                jQuery('.row-actions .delete a').click( function( event ) {
+                jQuery('#<?php $this->listFormId(); ?> .row-actions .delete a').click( function( event ) {
                     if( !confirm( '<?php echo esc_js(__('Are you sure you want to delete the notification?', 'wp-admin-audit')); ?>' ) ) {
                         event.preventDefault();
                     }
                 });
             }
-            function unregisterAdditionalListEvents(){
+            function <?php $this->jsPrefix(); ?>unregisterAdditionalListEvents(){
                 jQuery('#sensor').off('change');
-                jQuery('.row-actions .delete a').off('click');
+                jQuery('#<?php $this->listFormId(); ?> .row-actions .delete a').off('click');
             }
             function toggleNotificationStatus(data){
                 jQuery.ajax({
@@ -294,10 +277,6 @@ class WADA_View_Notifications extends WADA_View_BaseList
                     }
                 });
             }
-
-            (function ($) {
-                registerAdditionalListEvents();
-            })(jQuery);
         </script>
         <?php
         parent::loadJavascriptActions(); // make sure base class also loads JS

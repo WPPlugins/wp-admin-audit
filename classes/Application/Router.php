@@ -17,6 +17,10 @@ class WADA_Router
         add_action( 'wp_ajax__wada_ajax_events_list', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_event_search', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_events_csv_export', array( 'WADA_Router', 'doAjaxRouting' ) );
+        add_action( 'wp_ajax__wada_ajax_extensions_list', array( 'WADA_Router', 'doAjaxRouting' ) );
+        add_action( 'wp_ajax__wada_ajax_activate_key', array( 'WADA_Router', 'doAjaxRouting' ) );
+        add_action( 'wp_ajax__wada_ajax_deactivate_key', array( 'WADA_Router', 'doAjaxRouting' ) );
+        add_action( 'wp_ajax__wada_ajax_check_key_status', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_notification_log_list', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_notification_queue_list', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_notification_queue_list_bulk_delete', array( 'WADA_Router', 'doAjaxRouting' ) );
@@ -59,12 +63,27 @@ class WADA_Router
                 $view = new WADA_View_Logins();
                 $view->csvExportAjaxResponse(); // will exit execution w/ die()
                 break;
+            case '_wada_ajax_extensions_list':
+                $view = new WADA_View_Extensions();
+                break;
             case '_wada_ajax_sensors_list':
                 $view = new WADA_View_Sensors();
                 break;
             case '_wada_ajax_sensors_status_toggle':
                 $view = new WADA_View_Sensors();
                 $view->toggleActionAjaxResponse(); // will exit execution w/ die()
+                break;
+            case '_wada_ajax_activate_key':
+                $view = new WADA_View_Settings();
+                $view->keyActivateAjaxResponse();
+                break;
+            case '_wada_ajax_deactivate_key':
+                $view = new WADA_View_Settings();
+                $view->keyDeactivateAjaxResponse();
+                break;
+            case '_wada_ajax_check_key_status':
+                $view = new WADA_View_Settings();
+                $view->checkKeyStatusAjaxResponse();
                 break;
             case '_wada_ajax_notification_log_list':
                 $view = new WADA_View_NotificationLog();

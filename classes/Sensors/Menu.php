@@ -157,7 +157,7 @@ class WADA_Sensor_Menu extends WADA_Sensor_Base
      * @param int $sensorId
      * @param int $termId
      * @param WP_Term $currentTerm
-     * @param object|null $priorTerm
+     * @param WP_Term|null $priorTerm
      * @param array<WP_Post>|null $currentNavItems
      * @param array<WP_Post>|null $priorNavItems
      * @return bool

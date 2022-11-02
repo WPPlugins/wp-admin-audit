@@ -59,7 +59,11 @@ class WADA_Layout_ThemeEvent extends WADA_Layout_EventDetailsBase
                     if(version_compare($themeVersionAfter, $themeVersionPrior, '>')){
                         $title = sprintf(__('Theme %s updated from version %s to %s', 'wp-admin-audit'), $themeName, $themeVersionPrior, $themeVersionAfter);
                     }else{
-                        $title = sprintf(__('Theme %s downgraded from version %s to %s', 'wp-admin-audit'), $themeName, $themeVersionPrior, $themeVersionAfter);
+                        if(version_compare($themeVersionAfter, $themeVersionPrior, 'eq')){
+                            $title = sprintf(__('Theme %s re-installed with version %s', 'wp-admin-audit'), $themeName, $themeVersionAfter);
+                        }else{
+                            $title = sprintf(__('Theme %s downgraded from version %s to %s', 'wp-admin-audit'), $themeName, $themeVersionPrior, $themeVersionAfter);
+                        }
                     }
                 }else if($themeVersionAfter){
                     $title = sprintf(__('Theme %s updated to version %s', 'wp-admin-audit'), $themeName, $themeVersionAfter);

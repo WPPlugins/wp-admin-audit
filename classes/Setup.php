@@ -93,7 +93,7 @@ class WADA_Setup
                       id INT NOT NULL AUTO_INCREMENT,
                       active TINYINT(1) NOT NULL DEFAULT 0,
                       name VARCHAR(45) NOT NULL,
-                      plugin_folder VARCHAR(90) NOT NULL,
+                      plugin_folder VARCHAR(255) NOT NULL,
                       ext_api_version INT NOT NULL,
                       PRIMARY KEY (id)
                       ) ".$charsetCollate.";";
@@ -354,9 +354,9 @@ class WADA_Setup
     }
 
     protected function getCurrentDatabaseVersion(){
-        $currentVersion = '1.2.0';
+        $currentVersion = '1.2.1';
         $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
-        $currentVersion = $currentVersion.'.'.intval('70'); // attach build version as 4th level
+        $currentVersion = $currentVersion.'.'.intval('81'); // attach build version as 4th level
         return $currentVersion;
     }
 

@@ -11,13 +11,13 @@ if(!defined('ABSPATH')){
 class WADA_Version
 {
     const PT_NAME = 'WP Admin Audit';
-    const PT_DATE = 'August 2022';
+    const PT_DATE = 'November 2022';
 
     const PT_TOP = '1';
     const PT_SUB = '2';
-    const PT_FIX = '0';
+    const PT_FIX = '1';
     const PT_BET = '-';
-    const PT_BLD = '70';
+    const PT_BLD = '81';
 
     const FT_RET_OCT        = '36';
     const FT_CSV_EXP        = 'yeah';
@@ -26,6 +26,7 @@ class WADA_Version
     const FT_UAC_ENF_PWC    = 'yeah';
     const FT_REPLICATE      = 'yeah';
     const FT_INTEG_CHK      = 'yeah';
+    const FT_EXT            = 'yeah';
     
     const FT_ID_RET         = 'MAX_RET';
     const FT_ID_CSV_EXP     = 'CSV_EXP';
@@ -34,6 +35,7 @@ class WADA_Version
     const FT_ID_UAC_ENF_PWC = 'UAC_ENF_PWC';
     const FT_ID_REPLICATE   = 'REPL';
     const FT_ID_INTEG_CHK   = 'INTEG_CHK';
+    const FT_ID_EXT         = 'EXT';
 
     const UD_OK         = 'true';
     const UD_VERSION    = 'WP Admin Audit Startup';
@@ -54,11 +56,13 @@ class WADA_Version
         $ftMap[self::FT_ID_UAC_ENF_PWC] = (self::FT_UAC_ENF_PWC === 'true');
         $ftMap[self::FT_ID_REPLICATE]   = (self::FT_REPLICATE === 'true');
         $ftMap[self::FT_ID_INTEG_CHK]   = (self::FT_INTEG_CHK === 'true');
+        $ftMap[self::FT_ID_EXT]         = (self::FT_EXT === 'true');
         return $ftMap;
     }
     
     public static function getMinV4Ft($ft){
         $ftMap[self::FT_ID_RET]         = null;
+        $ftMap[self::FT_ID_EXT]         = self::UD_OPT_1;
         $ftMap[self::FT_ID_CSV_EXP]     = self::UD_OPT_1;
         $ftMap[self::FT_ID_NOTI]        = self::UD_OPT_1;
         $ftMap[self::FT_ID_UAC_AUTO_A]  = self::UD_OPT_2;

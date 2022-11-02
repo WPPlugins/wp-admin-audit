@@ -116,4 +116,21 @@ class WADA_PHPUtils
         return array_keys($arr) !== range(0, count($arr) - 1);
     }
 
+    /**
+     * @param array<object|array> $objArray
+     * @param string $property
+     * @param bool $asc
+     * @return array
+     */
+    public static function sortObjArrayByProperty($objArray, $property, $asc=true){
+        usort($objArray, function($a, $b) use($property, $asc) {
+            if(is_array($a)){
+                return ($asc ? 1 : -1) * strcmp($a[$property], $b[$property]);
+            }else{
+                return ($asc ? 1 : -1) * strcmp($a->$property, $b->$property);
+            }
+        });
+        return $objArray;
+    }
+
 }

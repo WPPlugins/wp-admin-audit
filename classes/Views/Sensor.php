@@ -57,7 +57,7 @@ class WADA_View_Sensor extends WADA_View_BaseForm
         $canSensorBeActivated = true;
         if($this->item->extension_id){
             $isExtension = true;
-            $extensionText = '<p>'.sprintf(__('This sensor is part of the %s extension.', 'wp-admin-audit'), $this->item->extension_name).'</p>';
+            $extensionText = '<p>'.esc_html(sprintf(__('This sensor is part of the %s extension.', 'wp-admin-audit'), $this->item->extension_name)).'</p>';
             if(!$this->item->extension_active){
                 $canSensorBeActivated = false;
                 $sensorActiveHint = ' <span class="wada-error">'.sprintf(__('The extension "%s" is no longer active, therefore the sensor cannot be activated', 'wp-admin-audit'), $this->item->extension_name).'</span>';
@@ -68,10 +68,10 @@ class WADA_View_Sensor extends WADA_View_BaseForm
         WADA_Log::debug('View/Sensor->displayForm item: '.print_r($this->item, true));
     ?>
         <div class="wrap">
-            <?php echo $this->printHeadersAndBreadcrumb(); ?>
+            <?php $this->printHeadersAndBreadcrumb(); ?>
             <h4><?php echo esc_html($eventCat . ' / ' . $this->item->event_group_name); ?></h4>
             <p><?php echo esc_html($this->item->description); ?></p>
-            <?php echo esc_html($extensionText); ?>
+            <?php echo $extensionText; ?>
             <form id="<?php echo self::VIEW_IDENTIFIER; ?>" method="post">
                 <?php wp_nonce_field(self::VIEW_IDENTIFIER); ?>
                 <input type="hidden" name="page" value="<?php echo esc_attr($this->getCurrentPage()); ?>" />

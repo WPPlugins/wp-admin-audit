@@ -294,7 +294,10 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
                     $innerHtml = $event->object_type . ' '. $event->object_id;
                 }
         }
+        $innerHtml = apply_filters('wp_admin_audit_html_event_object_details_content', $innerHtml, $event, $useHtml);
+
         $header = self::getObjectTypeDescription($event);
+        $header = apply_filters('wp_admin_audit_html_event_object_details_header', $header, $event, $useHtml);
         if($useHtml) {
             $html = '<h3>'.$header .'</h3>';
             $html .= '<div class="'.self::LAYOUT_IDENTIFIER.' wada-event-object-details-tbl">';
@@ -303,7 +306,7 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
         }else{
             $html = $header . "\r\n" . $innerHtml;
         }
-        return $html;
+        return apply_filters('wp_admin_audit_html_event_object_details', $html, $event, $useHtml);
     }
 
     public static function getObjectTypeDescription($event, $default=null){
@@ -431,6 +434,6 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
             default:
                 $layout = new self($event);
         }
-        return $layout;
+        return apply_filters('wp_admin_audit_html_event_details_layout', $layout, $event);
     }
 }

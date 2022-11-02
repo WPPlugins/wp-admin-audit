@@ -326,52 +326,44 @@ class WADA_View_Events extends WADA_View_BaseList
 
     function loadJavascriptActions(){ // override with extending functionality ?>
         <script type="text/javascript">
-            function getAdditionalQueryVariables(){
-                //console.log('[Events] getAdditionalQueryVariables: ');
+            function <?php $this->jsPrefix(); ?>getAdditionalQueryVariables(thisListRef){
                 let data = {
                     sensor: jQuery('select[name=sensor]').val() || '',
                     severity: jQuery('select[name=severity]').val() || ''
                 };
-                //console.log(data);
                 return data;
             }
-            function getAdditionalParametersFromUrl(query){
-                //console.log('[Events] getAdditionalParametersFromUrl: ');
-                //console.log(query);
+            function <?php $this->jsPrefix(); ?>getAdditionalParametersFromUrl(thisListRef, query){
                 let data = {
-                    sensor: list.__query( query, 'sensor' ) || '',
-                    severity: list.__query( query, 'severity' ) || '',
+                    sensor: thisListRef.__query( query, 'sensor' ) || '',
+                    severity: thisListRef.__query( query, 'severity' ) || '',
                 };
-                //console.log(data);
                 return data;
             }
-            function registerAdditionalListEvents(){
-                jQuery('#sensor').on('select2:select select2:clear', function (e) {
-                    let data = list.getQueryVariablesFromInputs();
-                    list.update(data);
+            function <?php $this->jsPrefix(); ?>registerAdditionalListEvents(thisListRef){
+                jQuery('#sensor').on('select2:select select2:clear', {thisList: thisListRef}, function (e) {
+                    let data = e.data.thisList.getQueryVariablesFromInputs();
+                    e.data.thisList.update(data);
                 });
-                jQuery('#severity').on('change', function (e) {
-                    let data = list.getQueryVariablesFromInputs();
-                    list.update(data);
+                jQuery('#severity').on('change', {thisList: thisListRef}, function (e) {
+                    let data = e.data.thisList.getQueryVariablesFromInputs();
+                    e.data.thisList.update(data);
                 });
             }
-            function unregisterAdditionalListEvents(){
+            function <?php $this->jsPrefix(); ?>unregisterAdditionalListEvents(){
                 jQuery('#sensor').off('select2:select select2:clear');
                 jQuery('#severity').off('change');
             }
-            function startCsvExport(csvSep, clickedCSVButton){
+            function <?php $this->jsPrefix(); ?>startCsvExport(thisListRef, csvSep, clickedCSVButton){
                 let actionStr = '_wada_ajax_events_csv_export';
                 let dayLimit = parseInt(jQuery(clickedCSVButton).data('day-limit'));
-                let data = list.getQueryVariablesFromInputs();
+                let data = thisListRef.getQueryVariablesFromInputs();
                 jQuery.extend(data, {
                     days: dayLimit,
                     csvsep: csvSep
                 });
                 doCSVAjaxRequest(actionStr, data, '<?php echo esc_js(strtolower($this->_args['plural'])); ?>');
             }
-            (function ($) {
-                registerAdditionalListEvents();
-            })(jQuery);
             jQuery(document).ready(function() {
                 jQuery('#sensor').select2({
                     closeOnSelect: true,

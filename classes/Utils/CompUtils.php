@@ -121,4 +121,23 @@ class WADA_CompUtils
         return $changedAttributes;
     }
 
+    public static function getArrayAsStr($arr, $separator = ', '){
+        $str = '';
+        if(is_array($arr) && count($arr) > 0){
+            if(is_scalar($arr[0])){
+                sort($arr);
+                $str = implode($separator, $arr);
+            }else{
+                $str = 'array< (n='.count($arr).') >';
+            }
+        }elseif(is_scalar($arr)){
+            $str = $arr;
+        }elseif(is_object($arr)){
+            if(method_exists($arr, '__toString')){
+                $str = $arr->__toString();
+            }
+        }
+        return $str;
+    }
+
 }

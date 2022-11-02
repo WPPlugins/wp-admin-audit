@@ -33,6 +33,8 @@ class WADA_Settings
     const REPL_LOGGLY_TAGS = 21;
     const REPL_LOGTAIL_ENABLED = 22;
     const REPL_LOGTAIL_TOKEN = 23;
+    const LICENSE_KEY = 24;
+    const LICENSE_STATUS = 25;
 
     public static function getMetadataForAllSettings(){
         $metaDataArray = array(
@@ -49,7 +51,7 @@ class WADA_Settings
             ),
             'setting'.self::DB_VERSION => (object) array(
                 'settingId' => self::DB_VERSION,
-                'defaultVal' => '1.2.0',
+                'defaultVal' => '1.2.1',
                 'getMethod' => 'getDatabaseVersion',
                 'setMethod' => 'setDatabaseVersion',
                 'externalType' => 'string',
@@ -228,7 +230,7 @@ class WADA_Settings
                 'externalType' => 'bool',
                 'storageType' => 'int',
                 'field' => 'checkbox',
-                'label' => __('Enforce periodic change', 'wp-admin-audit'),
+                'label' => __('Enforce periodic changes', 'wp-admin-audit'),
                 'title' => __('User accounts of specific roles (e.g. administrators) can be force to change their password on a regular basis', 'wp-admin-audit')
             ),
             'setting'.self::UAC_ENF_PW_CHG_ROLES_IN_SCOPE => (object) array(
@@ -345,6 +347,28 @@ class WADA_Settings
                 'label' => __('API Token', 'wp-admin-audit'),
                 'title' => __('Create a new "HTTP" source in Logtail and use the API token ("Source token").', 'wp-admin-audit'),
                 'hideLike' => (object) array('setting_controlling' => self::REPL_LOGTAIL_ENABLED, 'setting_value_to_show' => '1')
+            ),
+            'setting'.self::LICENSE_KEY => (object) array(
+                'settingId' => self::LICENSE_KEY,
+                'defaultVal' =>  '',
+                'getMethod' => 'getLicenseKey',
+                'setMethod' => 'setLicenseKey',
+                'externalType' => 'string',
+                'storageType' => 'string',
+                'field' => 'input',
+                'placeholder' => 'wada-xxxx-xxxxxxxx-xxxxxxxx-xxxxxxxx',
+                'input_class' => 'regular-text',
+                'label' => __('License key', 'wp-admin-audit'),
+                'title' => __('Your WP Admin Audit license key, you can find it at https://wpadminaudit.com/my-account/', 'wp-admin-audit')
+            ),
+            'setting'.self::LICENSE_STATUS => (object) array(
+                'settingId' => self::LICENSE_STATUS,
+                'defaultVal' =>  '',
+                'getMethod' => 'getLicenseStatus',
+                'setMethod' => 'setLicenseStatus',
+                'externalType' => 'object',
+                'storageType' => 'json',
+                'field' => 'none'
             )
 
         );
@@ -361,11 +385,11 @@ class WADA_Settings
         $metaData = self::getMetadataForSetting($settingId);
         if($metaData){
             $name = $settingId;
-            $options['title'] = $metaData->title;
+            $options['title'] = property_exists($metaData, 'title') ? $metaData->title : '';
             $options['title_as_info_icon'] = true;
             $options['id'] = 'setting'.$name;
             $options['data'] = array();
-            $options['input_class'] = property_exists($metaData, 'input_class') ? $metaData->input_class : '';
+            $options['input_class'] = property_exists($metaData, 'input_class') ? $metaData->input_class : (array_key_exists('input_class', $options) ? $options['input_class'] : '');
             $options['placeholder'] = property_exists($metaData, 'placeholder') ? $metaData->placeholder : '';
             if($asTableRow){
                 $options['render_as_table_row'] = true;
@@ -413,6 +437,10 @@ class WADA_Settings
                     break;
                 case 'hidden':
                     $returnVal = WADA_HtmlUtils::hiddenField($name, $value, $options);
+                    break;
+                case 'none':
+                    WADA_Log::warning('Field should not be rendered (type=none) / '.$name.', label: '.$label.', value: '.((is_array($value)||is_object($value)) ? print_r($value, true) : $value));
+                    $returnVal = '';
                     break;
             }
         }
@@ -726,6 +754,41 @@ class WADA_Settings
         return self::setSetting(self::REPL_LOGTAIL_TOKEN, $token);
     }
 
+    public static function getLicenseKey($default=null){
+        return self::getSetting(self::LICENSE_KEY, $default);
+    }
+
+    public static function setLicenseKey($licenseKey){
+        return self::setSetting(self::LICENSE_KEY, $licenseKey);
+    }
+
+    public static function getLicenseStatus($default=null){
+        $res = self::getSetting(self::LICENSE_STATUS, $default);
+        if(is_null($res)){ // handle debug with expected structure
+            $res = new stdClass();
+            $res->key = null;
+            $res->license_status = 'not-ready';
+            $res->activation_status = 'not-ready';
+            $res->activation_at = null;
+            $res->activation_msg = null;
+            $res->activation_err = null;
+            $res->last_checked = null;
+            $res->last_msg = null;
+            $res->last_error = null;
+            $res->is_expired = null;
+            $res->valid_from = null;
+            $res->expires_on = null;
+            $res->is_test_install = null;
+            $res->main_install = null;
+            return $res;
+        }
+        return $res;
+    }
+
+    public static function setLicenseStatus($status){
+        return self::setSetting(self::LICENSE_STATUS, $status);
+    }
+
     public static function getAllSettings($useNameAsIndex = false){
         $class = new ReflectionClass(__CLASS__);
         $constants = array_flip($class->getConstants());
@@ -762,6 +825,8 @@ class WADA_Settings
         if($settingMetaData){
             if($settingMetaData->externalType == 'bool' && $settingMetaData->storageType == 'int'){
                 $niceValue = (intval($value) > 0) ? __('Yes', 'wp-admin-audit') : __('No', 'wp-admin-audit');
+            }elseif($settingMetaData->externalType == 'object' && $settingMetaData->storageType == 'json'){
+                $niceValue = json_encode($value, JSON_PRETTY_PRINT);
             }elseif($settingMetaData->externalType == 'array'){
                 if(is_array($value)) {
                     $niceValue = implode(', ', $value);
@@ -781,13 +846,18 @@ class WADA_Settings
 
     protected static function getSetting($settingId, $default=null, $storeInDbIfNotExists=false){
         if((strlen($settingId) > 7) && substr($settingId, 0, strlen('setting')) === 'setting'){
-            $settingId = intval(substr($settingId, strlen('setting')));
+            $settingId = substr($settingId, strlen('setting'));
         }
+        $settingId = intval($settingId);
         global $wpdb;
         $query = 'SELECT setting_value FROM '.WADA_Database::tbl_settings().' WHERE id = %d';
         $settingValue = $wpdb->get_var($wpdb->prepare($query, $settingId));
         if(is_null($settingValue)){
-            WADA_Log::debug('take default for: '.$settingId);
+            // do not log for log related settings, otherwise will cause infinite loop!!!
+            if($settingId !== 3 && $settingId !== 4 & $settingValue !== 5) {
+                // or better not risk it, just comment it out for production version
+                //WADA_Log::debug('take default for: ' . $settingId);
+            }
             if(!is_null($default) && $storeInDbIfNotExists){
                 self::setSetting($settingId, $default);
             }
@@ -799,6 +869,8 @@ class WADA_Settings
                 $settingValue = (intval($settingValue) > 0);
             }elseif($metaData->externalType == 'array' && $metaData->storageType == 'string'){
                 $settingValue = explode(',', $settingValue);
+            }elseif($metaData->externalType == 'object' && $metaData->storageType == 'json'){
+                $settingValue = json_decode($settingValue);
             }elseif($metaData->externalType == 'int'){
                 $settingValue = intval($settingValue);
             }
@@ -824,6 +896,8 @@ class WADA_Settings
                 }else {
                     $value = implode(',', $value);
                 }
+            }elseif($metaData->externalType == 'object' && $metaData->storageType == 'json'){
+                $value = json_encode($value);
             }elseif($metaData->storageType == 'int'){
                 $value = intval($value);
             }

@@ -322,8 +322,8 @@ class WADA_View_NotificationLog extends WADA_View_BaseList
 
     function loadJavascriptActions(){ // override with extending functionality ?>
         <script type="text/javascript">
-            function getAdditionalQueryVariables(){
-                let eventId = (list.__query(document.location.href, 'eid') || '');
+            function <?php $this->jsPrefix(); ?>getAdditionalQueryVariables(thisListRef){
+                let eventId = (thisListRef.__query(document.location.href, 'eid') || '');
                 if(jQuery('select[name=event_id]').length){
                     eventId = jQuery('select[name=event_id]').val() || eventId;
                 }
@@ -331,23 +331,23 @@ class WADA_View_NotificationLog extends WADA_View_BaseList
                 let data = {
                     et: eventType,
                     eid: eventId,
-                    nid: list.__query(document.location.href, 'nid') || '',
-                    enid: list.__query(document.location.href, 'enid') || ''
+                    nid: thisListRef.__query(document.location.href, 'nid') || '',
+                    enid: thisListRef.__query(document.location.href, 'enid') || ''
                 };
                 return data;
             }
-            function getAdditionalParametersFromUrl(query){
+            function <?php $this->jsPrefix(); ?>getAdditionalParametersFromUrl(thisListRef, query){
                 let data = {
-                    et: list.__query(document.location.href, 'et') || '',
-                    eid: list.__query(document.location.href, 'eid') || '',
-                    nid: list.__query(document.location.href, 'nid') || '',
-                    enid: list.__query(document.location.href, 'enid') || ''
+                    et: thisListRef.__query(document.location.href, 'et') || '',
+                    eid: thisListRef.__query(document.location.href, 'eid') || '',
+                    nid: thisListRef.__query(document.location.href, 'nid') || '',
+                    enid: thisListRef.__query(document.location.href, 'enid') || ''
                 };
                 return data;
             }
-            function registerAdditionalListEvents(){
+            function <?php $this->jsPrefix(); ?>registerAdditionalListEvents(thisListRef){
                 if(jQuery('#event_id').length) {
-                    jQuery('#event_id').on('select2:select select2:clear', function (e) {
+                    jQuery('#event_id').on('select2:select select2:clear', {thisList: thisListRef}, function (e) {
                         let eventId = jQuery('select[name=event_id]').val();
                         let searchParams = new URLSearchParams(window.location.search);
                         if(eventId === null){
@@ -357,25 +357,21 @@ class WADA_View_NotificationLog extends WADA_View_BaseList
                         }
                         let newRelativePathQuery = window.location.pathname + '?' + searchParams.toString();
                         history.pushState(null, '', newRelativePathQuery);
-                        let data = list.getQueryVariablesFromInputs();
-                        list.update(data);
+                        let data = e.data.thisList.getQueryVariablesFromInputs();
+                        e.data.thisList.update(data);
                     });
                 }
-                jQuery('#event_type').on('change', function (e) {
-                    let data = list.getQueryVariablesFromInputs();
-                    list.update(data);
+                jQuery('#event_type').on('change', {thisList: thisListRef}, function (e) {
+                    let data = e.data.thisList.getQueryVariablesFromInputs();
+                    e.data.thisList.update(data);
                 });
             }
-            function unregisterAdditionalListEvents(){
+            function <?php $this->jsPrefix(); ?>unregisterAdditionalListEvents(thisListRef){
                 if(jQuery('#event_id').length) {
                     jQuery('#event_id').off('select2:select select2:clear');
                 }
                 jQuery('#event_type').off('change');
             }
-            (function ($) {
-                registerAdditionalListEvents();
-            })(jQuery);
-
             jQuery(document).ready(function() {
                 jQuery('#event_id').select2({  // select2 initialize
                     dropdownAutoWidth: true,

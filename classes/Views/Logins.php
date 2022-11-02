@@ -191,34 +191,16 @@ class WADA_View_Logins extends WADA_View_BaseList
 
     function loadJavascriptActions(){ // override with extending functionality ?>
         <script type="text/javascript">
-            function getAdditionalQueryVariables(){
-                let data = {
-                };
-                return data;
-            }
-            function getAdditionalParametersFromUrl(query){
-                let data = {
-                };
-                return data;
-            }
-            function registerAdditionalListEvents(){
-            }
-            function unregisterAdditionalListEvents(){
-            }
-            function startCsvExport(csvSep, clickedCSVButton){
+            function <?php $this->jsPrefix(); ?>startCsvExport(thisList, csvSep, clickedCSVButton){
                 let actionStr = '_wada_ajax_logins_csv_export';
-                let data = list.getQueryVariablesFromInputs();
+                let data = thisList.getQueryVariablesFromInputs();
                 jQuery.extend(data, {
                     csvsep: csvSep
                 });
-                console.log(data);
                 doCSVAjaxRequest(actionStr, data, '<?php echo esc_js(strtolower($this->_args['plural'])); ?>');
             }
-            (function ($) {
-                registerAdditionalListEvents();
-            })(jQuery);
             jQuery(document).ready(function() {
-                jQuery('.slideOutHeader').on("click", function (e) {
+                jQuery('#<?php $this->listFormId(); ?> .slideOutHeader').on("click", function (e) {
                     let slideOut = jQuery(this).parent().children('.slideOutBody');
                     if(slideOut.is(":hidden")) {
                         slideOut.slideDown("slow");

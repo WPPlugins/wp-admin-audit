@@ -360,42 +360,39 @@ class WADA_View_Users extends WADA_View_BaseList
 
     function loadJavascriptActions(){ // override with extending functionality ?>
         <script type="text/javascript">
-            function getAdditionalQueryVariables(){
+            function <?php $this->jsPrefix(); ?>getAdditionalQueryVariables(thisListRef){
                 let data = {
-                    role: jQuery('select[name=role]').val() || '',
+                    role: jQuery('#<?php $this->listFormId(); ?> select[name=role]').val() || '',
                     ainactive: jQuery('#ainactive').val() || '',
                     timef: jQuery('#timef').val() || ''
                 };
                 return data;
             }
-            function getAdditionalParametersFromUrl(query){
+            function <?php $this->jsPrefix(); ?>getAdditionalParametersFromUrl(thisListRef, query){
                 let data = {
-                    role: list.__query( query, 'role' ) || '',
-                    ainactive: list.__query( query, 'ainactive' ) || '',
-                    timef: list.__query( query, 'timef' ) || ''
+                    role: thisListRef.__query( query, 'role' ) || '',
+                    ainactive: thisListRef.__query( query, 'ainactive' ) || '',
+                    timef: thisListRef.__query( query, 'timef' ) || ''
                 };
                 return data;
             }
-            function registerAdditionalListEvents(){
-                jQuery('#role').on('change', function (e) {
-                    let data = list.getQueryVariablesFromInputs();
-                    list.update(data);
+            function <?php $this->jsPrefix(); ?>registerAdditionalListEvents(thisListRef){
+                jQuery('#role').on('change', {thisList: thisListRef}, function (e) {
+                    let data = e.data.thisList.getQueryVariablesFromInputs();
+                    e.data.thisList.update(data);
                 });
             }
-            function unregisterAdditionalListEvents(){
+            function <?php $this->jsPrefix(); ?>unregisterAdditionalListEvents(thisListRef){
                 jQuery('#role').off('change');
             }
-            function startCsvExport(csvSep, clickedCSVButton){
+            function <?php $this->jsPrefix(); ?>startCsvExport(thisList, csvSep, clickedCSVButton){
                 let actionStr = '_wada_ajax_users_csv_export';
-                let data = list.getQueryVariablesFromInputs();
+                let data = thisList.getQueryVariablesFromInputs();
                 jQuery.extend(data, {
                     csvsep: csvSep
                 });
                 doCSVAjaxRequest(actionStr, data, '<?php echo esc_js(strtolower($this->_args['plural'])); ?>');
             }
-            (function ($) {
-                registerAdditionalListEvents();
-            })(jQuery);
             function updateTimeFrame(selectedItem){
                 let chosenItem = selectedItem.data('wada-grid-picker-value');
                 let timeFrame;
@@ -407,30 +404,30 @@ class WADA_View_Users extends WADA_View_BaseList
                 console.log(timeFrame);
                 jQuery('#timef').val(timeFrame);
 
-                let data = list.getQueryVariablesFromInputs();
-                list.update(data);
+                let data = lists['<?php $this->listFormId(); ?>'].getQueryVariablesFromInputs();
+                lists['<?php $this->listFormId(); ?>'].update(data);
             }
             function activeInactiveFilterChange(selectedItem){
                 let chosenItem = selectedItem.data('wada-grid-picker-value');
-                let priorChosen = jQuery('.wada-grid-picker-item-selected').data('wada-grid-picker-value');
+                let priorChosen = jQuery('#<?php $this->listFormId(); ?> .wada-grid-picker-item-selected').data('wada-grid-picker-value');
                 if(chosenItem != priorChosen){
                     console.log(priorChosen + " -> " + chosenItem);
                     jQuery('#ainactive').val(chosenItem);
-                    jQuery('.wada-grid-picker-item-selected > div > select').hide();
-                    jQuery('.wada-grid-picker-item-selected').removeClass('wada-grid-picker-item-selected');
+                    jQuery('#<?php $this->listFormId(); ?> .wada-grid-picker-item-selected > div > select').hide();
+                    jQuery('#<?php $this->listFormId(); ?> .wada-grid-picker-item-selected').removeClass('wada-grid-picker-item-selected');
                     selectedItem.addClass('wada-grid-picker-item-selected');
-                    jQuery('.wada-grid-picker-item-selected > div > select').show();
+                    jQuery('#<?php $this->listFormId(); ?> .wada-grid-picker-item-selected > div > select').show();
 
                     updateTimeFrame(selectedItem);
                 }
             }
             jQuery(document).ready(function() {
 
-                jQuery('.wada-grid-picker-item').on('click', function(e){
+                jQuery('#<?php $this->listFormId(); ?> .wada-grid-picker-item').on('click', function(e){
                     activeInactiveFilterChange(jQuery(this));
                 });
 
-                jQuery('.wada-grid-timeframe-selector').on('change', function(e){
+                jQuery('#<?php $this->listFormId(); ?> .wada-grid-timeframe-selector').on('change', function(e){
                     let activeInactive = jQuery(this).parent().parent();
                     updateTimeFrame(activeInactive);
                 });

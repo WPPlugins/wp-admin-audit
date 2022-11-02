@@ -183,6 +183,8 @@ class WADA_Menu
     public static function settingsPage(){
         if(self::getSubpage() === 'sensor'){
             $view = new WADA_View_Sensor(self::getIdFromRequest());
+        }elseif(self::getSubpage() === 'extension') {
+            $view = new WADA_View_ExtensionAction();
         }else{
             $view = new WADA_View_Settings();
         }
@@ -230,6 +232,7 @@ class WADA_Menu
                 case 'wp-admin-audit-info':
                 case 'wp-admin-audit-settings':
                     WADA_ScriptUtils::loadTabs();
+                    add_thickbox(); // for modal (used for plugin info)
                     break;
                 case 'wp-admin-audit-events':
                 case 'wp-admin-audit-users':

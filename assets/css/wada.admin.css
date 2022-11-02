@@ -40,12 +40,29 @@ span.bigger-highlight{
     border-radius: 5px;
 }
 
+div.bigger-highlight{
+    padding: 5px 10px;
+    border-radius: 5px;
+}
+
+div.bigger-highlight.wada-orange-highlight,
 span.bigger-highlight.wada-orange-highlight{
     border: 1px solid darkorange;
 }
 
+div.bigger-highlight.wada-green-highlight,
 span.bigger-highlight.wada-green-highlight{
     border: 1px solid limegreen;
+}
+
+span.bigger-highlight.wada-license-instance-test{
+    border: 1px solid goldenrod;
+    background: palegoldenrod;
+}
+
+span.bigger-highlight.wada-license-instance-prod{
+    border: 1px solid green;
+    background: palegreen;
 }
 
 .postbox .wada-event-details-data-container,
@@ -68,6 +85,11 @@ span.bigger-highlight.wada-green-highlight{
 .hTip{
     color: #66B4FF;
     cursor: pointer;
+}
+
+div.hTip-post{
+    display:inline-block;
+    margin-left:20px;
 }
 
 .nav-tab-wrapper .nav-tab.nav-tab-active{
@@ -181,12 +203,18 @@ span.bigger-highlight.wada-green-highlight{
     cursor:pointer;
 }
 
-.wada-csv-export .button-list button span.spinner{
+.wada-csv-export .button-list button span.spinner,
+span.spinner.ajax-progress-spinner{
     margin: auto auto;
 }
 
 .wada-csv-export .button-list button span.wada-button-text{
     margin: auto auto;
+}
+
+.wada-system-diagnosis .license-details-row span.spinner.ajax-progress-spinner{
+    margin:0;
+    float:left;
 }
 
 .wada-admin-table table.wp-list-table .column-id_only{
@@ -313,7 +341,8 @@ span.bigger-highlight.wada-green-highlight{
     font-weight: bold;
 }
 
-.wada-version .wada-version-status-current{
+.wada-version .wada-version-status-current,
+.wada-version .wada-license-active-valid{
     color:grey;
 }
 
@@ -349,8 +378,28 @@ a.wada-db-stat-cr{
     white-space: nowrap;
 }
 
+#license-details{
+    min-height: 120px;
+}
+
+#license-message{
+    display: inline-block;
+}
+
+#wada-settings span.spinner.ajax-progress-spinner{
+    float: left;
+}
+
 ul.wada-button-list li{
     padding:10px 0;
+}
+
+ul.wada-button-list-horizontal{
+    margin:0;
+}
+
+ul.wada-button-list-horizontal li{
+    display:inline-block;
 }
 
 .wada-super-button,
@@ -431,6 +480,14 @@ label span.wada-input-label{
     display:block;
     font-weight: bold;
     padding: 10px 0;
+}
+
+.form-table td fieldset label.inline-nomargin-middle,
+.wada-settings-table.form-table td fieldset label.inline-nomargin-middle,
+.inline-nomargin-middle{
+    margin-top:0px !important;
+    margin-bottom:0px !important;
+    vertical-align: middle;
 }
 
 .tablenav .actions label.wada-field-select-lbl{
@@ -619,6 +676,17 @@ span.select2-selection #select2-sensor-container span.select2-selection__clear:h
 
 .wada-settings-table span.select2{
     min-width:250px;
+}
+
+ul.wada-vertical-list{
+    margin-top:0;
+    margin-bottom:0;
+}
+
+ul.wada-vertical-list li{
+    display: inline-block;
+    margin-right:5px;
+    margin-bottom:5px;
 }
 
 span.available-in-pro-edition{

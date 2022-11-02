@@ -19,6 +19,7 @@ class WADA_View_Info extends WADA_View_BaseForm
     public $inclEnvDetails;
     public $inBetaTesterMode;
     public $inAddSensorMode;
+    public $inAddExtensionMode;
     public $betaTesterSource;
 
     public function __construct() {
@@ -29,6 +30,7 @@ class WADA_View_Info extends WADA_View_BaseForm
     protected function resetForm($preFillSubjectAndBody = true){
         $this->inBetaTesterMode = isset($_GET['mode']) && (sanitize_text_field($_GET['mode']) === 'beta');
         $this->inAddSensorMode = isset($_GET['mode']) && (sanitize_text_field($_GET['mode']) === 'sensor');
+        $this->inAddExtensionMode = isset($_GET['mode']) && (sanitize_text_field($_GET['mode']) === 'extension');
         $this->betaTesterSource = isset($_GET['src']) ? sanitize_text_field($_GET['src']) : null;
         $this->name = '';
         $this->email = '';
@@ -47,6 +49,11 @@ class WADA_View_Info extends WADA_View_BaseForm
         }else if($preFillSubjectAndBody && $this->inAddSensorMode){
             $this->subject = '['.__('Sensor proposal', 'wp-admin-audit').'] ';
             $this->message .= '<p>'.__('Is the following already in the list of planned sensors?', 'wp-admin-audit').'</p>';
+            $this->message .= '<ul><li><i>['.__('add your description here', 'wp-admin-audit').']</i></li></ul>';
+            $this->message .= '<p>'.__('Thanks,', 'wp-admin-audit').'<br/>'.$this->name.'</p>';
+        }else if($preFillSubjectAndBody && $this->inAddExtensionMode){
+            $this->subject = '['.__('Support for plugin', 'wp-admin-audit').'] ';
+            $this->message .= '<p>'.__('Is a WP Admin Audit extension planned for the plugin:', 'wp-admin-audit').'</p>';
             $this->message .= '<ul><li><i>['.__('add your description here', 'wp-admin-audit').']</i></li></ul>';
             $this->message .= '<p>'.__('Thanks,', 'wp-admin-audit').'<br/>'.$this->name.'</p>';
         }
@@ -90,7 +97,7 @@ class WADA_View_Info extends WADA_View_BaseForm
             $body .= '<hr/>';
         }
         if($this->inclEnvDetails){
-            $body .= $this->getEnvironmentInfos();
+            $body .= $this->getEnvironmentInfos(true);
             $body .= '<hr/>';
         }
         $body .= $this->message;
@@ -143,7 +150,7 @@ class WADA_View_Info extends WADA_View_BaseForm
             <div class="nav-tab-content<?php echo ( $tab === 'tab-info' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-tab-info">
                 <div>
                     <div style="float:left;width:50%;margin:0;">
-                        <h3><?php echo 'WP Admin Audit'; ?> <?php echo '1.2.0'; ?></h3>
+                        <h3><?php echo 'WP Admin Audit'; ?> <?php echo '1.2.1'; ?></h3>
                         <h4><?php _e('System diagnosis', 'wp-admim-audit'); ?></h4>
                         <a href="?page=wp-admin-audit-info&subpage=diagnosis"><strong><?php _e('Open the system diagnosis', 'wp-admin-audit'); ?></strong></a>
                     </div>
@@ -245,8 +252,7 @@ class WADA_View_Info extends WADA_View_BaseForm
     <?php
     }
 
-    function loadJavascriptActions(){
-    ?>
+    function loadJavascriptActions(){ ?>
     <script type="text/javascript">
         (function ($) {
             $('#incl_site_url').on('change', function (e) {
@@ -260,8 +266,9 @@ class WADA_View_Info extends WADA_View_BaseForm
         <?php
     }
 
-    function getEnvironmentInfos(){
+    function getEnvironmentInfos($styleForEmail = false){
         global $wpdb, $wp_version;
+        $rowHeaderStyle = $styleForEmail ? 'style="text-align:right;" ' : '';
         ob_start();
         ?>
         <table class="form-table wada-system-diagnosis wada-small-table">
@@ -270,16 +277,19 @@ class WADA_View_Info extends WADA_View_BaseForm
                 <th><?php echo esc_html(WADA_Version::getProductName()); ?></th>
                 <td><?php echo esc_html(WADA_Version::getProductVersion(true)); ?> (DB: <?php echo esc_html(WADA_Settings::getDatabaseVersion()); ?>)</td>
             </tr>
+            <?php
+            /*  */
+            ?>
             <tr>
-                <th><?php _e('PHP version', 'wp-admin-audit'); ?></th>
+                <th <?php echo $rowHeaderStyle; ?>><?php _e('PHP version', 'wp-admin-audit'); ?></th>
                 <td><?php echo esc_html(phpversion()); ?></td>
             </tr>
             <tr>
-                <th><?php _e('WordPress version', 'wp-admin-audit'); ?></th>
+                <th <?php echo $rowHeaderStyle; ?>><?php _e('WordPress version', 'wp-admin-audit'); ?></th>
                 <td><?php echo esc_html($wp_version); ?></td>
             </tr>
             <tr>
-                <th><?php _e('Database version', 'wp-admin-audit'); ?></th>
+                <th <?php echo $rowHeaderStyle; ?>><?php _e('Database version', 'wp-admin-audit'); ?></th>
                 <td><?php echo esc_html($wpdb->db_version()); ?></td>
             </tr>
             </tbody>

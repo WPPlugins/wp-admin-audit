@@ -25,6 +25,7 @@ abstract class WADA_View_BaseList extends WP_List_Table
     public $csvExport = null;
     public $csvSeparator;
     public $viewConfig;
+    public $loadingContext = null;
     const VIEW_IDENTIFIER = 'wada-base-list';
     const LIST_FORM_ID = 'wada-base-list-form';
     const AJAX_ACTION = '_wada_ajax_base_list';
@@ -32,11 +33,15 @@ abstract class WADA_View_BaseList extends WP_List_Table
     const NONCE_NAME = '_wada_ajax_base_list_nonce';
 
     public function __construct($args = array(), $viewConfig=array()){
+        if(!array_key_exists('hook_suffix', $GLOBALS)){
+            $GLOBALS['hook_suffix'] = ''; // to circumvent the issue of PHP Notice:  Undefined index: hook_suffix
+        }
         parent::__construct($args);
         $this->viewConfig = $viewConfig;
         if($this->csvExport){
             WADA_ScriptUtils::loadCsvSepUtil();
         }
+        $this->loadingContext = 'normal';
     }
 
 
@@ -99,10 +104,24 @@ abstract class WADA_View_BaseList extends WP_List_Table
     }
 
     protected function displayAfterList(){
-        echo '<input type="hidden" name="nr-items" id="nr-items" value="' . esc_attr($this->totalItems) . '" />';  // override in subclass if needed
+        echo '<input type="hidden" name="nr-items" class="nr-items" value="' . esc_attr($this->totalItems) . '" />';  // override in subclass if needed
     }
 
     public function no_items() {
+        if(array_key_exists('load-only-via-ajax', $this->viewConfig)
+            && $this->loadingContext !== 'ajax'){
+            if(array_key_exists('load-only-after-trigger', $this->viewConfig)){
+                if(array_key_exists('trigger-html', $this->viewConfig)){
+                    echo $this->viewConfig['trigger-html'];
+                }else{
+                    echo 'load-only-after-trigger --> trigger needed';
+                }
+            }else{
+                printf(__('Loading ...', 'wp-admin-audit'));
+            }
+            return false;
+        }
+        echo '<p>';
         if ( ! empty( $_REQUEST['s'] ) ) {
             $s = esc_html(wp_unslash(sanitize_text_field($_REQUEST['s'])));
             printf( __('No %s found for: %s', 'wp-admin-audit'), $this->_args['plural'], '<strong>' . $s . '</strong>' );
@@ -111,6 +130,8 @@ abstract class WADA_View_BaseList extends WP_List_Table
         } else {
             printf( __('No %s yet', 'wp-admin-audit'), $this->_args['plural']);
         }
+        echo '</p>';
+        return true;
     }
 
     function column_default($item, $column_name){
@@ -161,6 +182,8 @@ abstract class WADA_View_BaseList extends WP_List_Table
         WADA_Log::debug(static::VIEW_IDENTIFIER.'->ajax_response');
         check_ajax_referer(static::NONCE_ACTION, static::NONCE_NAME);
 
+        $this->loadingContext = 'ajax';
+
         $this->prepare_items();
 
         extract( $this->_args );
@@ -185,9 +208,17 @@ abstract class WADA_View_BaseList extends WP_List_Table
         $this->pagination('bottom');
         $pagination_bottom = ob_get_clean();
 
+        ob_start();
+        $subSections = $this->getSubSections();
+        if($subSections && is_array($subSections) && count($subSections) > 0){
+            $this->renderSubSections($subSections);
+        }
+        $subSections = ob_get_clean();
+
         $response = array( 'rows' => $rows );
         $response['pagination']['top'] = $pagination_top;
         $response['pagination']['bottom'] = $pagination_bottom;
+        $response['sub_sections'] = $subSections;
         $response['column_headers'] = $headers;
 
         if ( isset( $total_items ) ) {
@@ -199,24 +230,46 @@ abstract class WADA_View_BaseList extends WP_List_Table
             $response['total_pages'] = intval($total_pages);
             $response['total_pages_i18n'] = number_format_i18n( $total_pages );
         }
+
         //WADA_Log::debug(static::VIEW_IDENTIFIER.'->ajax_response: '.print_r($response, true));
 
         die( json_encode( $response ) );
     }
 
-    function loadJavascriptActions() {
-        ?>
+    protected function jsPrefix($echoIt = true){
+        $prefix = str_replace('-', '', ucwords(static::LIST_FORM_ID, '-'));
+        $prefix = lcfirst($prefix); // do not capitalize first character
+        if($echoIt){
+            echo $prefix;
+        }
+        return $prefix;
+    }
+    
+    protected function listFormId($echoIt = true){
+        $formId = static::LIST_FORM_ID;
+        if($echoIt){
+            echo $formId;
+        }
+        return $formId;
+    }
+
+    function loadJavascriptActions(){ ?>
         <script type="text/javascript">
+            if(!window.lists){
+                window.lists = [];
+            }
             (function ($) {
 
-                list = {
+                lists['<?php $this->listFormId(); ?>'] = {
 
                     /** added method display
                      * for getting first sets of data
                      **/
-
                     display: function() {
-                        list.init();
+                        this.init();
+                        if(typeof <?php $this->jsPrefix(); ?>registerAdditionalListEvents === "function"){ // make sure we are adding the events initiated in the overriding subclass (if needed)
+                            <?php $this->jsPrefix(); ?>registerAdditionalListEvents(this);
+                        }
                     },
 
                     init: function () {
@@ -224,71 +277,98 @@ abstract class WADA_View_BaseList extends WP_List_Table
                         var delay = 500;
 
                         $(
-                            '.tablenav-pages a, ' +
-                            '.manage-column.sortable a, ' +
-                            '.manage-column.sorted a'
-                        ).on('click', function (e) {
+                            '#<?php $this->listFormId(); ?> .tablenav-pages a, ' +
+                            '#<?php $this->listFormId(); ?> .manage-column.sortable a, ' +
+                            '#<?php $this->listFormId(); ?> .manage-column.sorted a'
+                        ).on('click', {thisList: this}, function (e) {
                             e.preventDefault();
                             var query = this.search.substring(1);
 
                             var data = {
-                                paged: list.__query( query, 'paged' ) || '1',
-                                order: list.__query( query, 'order' ) || 'desc',
-                                orderby: list.__query( query, 'orderby' ) || 'id',
-                                s: list.__query( query, 's' ) || ''
+                                paged: e.data.thisList.__query( query, 'paged' ) || '1',
+                                order: e.data.thisList.__query( query, 'order' ) || 'desc',
+                                orderby: e.data.thisList.__query( query, 'orderby' ) || 'id',
+                                s: e.data.thisList.__query( query, 's' ) || ''
                             };
-                            if(typeof getAdditionalParametersFromUrl === "function"){
-                                let moreParameters = getAdditionalParametersFromUrl(query);
+                            if(typeof <?php $this->jsPrefix(); ?>getAdditionalParametersFromUrl === "function"){
+                                let moreParameters = <?php $this->jsPrefix(); ?>getAdditionalParametersFromUrl(e.data.thisList, query);
                                 jQuery.extend(data, moreParameters);
                             }
-                            list.update(data);
+                            e.data.thisList.update(data);
                         });
 
                         $(
-                            'input[name=paged], ' +
-                            'input[name=s]'
-                        ).on('keyup', function (e) {
+                            '#<?php $this->listFormId(); ?> input[name=paged], ' +
+                            '#<?php $this->listFormId(); ?> input[name=s]'
+                        ).on('keyup', {thisList: this}, function (e) {
                             if (13 == e.which)
                                 e.preventDefault();
 
-                            let data = list.getQueryVariablesFromInputs();
+                            let data = e.data.thisList.getQueryVariablesFromInputs();
 
+                            let thisListRef = e.data.thisList;
                             window.clearTimeout(timer);
                             timer = window.setTimeout(function () {
-                                list.update(data);
-                            }, delay);
+                                thisListRef.update(data);
+                            }, delay, thisListRef);
                         });
 
-                        $('#<?php echo static::LIST_FORM_ID; ?>').on('submit', function(e){
+                        $('#<?php $this->listFormId(); ?>').on('submit', {thisList: this}, function(e){
                             e.preventDefault();
                             var submitButtonId = e.originalEvent.submitter.id;
-                            if(typeof validationPreSubmitIsOkay === "function"){
-                                if(!validationPreSubmitIsOkay(submitButtonId)){
+                            if(typeof <?php $this->jsPrefix(); ?>validationPreSubmitIsOkay === "function"){
+                                if(!<?php $this->jsPrefix(); ?>validationPreSubmitIsOkay(submitButtonId)){
                                     return; // skip rest
                                 }
                             }
                             if(submitButtonId == 'search-submit'){
-                                let data = list.getQueryVariablesFromInputs();
-                                list.update(data);
+                                let data = e.data.thisList.getQueryVariablesFromInputs();
+                                e.data.thisList.update(data);
                             }
                             if(submitButtonId == 'doaction'){
-                                list.doAction();
+                                e.data.thisList.doAction();
                             }
 
                         });
 
-                        $('#per_page').on('change', function(e){
-                           let data = list.getQueryVariablesFromInputs();
-                           list.update(data);
+                        $('#<?php $this->listFormId(); ?> .per_page').on('change', {thisList: this}, function(e){
+                           let data = e.data.thisList.getQueryVariablesFromInputs();
+                            e.data.thisList.update(data);
+                        });
+
+                        $('#<?php $this->listFormId(); ?> .subsubsub a').on('click', {thisList: this}, function(e){
+                            e.stopPropagation();
+                            e.preventDefault();
+
+                            if (e.target instanceof HTMLAnchorElement){
+                                link = jQuery(e.target);
+                            }else{
+                                link = jQuery(e.target).parent();
+                            }
+
+                            let param = link.data('section-param');
+                            let value = link.data('section-value');
+
+                            let searchParams = new URLSearchParams(window.location.search);
+                            searchParams.set(param, value);
+                            let newRelativePathQuery = window.location.pathname + '?' + searchParams.toString();
+                            history.pushState(null, '', newRelativePathQuery);
+
+                            let sel = '#<?php $this->listFormId(); ?> .subsubsub a[aria-current="page"]';
+                            jQuery('#<?php $this->listFormId(); ?> .subsubsub a[aria-current="page"]').removeAttr('aria-current').removeClass('current');
+                            link.attr('aria-current', 'page').addClass('current');
+
+                            let data = e.data.thisList.getQueryVariablesFromInputs();
+                            e.data.thisList.update(data);
                         });
 
                     },
 
                     doAction: function () {
-                        let action = $('#bulk-action-selector-top').val();
+                        let action = $('#<?php $this->listFormId(); ?> select[name="action"]').val();
                         if(action != -1) {
-                            let data = list.getQueryVariablesFromInputs();
-                            let selectedCheckboxes = $('input[name="bulk_entries[]"]:checked').map(function(){return $(this).val();}).get();
+                            let data = this.getQueryVariablesFromInputs();
+                            let selectedCheckboxes = $('#<?php $this->listFormId(); ?> input[name="bulk_entries[]"]:checked').map(function(){return $(this).val();}).get();
 
                              data = $.extend(
                                 {
@@ -298,13 +378,14 @@ abstract class WADA_View_BaseList extends WP_List_Table
                                 },
                                     data
                             );
-                            $('#wada-admin-table-spinner').addClass('is-active').show();
+                            $('#<?php $this->listFormId(); ?>-wada-admin-table-spinner').addClass('is-active').show();
                             $.ajax({
                                 url: ajaxurl,
+                                indexValue: {thisListRef: this},
                                 data: data,
                                 success: function (response) {
-                                    $('#wada-admin-table-spinner').removeClass('is-active').hide();
-                                    list.__updateListStructure($.parseJSON(response), data);
+                                    $('#<?php $this->listFormId(); ?>-wada-admin-table-spinner').removeClass('is-active').hide();
+                                    this.indexValue.thisListRef.__updateListStructure($.parseJSON(response), data);
                                 }
 
                             });
@@ -315,18 +396,15 @@ abstract class WADA_View_BaseList extends WP_List_Table
                         let defaultOrderBy = '<?php echo esc_js(is_null($this->getDefaultOrder()[0]) ? 'id' : $this->getDefaultOrder()[0]); ?>';
                         let defaultOrder = '<?php echo esc_js(is_null($this->getDefaultOrder()[1]) ? 'id' : $this->getDefaultOrder()[1]); ?>';
                         let data = {
-                            per_page: parseInt($('select[name=per_page]').val()) || '25',
-                            paged: parseInt($('input[name=paged]').val()) || '1',
-                            order: $('input[name=order]').val() || defaultOrder,
-                            orderby: $('input[name=orderby]').val() || defaultOrderBy,
-                            s: $('input[name=s]').val() || ''
+                            per_page: parseInt($('#<?php $this->listFormId(); ?> select[name=per_page]').val()) || '25',
+                            paged: parseInt($('#<?php $this->listFormId(); ?> input[name=paged]').val()) || '1',
+                            order: $('#<?php $this->listFormId(); ?> input[name=order]').val() || defaultOrder,
+                            orderby: $('#<?php $this->listFormId(); ?> input[name=orderby]').val() || defaultOrderBy,
+                            s: $('#<?php $this->listFormId(); ?> input[name=s]').val() || ''
                         };
-                        if(typeof getAdditionalQueryVariables === "function"){
-                            let moreVariables = getAdditionalQueryVariables();
+                        if(typeof <?php $this->jsPrefix(); ?>getAdditionalQueryVariables === "function"){
+                            let moreVariables = <?php $this->jsPrefix(); ?>getAdditionalQueryVariables(this);
                             jQuery.extend(data, moreVariables);
-                        }else{
-                            // No additional query variables to consider
-                            console.log('No add. query var.');
                         }
                         return data;
                     },
@@ -348,9 +426,10 @@ abstract class WADA_View_BaseList extends WP_List_Table
                      * @param    object    data The data to pass through AJAX
                      */
                     update: function (data) {
-                        $('#wada-admin-table-spinner').addClass('is-active').show();
+                        $('#<?php $this->listFormId(); ?>-wada-admin-table-spinner').addClass('is-active').show();
                         $.ajax({
                             url: ajaxurl,
+                            indexValue: {thisListRef: this},
                             data: $.extend(
                                 {
                                     <?php echo static::NONCE_NAME; ?>: $('#<?php echo static::NONCE_NAME; ?>').val(),
@@ -359,50 +438,54 @@ abstract class WADA_View_BaseList extends WP_List_Table
                                     data
                                 ),
                         success: function (response) {
-                            $('#wada-admin-table-spinner').removeClass('is-active').hide();
-                            list.__updateListStructure($.parseJSON(response), data);
+                            $('#<?php $this->listFormId(); ?>-wada-admin-table-spinner').removeClass('is-active').hide();
+                            this.indexValue.thisListRef.__updateListStructure($.parseJSON(response), data);
                         }
                     });
                     },
 
                     __updateListStructure: function(response, data){
                         // Unbind previous events (will get replaced with the events on the updated DOM below)
-                        $('.tablenav-pages a, .manage-column.sortable a, .manage-column.sorted a').off('click');
-                        $('input[name=paged], input[name=s]').off('keyup');
-                        $('#<?php echo static::LIST_FORM_ID; ?>').off('submit');
-                        if(typeof unregisterAdditionalListEvents === "function"){ // unbind additional list events to have a clean slate again
-                            unregisterAdditionalListEvents();
+                        $('#<?php $this->listFormId(); ?> .tablenav-pages a, #<?php $this->listFormId(); ?> .manage-column.sortable a, #<?php $this->listFormId(); ?> .manage-column.sorted a').off('click');
+                        $('#<?php $this->listFormId(); ?> input[name=paged], #<?php $this->listFormId(); ?> input[name=s]').off('keyup');
+                        $('#<?php $this->listFormId(); ?> .subsubsub a').off('click');
+                        $('#<?php $this->listFormId(); ?>').off('submit');
+                        if(typeof <?php $this->jsPrefix(); ?>unregisterAdditionalListEvents === "function"){ // unbind additional list events to have a clean slate again
+                            <?php $this->jsPrefix(); ?>unregisterAdditionalListEvents(this);
                         }
 
                         if (response.rows.length)
-                            $('#the-list').html(response.rows);
+                            $('#<?php $this->listFormId(); ?> table.wp-list-table tbody').html(response.rows);
                         if (response.column_headers.length)
-                            $('thead tr, tfoot tr').html(response.column_headers);
+                            $('#<?php $this->listFormId(); ?> table.wp-list-table thead tr, #<?php $this->listFormId(); ?> table.wp-list-table tfoot tr').html(response.column_headers);
                         if (response.pagination.top.length)
-                            $('.tablenav.top .tablenav-pages').html($(response.pagination.top).html());
+                            $('#<?php $this->listFormId(); ?> .tablenav.top .tablenav-pages').html($(response.pagination.top).html());
                         if (response.pagination.bottom.length)
-                            $('.tablenav.bottom .tablenav-pages').html($(response.pagination.bottom).html());
-
-                        $('.pagination-links').show();
-
-                        if($('input#nr-items').length){
-                            $('input#nr-items').val(response.total_items);
-                        }
-                        if($('#csv-nr-items').length){
-                            $('#csv-nr-items').html(response.total_items);
+                            $('#<?php $this->listFormId(); ?> .tablenav.bottom .tablenav-pages').html($(response.pagination.bottom).html());
+                        if (response.sub_sections.length) {
+                            $('#<?php $this->listFormId(); ?> ul.subsubsub').replaceWith($(response.sub_sections)[0]);
                         }
 
-                        list.init();
-                        if(typeof registerAdditionalListEvents === "function"){ // make sure we are adding back the events initiated in the overriding subclass (if needed)
-                            registerAdditionalListEvents();
+                        $('#<?php $this->listFormId(); ?> .pagination-links').show();
+
+                        if($('#<?php $this->listFormId(); ?> input.nr-items').length){
+                            $('#<?php $this->listFormId(); ?> input.nr-items').val(response.total_items);
+                        }
+                        if($('#<?php $this->listFormId(); ?> .csv-nr-items').length){
+                            $('#<?php $this->listFormId(); ?> .csv-nr-items').html(response.total_items);
                         }
 
-                        if(typeof callAfterListUpdates === "function"){ // do more stuff if needed
-                            callAfterListUpdates();
+                        this.init();
+                        if(typeof <?php $this->jsPrefix(); ?>registerAdditionalListEvents === "function"){ // make sure we are adding back the events initiated in the overriding subclass (if needed)
+                            <?php $this->jsPrefix(); ?>registerAdditionalListEvents(this);
+                        }
+
+                        if(typeof <?php $this->jsPrefix(); ?>callAfterListUpdates === "function"){ // do more stuff if needed
+                            <?php $this->jsPrefix(); ?>callAfterListUpdates(this);
                         }
 
                         let baseUrl = document.location.protocol +"//"+ document.location.hostname + document.location.pathname;
-                        let urlParams = list.getUrlParameters();
+                        let urlParams = this.getUrlParameters();
                         let mergedParams = $.extend(urlParams, data);
                         let historyUrl = baseUrl+'?'+$.param(mergedParams);
                         history.pushState( null, null, historyUrl );
@@ -430,28 +513,46 @@ abstract class WADA_View_BaseList extends WP_List_Table
                     },
                 }
 
-                list.display();
+                lists['<?php $this->listFormId(); ?>'].display();
+                <?php if(  // trigger reload via Ajax after render (since empty server side as configured)
+                        array_key_exists('load-only-via-ajax', $this->viewConfig)
+                        && !array_key_exists('load-only-after-trigger', $this->viewConfig) // not in the context of "wait for trigger"
+                ): ?>
+                    let data = lists['<?php $this->listFormId(); ?>'].getQueryVariablesFromInputs();
+                    lists['<?php $this->listFormId(); ?>'].update(data);
+                <?php endif; ?>
+
 
                 <?php if($this->csvExport): ?>
-                registerCSVGoButtons();
+                registerCSVGoButtons(lists['<?php $this->listFormId(); ?>']);
                 <?php endif; ?>
+
 
             })(jQuery);
 
-            function registerCSVGoButtons() {
-                jQuery('.csv-export-go').on('click', function (e) {
-                    jQuery('#csv-export-msg').html('').removeClass('wada-error');
+            <?php // here in the context of "wait for trigger"
+            if( array_key_exists('load-only-via-ajax', $this->viewConfig)
+            && array_key_exists('load-only-after-trigger', $this->viewConfig)): ?>
+            function <?php $this->jsPrefix(); ?>triggerList(){
+                let data = lists['<?php $this->listFormId(); ?>'].getQueryVariablesFromInputs();
+                lists['<?php $this->listFormId(); ?>'].update(data);
+            }
+            jQuery('<?php echo $this->viewConfig['trigger-selector']; ?>').on('click', function (e) {
+                <?php $this->jsPrefix(); ?>triggerList();
+            });
+            <?php endif; ?>
+
+            function registerCSVGoButtons(thisList) {
+                jQuery('.<?php $this->listFormId(); ?>-wada-csv-export .csv-export-go').on('click', function (e) {
+                    jQuery('.<?php $this->listFormId(); ?>-wada-csv-export .csv-export-msg').html('').removeClass('wada-error');
                     jQuery(this).children('.wada-button-text').hide();
                     jQuery(this).children('.spinner').addClass('is-active').show();
-                    jQuery('.csv-export-go').prop('disabled', true);
+                    jQuery('.<?php $this->listFormId(); ?>-wada-csv-export .csv-export-go').prop('disabled', true);
                     let csvSep = getCsvSeparator();
-                    startCsvExport(csvSep, this);
+                    <?php $this->jsPrefix(); ?>startCsvExport(thisList, csvSep, this);
                 });
             }
             function doCSVAjaxRequest(actionStr, data, namePrefixStr){
-                console.log(actionStr);
-                console.log(data);
-                console.log(namePrefixStr);
                 jQuery.ajax({
                         url: ajaxurl,
                         indexValue: {namePrefix:namePrefixStr},
@@ -460,9 +561,9 @@ abstract class WADA_View_BaseList extends WP_List_Table
                                 action: actionStr
                         }, data),
                     success: function(data) {
-                        jQuery('.csv-export-go .wada-button-text').show();
-                        jQuery('.csv-export-go .spinner').removeClass('is-active').hide();
-                        jQuery('.csv-export-go').prop('disabled', false)
+                        jQuery('#TB_window .<?php $this->listFormId(); ?>-wada-csv-export .csv-export-go .wada-button-text').show();
+                        jQuery('#TB_window .<?php $this->listFormId(); ?>-wada-csv-export .csv-export-go .spinner').removeClass('is-active').hide();
+                        jQuery('#TB_window .<?php $this->listFormId(); ?>-wada-csv-export .csv-export-go').prop('disabled', false)
                         tb_remove(); // close modal
 
                         // Make CSV downloadable
@@ -489,10 +590,10 @@ abstract class WADA_View_BaseList extends WP_List_Table
                         document.body.removeChild(downloadLink);
                     },
                     error: function(jqXHR, textStatus, errorThrown) {
-                        jQuery('.csv-export-go .wada-button-text').show();
-                        jQuery('.csv-export-go .spinner').removeClass('is-active').hide();
-                        jQuery('.csv-export-go').prop('disabled', false)
-                        jQuery('#csv-export-msg').html('<?php echo esc_js(__('Error while exporting. Please try again later.', 'wp-admin-audit')); ?>').addClass('wada-error');
+                        jQuery('#TB_window .<?php $this->listFormId(); ?>-wada-csv-export .csv-export-go .wada-button-text').show();
+                        jQuery('#TB_window .<?php $this->listFormId(); ?>-wada-csv-export .csv-export-go .spinner').removeClass('is-active').hide();
+                        jQuery('#TB_window .<?php $this->listFormId(); ?>-wada-csv-export .csv-export-go').prop('disabled', false)
+                        jQuery('#TB_window .<?php $this->listFormId(); ?>-wada-csv-export .csv-export-msg').html('<?php echo esc_js(__('Error while exporting. Please try again later.', 'wp-admin-audit')); ?>').addClass('wada-error');
                     }
                 });
             }
@@ -520,27 +621,37 @@ abstract class WADA_View_BaseList extends WP_List_Table
         return intval($perPage);
     }
 
-    public function prepare_items() {
+    public function prepare_items($returnEmpty = false) {
         WADA_Log::debug(static::VIEW_IDENTIFIER.'->prepare_items');
         $this->setupColumns();
         $this->process_bulk_action();
 
-        $searchTerm = $this->getSearchTerm();
-        $perPage     = $this->get_items_per_page();
+        $perPage = $this->get_items_per_page();
         $perPage = ($perPage > 0) ? $perPage : 1;
-        $currentPage = $this->get_pagenum();
-        $totalItems  = $this->getNrOfItems($searchTerm);
-        $totalPages = ceil($totalItems/$perPage);
+        if($returnEmpty){
+            $this->set_pagination_args( array(
+                'total_pages' => 1, // we put one, so that the pagination element gets rendered (will be needed later)
+                'total_items' => 1, // we put one, so that the pagination element gets rendered (will be needed later)
+                'per_page'    => $perPage
+            ) );
+            $this->totalItems = 0;
+            $this->items = null;
+        }else{
+            $searchTerm = $this->getSearchTerm();
+            $totalItems  = $this->getNrOfItems($searchTerm);
+            $totalPages = ceil($totalItems/$perPage);
 
-        $this->set_pagination_args( array(
-            'total_pages' => $totalPages, //WE have to calculate the total number of pages
-            'total_items' => $totalItems, //WE have to calculate the total number of items
-            'per_page'    => $perPage //WE have to determine how many items to show on a page
-        ) );
+            $this->set_pagination_args( array(
+                'total_pages' => $totalPages, //WE have to calculate the total number of pages
+                'total_items' => $totalItems, //WE have to calculate the total number of items
+                'per_page'    => $perPage //WE have to determine how many items to show on a page
+            ) );
 
-        $this->totalItems = $totalItems;
-        $this->items = $this->getItems($perPage, $currentPage, $searchTerm);
-        $this->items = $this->performAdditionalItemPreparation();
+            $this->totalItems = $totalItems;
+            $currentPage = $this->get_pagenum();
+            $this->items = $this->getItems($perPage, $currentPage, $searchTerm);
+            $this->items = $this->performAdditionalItemPreparation();
+        }
     }
 
     protected function renderFilterControl($filterControl){
@@ -600,19 +711,69 @@ abstract class WADA_View_BaseList extends WP_List_Table
         return $this->getSelectionFromRequest('int', $name, $default, $allowedOptions, $reqArraySelection);
     }
 
-    protected function renderSubSections($sections){
-        $html = '<ul class="subsubsub">';
+    protected function getAllEnabledDisabledSections($basePage, $active, $nrEnabled, $nrDisabled){
+        $all = new stdClass();
+        $all->page = $basePage;
+        $all->class = 'all';
+        $all->param = 'active';
+        $all->paramValue = -1;
+        $all->default = true;
+        $all->current = ($active == $all->paramValue);
+        $all->title = __('All', 'wp-admin-audit');
+        $all->count = ($nrEnabled + $nrDisabled);
+
+        $enabled = new stdClass();
+        $enabled->page = $basePage;
+        $enabled->class = 'enabled';
+        $enabled->param = 'active';
+        $enabled->paramValue = 1;
+        $enabled->default = false;
+        $enabled->current = ($active == $enabled->paramValue);
+        $enabled->title = __('Enabled', 'wp-admin-audit');
+        $enabled->count = $nrEnabled;
+
+        $disabled = new stdClass();
+        $disabled->page = $basePage;
+        $disabled->class = 'disabled';
+        $disabled->param = 'active';
+        $disabled->paramValue = 0;
+        $disabled->default = false;
+        $disabled->current = ($active == $disabled->paramValue);
+        $disabled->title = __('Disabled', 'wp-admin-audit');
+        $disabled->count = $nrDisabled;
+
+        $sections = array();
+        $sections[] = $all;
+        $sections[] = $enabled;
+        $sections[] = $disabled;
+
+        return $sections;
+    }
+
+    protected function renderSubSections($sections, $includingOuterHtml = true){
+        // WADA_Log::debug('renderSubSections: '.print_r($sections, true));
+        $html = '';
+        if($includingOuterHtml){
+            $html .= '<ul class="subsubsub">';
+        }
         foreach($sections AS $key => $section){
-            $html .= '<li class="'.esc_attr($section->class).'">';
+            $html .= '<li class="'.esc_attr($section->class).' subsubsub-list-item">';
             $page = '?page='.$section->page.($section->default ? '' : '&'.$section->param.'='.sanitize_text_field($section->paramValue));
             $currentClass = ($section->current ? 'current' : '');
-            $html .= '<a href="'.esc_url($page).'" class="'.esc_attr($currentClass).'" '.($section->current ? 'aria-current="page"' : '').'>'.esc_html($section->title).' <span class="count">('.intval($section->count).')</span></a>';
+            $countHtml = property_exists($section, 'count') ? ' <span class="count">('.intval($section->count).')</span>' : '';
+            $html .= '<a href="'.esc_url($page).'" class="'.esc_attr($currentClass).' subsubsub-link" '
+                .'data-section-param="'.esc_attr($section->param).'" '
+                .'data-section-value="'.esc_attr($section->paramValue).'" '
+                .($section->current ? 'aria-current="page"' : '')
+                .'>'.esc_html($section->title).$countHtml.'</a>';
             if($key < count($sections)-1){
                 $html .= ' |';
             }
             $html .= '</li> ';
         }
-        $html .= '</ul>';
+        if($includingOuterHtml){
+            $html .= '</ul>';
+        }
         echo $html;
     }
 
@@ -647,7 +808,7 @@ abstract class WADA_View_BaseList extends WP_List_Table
                 }
                 ?>
                 <div class="wada-admin-table-per-page">
-                    <select name="per_page" id="per_page">
+                    <select name="per_page" id="<?php $this->listFormId(); ?>-per_page" class="per_page">
                         <?php
                         foreach($perPageOptions AS $pageOpt){
                             if($addNewOption && !$addedOption && ($perPage < $pageOpt)){
@@ -727,11 +888,15 @@ abstract class WADA_View_BaseList extends WP_List_Table
             <div id="post-body" class="metabox-holder columns-2">
                 <div id="post-body-content">
                     <div class="meta-box-sortables ui-sortable">
-                        <form id="<?php echo static::LIST_FORM_ID; ?>" method="post" class="wada-admin-table">
+                        <form id="<?php $this->listFormId(); ?>" method="post" class="wada-admin-table">
                             <?php
+                            WADA_Log::debug('BaseList->displayList()');
+                            $returnEmpty = array_key_exists('load-only-via-ajax', $this->viewConfig);
                             $this->displayBeforeList();
-                            $this->prepare_items();
-                            $this->search_box( __( 'Search', 'wp-admin-audit' ), 'search_box' );
+                            $this->prepare_items($returnEmpty);
+                            if(!array_key_exists('no-searchbar', $this->viewConfig)) {
+                                $this->search_box(__('Search', 'wp-admin-audit'), 'search_box');
+                            }
                             $this->display();
                             $this->displayAfterList();
                             wp_nonce_field(static::NONCE_ACTION, static::NONCE_NAME);
@@ -756,10 +921,11 @@ abstract class WADA_View_BaseList extends WP_List_Table
 
     /** Override search box to get it to auto-search (and not have a submit button) */
     public function search_box( $text, $input_id ) {
-        if ( empty( $_REQUEST['s'] ) && ! $this->has_items() ) {
+        if ( empty( $_REQUEST['s'] ) && ! $this->has_items() && !array_key_exists('load-only-via-ajax', $this->viewConfig)) {
             return;
         }
-        $input_id = $input_id . '-search-input';
+        $input_id = $this->listFormId(false).'-'.$input_id . '-search-input';
+        WADA_Log::debug('search_box input_id: '.$input_id.', text: '.$text);
 
         if ( ! empty( $_REQUEST['orderby'] ) ) {
             $orderBy = sanitize_text_field($_REQUEST['orderby']);
@@ -775,7 +941,7 @@ abstract class WADA_View_BaseList extends WP_List_Table
             <input type="search" id="<?php echo esc_attr( $input_id ); ?>" class="wp-filter-search" name="s" value="<?php _admin_search_query(); ?>" placeholder="<?php esc_attr_e('Search list...', 'wp-admin-audit'); ?>" />
             <?php submit_button( $text, 'hide-if-js', '', false, array( 'id' => 'search-submit' ) ); ?>
         </p>
-        <span id="wada-admin-table-spinner" class="spinner" style="display: none"></span>
+        <span id="<?php $this->listFormId(); ?>-wada-admin-table-spinner" class="spinner" style="display: none"></span>
         <?php
     }
 
@@ -818,8 +984,8 @@ abstract class WADA_View_BaseList extends WP_List_Table
         }
     }
 
-    public function execute($config = array()){
-        WADA_Log::debug($this->viewHeadline.' / execute() config: '.print_r($config, true));
+    public function execute(){
+        WADA_Log::debug($this->viewHeadline.' / execute() config: '.print_r($this->viewConfig, true));
         if(!array_key_exists('no-messages', $this->viewConfig)) {
             $this->enqueueMessagesFromUrlParameters();
             $this->displayMessages();

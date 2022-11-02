@@ -35,10 +35,12 @@ class WADA_Log
         if( self::loggingLevelSufficient( $level ) || $isInstallEntry ) { // during install don't do other tests...
 
             $level = strtoupper($level);
-            if(is_array($msg)){
+
+            if(is_null($msg)){
+                $msg = '<NULL>';
+            }elseif(is_array($msg)){
                 $msg = print_r($msg, true);
-            }
-            if(is_object($msg)){
+            }elseif(is_object($msg)){
                 $msg = serialize($msg);
             }
 
@@ -86,6 +88,21 @@ class WADA_Log
     public static function info($msg, $typeNr=0)
     {
         return self::log($msg, self::INFO, $typeNr);
+    }
+    public static function debugOrError($isDebug, $msg, $typeNr=0)
+    {
+        if($isDebug){
+            return self::log($msg, self::DEBUG, $typeNr);
+        }else{
+            return self::log($msg, self::ERROR, $typeNr);
+        }
+    }
+    public static function errorIfFalse($isOkay, $msg, $typeNr=0)
+    {
+        if(!$isOkay){
+            return self::log($msg, self::ERROR, $typeNr);
+        }
+        return false;
     }
 
     public static function getLoggingLevel($entryType){

@@ -122,7 +122,7 @@ class WADA_Sensor_Taxonomy extends WADA_Sensor_Base
      * @param int $sensorId
      * @param int $termId
      * @param WP_Term $currentTerm
-     * @param object|null $priorTerm
+     * @param WP_Term|null $priorTerm
      * @return bool
      */
     protected function prepareTermChangesAndStoreEvent($sensorId, $termId, $currentTerm, $priorTerm=null){

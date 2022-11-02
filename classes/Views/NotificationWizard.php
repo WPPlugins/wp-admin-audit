@@ -160,7 +160,7 @@ class WADA_View_NotificationWizard extends WADA_View_BaseForm
         $displayNameAndActiveOnTop = ($this->id > 0);
     ?>
         <div class="wrap">
-            <?php echo $this->printHeadersAndBreadcrumb(); ?>
+            <?php $this->printHeadersAndBreadcrumb(); ?>
             <form id="<?php echo self::VIEW_IDENTIFIER; ?>" method="post">
                 <div class="wada-wizard">
                     <!-- SmartWizard html -->
@@ -480,8 +480,7 @@ class WADA_View_NotificationWizard extends WADA_View_BaseForm
     <?php
     }
 
-    function loadJavascriptActions(){
-    ?>
+    function loadJavascriptActions(){ ?>
     <script type="text/javascript">
         <?php
         // after saving new notifications, we forward to list view via JavaScript

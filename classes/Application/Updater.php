@@ -24,12 +24,13 @@ class WADA_Updater
                 $newVersionNumber = $update_plugins->response[$wadaSlug]->new_version;
                 $htmlIcon = '<span class="dashicons dashicons-bell"></span>';
                 $updateInfo = sprintf(__('new version available: %s', 'wp-admin-audit'), $newVersionNumber);
-            }
-            if(property_exists($update_plugins, 'no_update')
-                && array_key_exists($wadaSlug, $update_plugins->no_update)
-            ){
-                $htmlIcon = '<span class="dashicons dashicons-yes"></span>';
-                $updateInfo = __('latest version', 'wp-admin-audit');
+            }else{
+                if(property_exists($update_plugins, 'no_update')
+                    && array_key_exists($wadaSlug, $update_plugins->no_update)
+                ) {
+                    $htmlIcon = '<span class="dashicons dashicons-yes"></span>';
+                    $updateInfo = __('latest version', 'wp-admin-audit');
+                }
             }
         }
 

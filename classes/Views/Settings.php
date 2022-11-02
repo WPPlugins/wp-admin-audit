@@ -18,6 +18,7 @@ class WADA_View_Settings extends WADA_View_BaseForm
     }
 
     protected function saveFormSubmission(){
+        $executeHookAfterSettingsUpdate = true;
         $settingsPriorSaving = WADA_Settings::getAllSettings();
 
         $settingsSubmitted = sanitize_text_field($_POST['form-submitted']);
@@ -45,10 +46,15 @@ class WADA_View_Settings extends WADA_View_BaseForm
             WADA_Settings::setReplicationToLogglyTags(array_key_exists(WADA_Settings::REPL_LOGGLY_TAGS, $_POST) ? sanitize_text_field($_POST[WADA_Settings::REPL_LOGGLY_TAGS]) : '');
             WADA_Settings::setReplicationToLogtailEnableStatus(array_key_exists(WADA_Settings::REPL_LOGTAIL_ENABLED, $_POST));
             WADA_Settings::setReplicationToLogtailToken(array_key_exists(WADA_Settings::REPL_LOGTAIL_TOKEN, $_POST) ? sanitize_text_field($_POST[WADA_Settings::REPL_LOGTAIL_TOKEN]) : '');
+        }elseif($settingsSubmitted === 'extensi') {
+            $executeHookAfterSettingsUpdate = false;
+            WADA_Log::debug('Extensions Form submit! '.print_r($_POST, true));
         }
 
-        $settingsAfterSaving = WADA_Settings::getAllSettings();
-        do_action('wp_admin_audit_settings_update', $settingsAfterSaving, $settingsPriorSaving);
+        if($executeHookAfterSettingsUpdate) {
+            $settingsAfterSaving = WADA_Settings::getAllSettings();
+            do_action('wp_admin_audit_settings_update', $settingsAfterSaving, $settingsPriorSaving);
+        }
     }
 
     protected function handleFormSubmissions(){
@@ -64,8 +70,98 @@ class WADA_View_Settings extends WADA_View_BaseForm
         check_ajax_referer(self::VIEW_IDENTIFIER);
 
         $res = WADA_Maintenance::cleanupEventLog();
-
         $response = array('success' => $res);
+
+        die( json_encode( $response ) );
+    }
+
+    public function keyActivateAjaxResponse(){
+        WADA_Log::debug('keyActivateAjaxResponse');
+        check_ajax_referer('wada_keyaction');
+
+        $res = false;
+        $message = $error = null;
+        $key = array_key_exists('key', $_GET) ? sanitize_text_field($_GET['key']) : null;
+        if($key === ''){
+            $key = null;
+        }
+        $licenseInfo = null;
+        if($key){
+            $home = new WADA_BackendWoosl();
+            $res = $home->activateKey($key);
+            $message = $home->lastMessage;
+            $error = $home->lastError;
+
+            $now =  WADA_DateUtils::getUTCforMySQLDate();
+
+            WADA_Settings::setLicenseKey($key); // save it to settings
+
+            $licenseInfo = $home->checkStatusOfKeyOnFile(false);
+
+            $newLicenseStatus = (object)array(
+                'key' => $key,
+                'license_status' => ($licenseInfo && property_exists($licenseInfo, 'licenseStatus')) ? $licenseInfo->licenseStatus : null,
+                'activation_status' => ($res ? 'activated' : 'failed'),
+                'activation_at' => $now,
+                'activation_msg' => $message,
+                'activation_err' => $error,
+                'last_checked' => $now,
+                'last_msg' => $message,
+                'last_error' => $error,
+                'is_expired' => ($licenseInfo && property_exists($licenseInfo, 'isExpired')) ? $licenseInfo->isExpired : null,
+                'valid_from' => ($licenseInfo && property_exists($licenseInfo, 'validFrom')) ? $licenseInfo->validFrom : null,
+                'expires_on' => ($licenseInfo && property_exists($licenseInfo, 'expiresOn')) ? $licenseInfo->expiresOn : null,
+                'is_test_install' => ($licenseInfo && property_exists($licenseInfo, 'isTestInstall')) ? $licenseInfo->isTestInstall : null,
+                'main_install' => ($licenseInfo && property_exists($licenseInfo, 'mainInstall')) ? $licenseInfo->mainInstall : null
+            );
+            WADA_Log::debug('keyActivateAjaxResponse newLicenseStatus: '.print_r($newLicenseStatus, true));
+            WADA_Settings::setLicenseStatus($newLicenseStatus);
+        }else{
+            $message = __('No license key provided', 'wp-admin-audit');
+        }
+        $response = array('success' => $res, 'message' => $message, 'error' => $error, 'license' => $licenseInfo, 'key' => $key);
+
+        die( json_encode( $response ) );
+    }
+
+
+    public function keyDeactivateAjaxResponse(){
+        WADA_Log::debug('keyDeactivateAjaxResponse');
+        check_ajax_referer('wada_keyaction');
+
+        $res = false;
+        $message = $error = null;
+        $key = WADA_Settings::getLicenseKey();
+
+        $home = new WADA_BackendWoosl();
+        $res = $home->deactivateKey($key);
+        $message = $home->lastMessage;
+        $error = $home->lastError;
+
+        // invalidate key / status in settings
+        WADA_Settings::setLicenseKey(null);
+        WADA_Settings::setLicenseStatus(null);
+
+        $response = array('success' => $res, 'message' => $message, 'error' => $error, 'license' => null, 'key' => null);
+
+        die( json_encode( $response ) );
+    }
+
+    public function checkKeyStatusAjaxResponse(){
+        WADA_Log::debug('checkKeyStatusAjaxResponse');
+        check_ajax_referer('wada_keyaction');
+
+        $res = false;
+        $message = $error = null;
+        $home = new WADA_BackendWoosl();
+        $licenseInfo = $home->checkStatusOfKeyOnFile(true);
+        $message = $home->lastMessage;
+        $error = $home->lastError;
+
+        WADA_Log::debug('checkKeyStatusAjaxResponse home: '.print_r($home, true));
+        $key = WADA_Settings::getLicenseKey();
+
+        $response = array('success' => is_object($licenseInfo), 'message' => $message, 'error' => $error, 'license' => $licenseInfo, 'key' => $key);
 
         die( json_encode( $response ) );
     }
@@ -99,8 +195,12 @@ class WADA_View_Settings extends WADA_View_BaseForm
                 <h2 class="nav-tab-wrapper">
                     <a href="<?php echo admin_url('/admin.php?page=wp-admin-audit-settings'); ?>&tab=tab-general" class="nav-tab<?php echo ( $tab === 'tab-general' ? ' nav-tab-active' : '' ); ?>" data-slug="tab-general"><?php esc_html_e( 'General', 'wp-admin-audit' ); ?></a>
                     <a href="<?php echo admin_url('/admin.php?page=wp-admin-audit-settings'); ?>&tab=tab-sensors" class="nav-tab<?php echo ( $tab === 'tab-sensors' ? ' nav-tab-active' : '' ); ?>" data-slug="tab-sensors"><?php esc_html_e( 'Sensors', 'wp-admin-audit' ); ?></a>
+                    <a href="<?php echo admin_url('/admin.php?page=wp-admin-audit-settings'); ?>&tab=tab-extensi" class="nav-tab<?php echo ( $tab === 'tab-extensi' ? ' nav-tab-active' : '' ); ?>" data-slug="tab-extensi"><?php esc_html_e( 'Extensions', 'wp-admin-audit' ); ?></a>
                     <a href="<?php echo admin_url('/admin.php?page=wp-admin-audit-settings'); ?>&tab=tab-useracc" class="nav-tab<?php echo ( $tab === 'tab-useracc' ? ' nav-tab-active' : '' ); ?>" data-slug="tab-useracc"><?php esc_html_e( 'User accounts', 'wp-admin-audit' ); ?></a>
                     <a href="<?php echo admin_url('/admin.php?page=wp-admin-audit-settings'); ?>&tab=tab-replica" class="nav-tab<?php echo ( $tab === 'tab-replica' ? ' nav-tab-active' : '' ); ?>" data-slug="tab-replica"><?php esc_html_e( 'Replication', 'wp-admin-audit' ); ?></a>
+                    <?php
+                    /*  */
+                    ?>
                 </h2>
                 <div class="nav-tab-content<?php echo ( $tab === 'tab-general' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-tab-general">
                     <form id="<?php echo self::VIEW_IDENTIFIER; ?>" method="post">
@@ -113,8 +213,8 @@ class WADA_View_Settings extends WADA_View_BaseForm
                                     <th scope="row"><label><?php echo esc_html($periodNumMeta->label); echo ($lt ? ' <br/><em class="wada-greyed-out" title="'.esc_attr__('You need to upgrade your WP Admin Audit product edition to get a higher or unlimited retention period', 'wp-admin-audit').'">'.sprintf(__('Maximum', 'wp-admin-audit').': '.__('%d days', 'wp-admin-audit'), intval($maxRetention)).'</em>' : ''); ?></label></th>
                                     <td><fieldset><?php
                                             WADA_HtmlUtils::boolToggleField('unlimited_retention', __('Keep event log indefinitely', 'wp-admin-audit'), $retentionPeriodNum == 0, ($lt ? array('input_class' => 'wada-hidden', 'label_class' => 'wada-hidden') : array()));
-                                            ?></fieldset><fieldset class="limited_retention"><label><?php _e('Keep events for:', 'wp-admin-audit'); ?></label><?php
-                                            WADA_HtmlUtils::inputField(WADA_Settings::EVENT_LOG_RETENTION_PERIOD_NUM, '', $retentionPeriodNum, array('omit_label'=>true,'id'=>('setting'.WADA_Settings::EVENT_LOG_RETENTION_PERIOD_NUM)));
+                                            ?></fieldset><fieldset class="limited_retention"><label class="inline-nomargin-middle" style="padding-right:5px"><?php _e('Keep events for:', 'wp-admin-audit'); ?></label><?php
+                                            WADA_HtmlUtils::inputField(WADA_Settings::EVENT_LOG_RETENTION_PERIOD_NUM, '', $retentionPeriodNum, array('omit_label'=>true, 'input_class' => 'small-text inline-nomargin-middle', 'id'=>('setting'.WADA_Settings::EVENT_LOG_RETENTION_PERIOD_NUM)));
                                             WADA_HtmlUtils::hiddenField('setting-prior-'.WADA_Settings::EVENT_LOG_RETENTION_PERIOD_NUM, $retentionPeriodNum);
                                             WADA_HtmlUtils::hiddenField('retention-days-on-file', $retentionPeriodInDays);
                                             $disOpt = array_merge((($norm||$lt) ? array('y') : array()), ((($norm||$lt) && $ltSubMonth) ? array('m') : array()));
@@ -126,11 +226,11 @@ class WADA_View_Settings extends WADA_View_BaseForm
                                         <?php if(isset($_GET['cleanup'])): ?><a id="cleanupEventLog" href="#"><?php _e('Cleanup event log', 'wp-admin-audit'); ?></a></td><?php endif; ?>
                                 </tr>
                                 <?php WADA_Settings::renderSettingField(WADA_Settings::WIDGET_LAST_ACTIVITIES_ENABLED); ?>
-                                <?php WADA_Settings::renderSettingField(WADA_Settings::WIDGET_LAST_ACTIVITIES_NR_ITEMS); ?>
+                                <?php WADA_Settings::renderSettingField(WADA_Settings::WIDGET_LAST_ACTIVITIES_NR_ITEMS, true, true, true, true, array('input_class' => 'small-text')); ?>
                                 <?php WADA_Settings::renderSettingField(WADA_Settings::ANONYMIZE_IP_ADDRESS); ?>
                                 <?php WADA_Settings::renderSettingField(WADA_Settings::DELETE_DB_DATA_ON_UNINSTALL); ?>
                                 <?php WADA_Settings::renderSettingField(WADA_Settings::LOGGING_LEVEL); ?>
-                                <?php WADA_Settings::renderSettingField(WADA_Settings::LOGGING_LOG_FILE_WARNING_SIZE_MB); ?>
+                                <?php WADA_Settings::renderSettingField(WADA_Settings::LOGGING_LOG_FILE_WARNING_SIZE_MB, true, true, true, true, array('input_class' => 'small-text')); ?>
                                 <?php WADA_Settings::renderSettingField(WADA_Settings::LOGGING_FORCED); ?>
                             </tbody>
                         </table>
@@ -138,15 +238,60 @@ class WADA_View_Settings extends WADA_View_BaseForm
                     </form>
                 </div>
 
-
                 <div class="nav-tab-content<?php echo ( $tab === 'tab-sensors' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-tab-sensors">
                     <?php
                     $view = new WADA_View_Sensors(array(
-                        'subview-mode' => true
+                        'subview-mode' => true,
+                        'load-only-via-ajax' => true
                     ));
                     $view->execute();
                     ?>
                 </div>
+
+                <div class="nav-tab-content<?php echo ( $tab === 'tab-extensi' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-tab-extensi">
+                    <?php
+
+                    /*  */
+
+
+                    /* @@REMOVE_START_WADA_enterprise@@ */
+                    /* @@REMOVE_START_WADA_business@@ */
+                    /* @@REMOVE_START_WADA_startup@@ */
+
+                    ?>
+                    <h3 class="wp-heading-inline"><?php echo __('Extensions', 'wp-admin-audit'); ?> <span class="available-in-pro-edition"><?php echo ' &mdash; '.sprintf(__('Available in %s', 'wp-admin-audit'), WADA_Version::getMinV4Ft(WADA_Version::FT_ID_EXT)); ?></span></h3>
+                    <div>
+                        <?php _e('Record important events in third-party plugins with WP Admin Audit extensions.', 'wp-admin-audit'); ?>
+                    </div>
+                    <div>
+                        <?php _e('Click the button below to check which of your extensions are supported.', 'wp-admin-audit'); ?>
+                    </div>
+                    <?php
+                    $triggerId = 'settings-init-load';
+                    $cssClass = 'wada-ui-button button button-primary';
+                    $buttonLabel = __('Check supported extensions', 'wp-admin-audit');
+                    $onClick = "var event = arguments[0] || window.event; if( !confirm( '".esc_js(__('This will send a list of the plugins you have installed to our server. Continue?', 'wp-admin-audit'))."' ) ) { console.log('stop'); event.stopPropagation(); event.preventDefault(); }";
+                    $triggerButtonHtml = '<span id="'.$triggerId.'" ><button type="button" onClick="'.$onClick.'" class="'.$cssClass.'">'.$buttonLabel.'</button></span>';
+                    $view = new WADA_View_Extensions(array(
+                        'subview-mode' => true,
+                        'load-only-via-ajax' => true,
+                        'load-only-after-trigger' => true,
+                        'trigger-html' => $triggerButtonHtml,
+                        'trigger-selector' => '#'.$triggerId,
+                        'no-sections' => true,
+                        'no-searchbar' => true
+                    ));
+                    $view->execute();
+                    ?>
+                    <?php
+
+                    /* @@REMOVE_END_WADA_startup@@ */
+                    /* @@REMOVE_END_WADA_business@@ */
+                    /* @@REMOVE_END_WADA_enterprise@@ */
+
+                    ?>
+                </div>
+
                 <div class="nav-tab-content<?php echo ( $tab === 'tab-useracc' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-tab-useracc">
                     <form id="<?php echo self::VIEW_IDENTIFIER; ?>" method="post">
                         <?php wp_nonce_field(self::VIEW_IDENTIFIER); ?>
@@ -203,7 +348,7 @@ class WADA_View_Settings extends WADA_View_BaseForm
                         ?>
                         <table class="form-table wada-settings-table">
                             <tbody>
-                            <tr><td colspan="2"><h3><?php _e('Enforce periodic password change', 'wp-admin-audit'); ?> <span class="available-in-pro-edition"><?php echo ' &mdash; '.sprintf(__('Available in %s', 'wp-admin-audit'), WADA_Version::getMinV4Ft(WADA_Version::FT_ID_UAC_AUTO_A)); ?></span></h3></td></tr>
+                            <tr><td colspan="2"><h3><?php _e('Enforce periodic password changes', 'wp-admin-audit'); ?> <span class="available-in-pro-edition"><?php echo ' &mdash; '.sprintf(__('Available in %s', 'wp-admin-audit'), WADA_Version::getMinV4Ft(WADA_Version::FT_ID_UAC_AUTO_A)); ?></span></h3></td></tr>
                             <?php WADA_Settings::renderDisabledSettingField(WADA_Settings::UAC_ENF_PW_CHG_ENABLED); ?>
                             <?php WADA_Settings::renderDisabledSettingField(WADA_Settings::UAC_ENF_PW_CHG_EVERY_X_DAYS); ?>
                             <?php WADA_Settings::renderDisabledSettingField(WADA_Settings::UAC_ENF_PW_CHG_ROLES_IN_SCOPE); ?>
@@ -218,7 +363,9 @@ class WADA_View_Settings extends WADA_View_BaseForm
                         <p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="<?php esc_attr_e('Save user account settings', 'wp-admin-audit'); ?>"></p>
                     </form>
                 </div>
+
                 <div class="nav-tab-content<?php echo ( $tab === 'tab-replica' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-tab-replica">
+                    <div class="wada-settings-desc"><?php _e('To increase security and for backup purposes, you can forward the events to an external logging provider.', 'wp-admin-audit'); ?></div>
                     <form id="<?php echo self::VIEW_IDENTIFIER; ?>" method="post">
                         <?php wp_nonce_field(self::VIEW_IDENTIFIER); ?>
                         <input type="hidden" name="page" value="<?php echo esc_attr($this->getCurrentPage()); ?>" />
@@ -268,15 +415,46 @@ class WADA_View_Settings extends WADA_View_BaseForm
                         <p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="<?php esc_attr_e('Save replication settings', 'wp-admin-audit'); ?>"></p>
                     </form>
                 </div>
+            <?php
+            /*  */
+            ?>
 
         </div>
     <?php
     }
 
 
-    function loadJavascriptActions(){
-        ?>
+    function loadJavascriptActions(){ ?>
         <script type="text/javascript">
+            let keyInputId = '#setting<?php echo intval(WADA_Settings::LICENSE_KEY); ?>';  // global
+            function afterTabChange(){
+                updateHideLikes(); // things hidden in other tabs are not affected, so make sure current tab is in order when changing to it
+            }
+            function updateHideLikes(){
+                jQuery("[data-hide-like]").each(function() {
+                    let controllingId = '#'+jQuery(this).attr('data-hide-like-controlling');
+                    let valueToShow = jQuery(this).attr('data-hide-like-value-to-show');
+                    let isCurrentlyVisible = jQuery(this).is(":visible");
+                    let controllingElement = jQuery(controllingId);
+                    let controllingElementType = controllingElement[0].type;
+                    let actualValue = null;
+
+                    if(controllingElementType == 'checkbox'){
+                        let isChecked = jQuery(controllingElement[0]).is(':checked');
+                        if(isChecked){
+                            actualValue = jQuery(controllingId).val();
+                        }
+                    }else if(controllingElementType == 'select'){
+                        actualValue = jQuery(controllingId).val();
+                    }
+
+                    if(actualValue == valueToShow && !isCurrentlyVisible){
+                        jQuery(this).closest('tr').show();
+                    }else if(actualValue != valueToShow && isCurrentlyVisible){
+                        jQuery(this).closest('tr').hide();
+                    }
+                });
+            }
             (function ($) {
                 function onUnlimitedRetentionToggle(){
                     let unlimitedRetentionActive = $('#unlimited_retention').prop('checked');
@@ -327,31 +505,6 @@ class WADA_View_Settings extends WADA_View_BaseForm
                         $('#retentionWarning').hide();
                     }
                 }
-                function updateHideLikes(){
-                    $("[data-hide-like]").each(function() {
-                        let controllingId = '#'+jQuery(this).attr('data-hide-like-controlling');
-                        let valueToShow = jQuery(this).attr('data-hide-like-value-to-show');
-                        let isCurrentlyVisible = jQuery(this).is(":visible");
-                        let controllingElement = jQuery(controllingId);
-                        let controllingElementType = controllingElement[0].type;
-                        let actualValue = null;
-
-                        if(controllingElementType == 'checkbox'){
-                            let isChecked = jQuery(controllingElement[0]).is(':checked');
-                            if(isChecked){
-                                actualValue = jQuery(controllingId).val();
-                            }
-                        }else if(controllingElementType == 'select'){
-                            actualValue = jQuery(controllingId).val();
-                        }
-
-                        if(actualValue == valueToShow && !isCurrentlyVisible){
-                            jQuery(this).closest('tr').show();
-                        }else if(actualValue != valueToShow && isCurrentlyVisible){
-                            jQuery(this).closest('tr').hide();
-                        }
-                    });
-                }
                 $('#unlimited_retention').on('change', function (e) {
                     onUnlimitedRetentionToggle();
                     onRetentionPeriodUpdate();
@@ -365,6 +518,18 @@ class WADA_View_Settings extends WADA_View_BaseForm
                 $('input, select').on('change', function(e){
                    updateHideLikes();
                 });
+                $('#activate-license').on('click', function (e) {
+                    e.preventDefault();
+                    activateLicense();
+                });
+                $('#deactivate-license').on('click', function (e) {
+                    e.preventDefault();
+                    deactivateLicense();
+                });
+                $('#check-license-status').on('click', function (e) {
+                    e.preventDefault();
+                    checkLicenseStatus();
+                });                
                 $('#cleanupEventLog').on('click', function (e) {
                     e.preventDefault();
                     let data = {};
@@ -404,8 +569,169 @@ class WADA_View_Settings extends WADA_View_BaseForm
                     }
                     return res;
                 }
+                
+                function getKey(){
+                    let keyStr = $(keyInputId).val();
+                    if(!keyStr || keyStr.length < 3){
+                        return null; // key is not (really) there
+                    }
+                    if(keyStr){
+                        keyStr = keyStr.trim(); // store back without whitespace BS
+                    }
+                    $(keyInputId).val(keyStr);
+                    return keyStr;
+                }
+
+                function setKey(keyStr){
+                    if(keyStr){
+                        keyStr = keyStr.trim(); // store back without whitespace BS
+                    }
+                    $(keyInputId).val(keyStr);
+                }
+
+                function initLicenseRequest(){
+                    $('#license-message').html('&nbsp;');
+                    $('.spinner').addClass('is-active').show();
+                    $('input.license-btn').attr('disabled', 'disabled');
+                    $(keyInputId).attr('readonly', 'readonly');
+                    $('#license-details').hide();
+                }
+
+                let processLicenseKeyUpdate = function (response){
+                    $('.spinner').hide().removeClass('is-active');
+                    console.log(response);
+                    let data = jQuery.parseJSON(response);
+                    console.log(data);
+                    if(data){
+                        $('#check-license-status').hide();
+                        if(data.error){
+                            $('#license-message').html(data.message+'<br/>'+data.error);
+                        }else{
+                            $('#license-message').html(data.message);
+                        }
+                        setKey(data.key);
+
+                        if(data.license){
+                            $('#activate-license').hide();
+                            $('#deactivate-license').show();
+                            $('#license-details').show();
+                            let licenseStatus = data.license.licenseStatus;
+                            $('#license-detail-status').removeClass('wada-green-highlight').removeClass('wada-orange-highlight');
+                            if(licenseStatus){
+                                if(licenseStatus == 'active'){
+                                    licenseStatus = '<?php echo(esc_js(__('Active', 'wp-admin-audit'))); ?>';
+                                    $('#license-detail-status').addClass('wada-green-highlight');
+                                }else if(licenseStatus == 'expired'){
+                                    licenseStatus = '<?php echo(esc_js(__('Expired', 'wp-admin-audit'))); ?>';
+                                    $('#license-detail-status').addClass('wada-orange-highlight');
+                                }
+                            }else{
+                                licenseStatus = '<?php echo(esc_js(__('Invalid', 'wp-admin-audit'))); ?>';
+                                $('#license-detail-status').addClass('wada-orange-highlight');
+                            }
+                            $('#license-detail-status').html(licenseStatus);
+                            if(data.license.licenseStatus){
+                                let color = 'grey';
+                                let boldRule = '';
+                                if(data.license.daysLeft <= 30){
+                                    color = 'orange';
+                                    boldRule = 'font-weight:bold;'
+                                }
+                                if(data.license.daysLeft <= 10){
+                                    color = 'red';
+                                }
+
+                                let expiresOnText = data.license.expiresOn+' <span style="color:'+color+';'+boldRule+'">('+data.license.daysLeftText+')</span>';
+
+                                let isExpiredText = '<?php echo(esc_js(__('No', 'wp-admin-audit'))); ?>';
+                                $('#license-detail-expired').removeClass('wada-error');
+                                if(data.license.isExpired){
+                                    isExpiredText = '<?php echo(esc_js(__('Yes', 'wp-admin-audit'))); ?>';
+                                    $('#license-detail-expired').addClass('wada-error');
+                                }
+
+                                $('#license-detail-instance').removeClass('wada-license-instance-test').removeClass('wada-license-instance-prod');
+                                let instanceDetailHtml = '';
+                                if(data.license.isTestInstall === 1){
+                                    $('#license-detail-instance').addClass('wada-license-instance-test');
+                                    instanceDetailHtml = '<?php echo(esc_js(__('Test system', 'wp-admin-audit'))); ?>';
+                                    if(data.license.mainInstall){
+                                        instanceDetailHtml += ' (<?php echo(esc_js(__('Production system', 'wp-admin-audit'))); ?>: ';
+                                        instanceDetailHtml += data.license.mainInstall;
+                                        instanceDetailHtml += ')';
+                                    }
+                                }else{
+                                    $('#license-detail-instance').addClass('wada-license-instance-prod');
+                                    instanceDetailHtml = '<?php echo(esc_js(__('Production system', 'wp-admin-audit'))); ?>';
+                                }
+                                $('#license-detail-instance').html(instanceDetailHtml);
+
+                                $('#license-detail-instance-row').show();
+                                $('#license-detail-expired').html(isExpiredText);
+                                $('#license-detail-valid-from').html(data.license.validFrom);
+                                $('#license-detail-expires-on').html(expiresOnText);
+                                $('#license-detail-expired-row').show();
+                                $('#license-detail-valid-from-row').show();
+                                $('#license-detail-expires-on-row').show();
+                                $('#check-license-status').show();
+                                $(keyInputId).attr('readonly', 'readonly');
+                            }else{
+                                $('#activate-license').show();
+                                $('#deactivate-license').hide();
+                                $('#license-detail-instance-row').hide();
+                                $('#license-detail-expired-row').hide();
+                                $('#license-detail-valid-from-row').hide();
+                                $('#license-detail-expires-on-row').hide();
+                                $(keyInputId).removeAttr('readonly');
+                            }
+                        }else{
+                            $('#activate-license').show();
+                            $('#deactivate-license').hide();
+                            $('#license-details').hide();
+                            $(keyInputId).removeAttr('readonly');
+                        }
+                    }else{
+                        // something went wrong saving, revert UI
+                        $(keyInputId).removeAttr('readonly');
+                    }
+                    $('input.license-btn').removeAttr('disabled');
+                };
+
+                function makeKeyActionAjaxCall(actionStr){
+                    initLicenseRequest();
+                    jQuery.ajax({
+                        url: ajaxurl,
+                        data: {
+                            key: getKey(),
+                            _wpnonce: jQuery('#wada-keyaction-nonce').val(),
+                            action: actionStr
+                        },
+                        success: processLicenseKeyUpdate
+                    });
+                }
+
+                function activateLicense(){
+                    makeKeyActionAjaxCall('_wada_ajax_activate_key');
+                }
+
+                function deactivateLicense(){
+                    makeKeyActionAjaxCall('_wada_ajax_deactivate_key');
+                }
+                
+                function checkLicenseStatus(){
+                    let key = getKey();
+                    if(key){
+                        makeKeyActionAjaxCall('_wada_ajax_check_key_status');
+                    }else{
+                        $('#activate-license').show();
+                        $('#deactivate-license').hide();
+                        $('#check-license-status').hide();
+                    }
+                }
+
                 onUnlimitedRetentionToggle(); // for init
                 updateHideLikes(); // for init
+                checkLicenseStatus(); // for init
 
             })(jQuery);
 

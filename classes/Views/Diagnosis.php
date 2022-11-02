@@ -25,19 +25,24 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
     protected function displayForm(){
         global $wpdb, $wp_version;
         $allSettings = WADA_Settings::getAllSettings(true);
-        //WADA_Log::debug('Diagnosis -> allSettings: '.print_r($allSettings, true));
+        $extensions = WADA_Extensions::getAllExtensions();
     ?>
         <div class="wrap">
             <h1><?php _e('System diagnosis', 'wp-admin-audit'); ?></h1>
             <form id="<?php echo self::VIEW_IDENTIFIER; ?>" method="post">
                 <?php wp_nonce_field(self::VIEW_IDENTIFIER); ?>
                 <input type="hidden" name="page" value="<?php echo esc_attr($this->getCurrentPage()); ?>" />
+                <input type="hidden" id="wada-keyaction-nonce" value="<?php echo wp_create_nonce('wada_keyaction'); ?>" />
                 <table class="form-table wada-system-diagnosis">
                     <tbody>
                     <tr>
                         <th><?php echo WADA_Version::getProductName(); ?></th>
                         <td><?php echo WADA_Version::getProductVersion(true); ?> (DB: <?php echo WADA_Settings::getDatabaseVersion(); ?>)</td>
                     </tr>
+                    <?php
+                    /*  */
+                    ?>
+
                     <tr>
                         <th><?php _e('Site', 'wp-admin-audit'); ?></th>
                         <td><?php echo get_site_url(); ?></td>
@@ -49,6 +54,10 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                     <tr>
                         <th><?php _e('Database version', 'wp-admin-audit'); ?></th>
                         <td><?php echo esc_html($wpdb->db_version()); ?></td>
+                    </tr>
+                    <tr>
+                        <th><?php _e('Database prefix', 'wp-admin-audit'); ?></th>
+                        <td><?php echo esc_html($wpdb->prefix); ?></td>
                     </tr>
                     <tr>
                         <th><?php _e('WordPress version', 'wp-admin-audit'); ?></th>
@@ -148,9 +157,33 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                     <tr>
                         <th><?php _e( 'Settings', 'wp-admin-audit' ); ?></th>
                         <td>
-                            <table><?php foreach($allSettings AS $key => $obj){
-                                ?><tr><td><?php echo esc_html($key); ?></td><td><?php echo esc_html($obj->niceValue); ?></td></tr><?php
+                            <table><?php foreach($allSettings AS $key => $obj){ ?>
+                                <tr>
+                                    <td><?php echo esc_html($key); ?></td>
+                                    <td><?php echo esc_html($obj->niceValue); ?></td>
+                                </tr><?php
                             }?>
+                            </table>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><?php _e( 'Extensions', 'wp-admin-audit' ); ?></th>
+                        <td>
+                            <table>
+                                <tr>
+                                    <th><?php _e('ID', 'wp-admin-audit'); ?></th>
+                                    <th><?php _e('Name', 'wp-admin-audit'); ?></th>
+                                    <th><?php _e('Active', 'wp-admin-audit'); ?></th>
+                                    <th><?php _e('Folder', 'wp-admin-audit'); ?></th>
+                                </tr>
+                                <?php foreach($extensions AS $extension){ ?>
+                                <tr>
+                                    <td><?php echo esc_html($extension->id); ?></td>
+                                    <td><?php echo esc_html($extension->name); ?></td>
+                                    <td><?php echo esc_html($extension->active); ?></td>
+                                    <td><?php echo esc_html($extension->plugin_folder); ?></td>
+                                </tr><?php
+                                }?>
                             </table>
                         </td>
                     </tr>
@@ -161,8 +194,7 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
     <?php
     }
 
-    function loadJavascriptActions(){
-        ?>
+    function loadJavascriptActions(){ ?>
         <script type="text/javascript">
             (function ($) {
                 $('#downloadLog').on('click', function (e) {
@@ -258,6 +290,106 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                         }
                     });
                 });
+
+                function processLicenseKeyCheckResults(response){
+                    $('.spinner').hide().removeClass('is-active');
+                    console.log(response);
+                    let data = jQuery.parseJSON(response);
+                    console.log(data);
+                    if(data){
+                        $('#check-license-status').hide();
+                        if(data.error){
+                            $('#license-message').html(data.message+'<br/>'+data.error);
+                        }else{
+                            $('#license-message').html(data.message);
+                        }
+
+                        if(data.license){
+                            $('#license-details').show();
+                            let licenseStatus = data.license.licenseStatus;
+                            $('#license-detail-status').removeClass('wada-green-highlight').removeClass('wada-orange-highlight');
+                            if(licenseStatus){
+                                if(licenseStatus == 'active'){
+                                    licenseStatus = '<?php echo(esc_js(__('Active', 'wp-admin-audit'))); ?>';
+                                    $('#license-detail-status').addClass('wada-green-highlight');
+                                }else if(licenseStatus == 'expired'){
+                                    licenseStatus = '<?php echo(esc_js(__('Expired', 'wp-admin-audit'))); ?>';
+                                    $('#license-detail-status').addClass('wada-orange-highlight');
+                                }
+                            }else{
+                                licenseStatus = '<?php echo(esc_js(__('Invalid', 'wp-admin-audit'))); ?>';
+                                $('#license-detail-status').addClass('wada-orange-highlight');
+                            }
+                            $('#license-detail-status').html(licenseStatus);
+                            if(data.license.licenseStatus){
+                                let color = 'grey';
+                                let boldRule = '';
+                                if(data.license.daysLeft <= 30){
+                                    color = 'orange';
+                                    boldRule = 'font-weight:bold;'
+                                }
+                                if(data.license.daysLeft <= 10){
+                                    color = 'red';
+                                }
+
+                                let expiresOnText = data.license.expiresOn+' <span style="color:'+color+';'+boldRule+'">('+data.license.daysLeftText+')</span>';
+
+                                let isExpiredText = '<?php echo(esc_js(__('No', 'wp-admin-audit'))); ?>';
+                                $('#license-detail-expired').removeClass('wada-error');
+                                if(data.license.isExpired){
+                                    isExpiredText = '<?php echo(esc_js(__('Yes', 'wp-admin-audit'))); ?>';
+                                    $('#license-detail-expired').addClass('wada-error');
+                                }
+
+                                $('#license-detail-instance').removeClass('wada-license-instance-test').removeClass('wada-license-instance-prod');
+                                let instanceDetailHtml = '';
+                                if(data.license.isTestInstall === 1){
+                                    $('#license-detail-instance').addClass('wada-license-instance-test');
+                                    instanceDetailHtml = '<?php echo(esc_js(__('Test system', 'wp-admin-audit'))); ?>';
+                                    if(data.license.mainInstall){
+                                        instanceDetailHtml += ' (<?php echo(esc_js(__('Production system', 'wp-admin-audit'))); ?>: ';
+                                        instanceDetailHtml += data.license.mainInstall;
+                                        instanceDetailHtml += ')';
+                                    }
+                                }else{
+                                    $('#license-detail-instance').addClass('wada-license-instance-prod');
+                                    instanceDetailHtml = '<?php echo(esc_js(__('Production system', 'wp-admin-audit'))); ?>';
+                                }
+                                $('#license-detail-instance').html(instanceDetailHtml);
+
+                                $('#license-detail-instance-row').show();
+                                $('#license-detail-expired').html(isExpiredText);
+                                $('#license-detail-valid-from').html(data.license.validFrom);
+                                $('#license-detail-expires-on').html(expiresOnText);
+                                $('#license-detail-expired-row').show();
+                                $('#license-detail-valid-from-row').show();
+                                $('#license-detail-expires-on-row').show();
+                            }else{
+                                $('#license-detail-instance-row').hide();
+                                $('#license-detail-expired-row').hide();
+                                $('#license-detail-valid-from-row').hide();
+                                $('#license-detail-expires-on-row').hide();
+                            }
+                        }
+                    }
+                }
+
+                function doLicenseStatusCheck(){
+                    $('.spinner').addClass('is-active').show();
+                    jQuery.ajax({
+                        url: ajaxurl,
+                        data: {
+                            _wpnonce: jQuery('#wada-keyaction-nonce').val(),
+                            action: '_wada_ajax_check_key_status'
+                        },
+                        success: processLicenseKeyCheckResults
+                    });
+                }
+
+                <?php
+
+                /*  */
+                ?>
 
             })(jQuery);
         </script>

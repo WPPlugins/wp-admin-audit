@@ -47,11 +47,16 @@ class WADA_View_Dashboard extends WADA_View_BaseForm
                                 <ul>
                                     <li><?php
                                         $updateStatus = WADA_Updater::getUpdateStatus();
+                                        WADA_Log::debug('Dashboard updateStatus: '.print_r($updateStatus, true));
                                         $versionCssClass = $updateStatus->updateFound ? 'wada-version-status-update-available' : 'wada-version-status-current';
                                         echo wp_kses_post('<span class="'.$versionCssClass.'">'.$updateStatus->htmlIcon.' '.$updateStatus->updateInfoText.'</span>'); ?>
                                     </li>
-                                    <!--<li>License active</li>
-                                    <li>Data integrity</li>-->
+                                    <li><?php
+                                        /*  */
+                                        ?>
+                                    </li>
+                                    <?php // TODO Show integrity status ?>
+                                    <!-- <li>Data integrity</li> -->
                                 </ul>
                             </div>
                         </div>

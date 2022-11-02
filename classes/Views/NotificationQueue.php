@@ -326,46 +326,46 @@ class WADA_View_NotificationQueue extends WADA_View_BaseList
 
     function loadJavascriptActions(){ // override with extending functionality ?>
         <script type="text/javascript">
-            function getAdditionalQueryVariables(){
-                let eventId = (list.__query(document.location.href, 'eid') || '');
+            function <?php $this->jsPrefix(); ?>getAdditionalQueryVariables(thisListRef){
+                let eventId = (thisListRef.__query(document.location.href, 'eid') || '');
                 if(jQuery('select[name=event_id]').length){
                     eventId = jQuery('select[name=event_id]').val() || eventId;
                 }
                 let data = {
                     eid: eventId,
-                    nid: list.__query(document.location.href, 'nid') || '',
-                    enid: list.__query(document.location.href, 'enid') || ''
+                    nid: thisListRef.__query(document.location.href, 'nid') || '',
+                    enid: thisListRef.__query(document.location.href, 'enid') || ''
                 };
                 return data;
             }
-            function getAdditionalParametersFromUrl(query){
+            function <?php $this->jsPrefix(); ?>getAdditionalParametersFromUrl(thisListRef, query){
                 let data = {
-                    eid: list.__query(document.location.href, 'eid') || '',
-                    nid: list.__query(document.location.href, 'nid') || '',
-                    enid: list.__query(document.location.href, 'enid') || ''
+                    eid: thisListRef.__query(document.location.href, 'eid') || '',
+                    nid: thisListRef.__query(document.location.href, 'nid') || '',
+                    enid: thisListRef.__query(document.location.href, 'enid') || ''
                 };
                 return data;
             }
-            function registerAdditionalListEvents(){
+            function <?php $this->jsPrefix(); ?>registerAdditionalListEvents(thisListRef){
                 if(jQuery('#event_id').length) {
-                    jQuery('#event_id').on('change', function (e) {
-                        let data = list.getQueryVariablesFromInputs();
-                        list.update(data);
+                    jQuery('#event_id').on('change', {thisList: thisListRef}, function (e) {
+                        let data = e.data.thisList.getQueryVariablesFromInputs();
+                        e.data.thisList.update(data);
                     });
                 }
-                jQuery('.row-actions .delete a').click( function( event ) {
+                jQuery('#<?php $this->listFormId(); ?> .row-actions .delete a').click( function( event ) {
                     if( !confirm( '<?php echo esc_js(__('Are you sure you want to delete the queue entry?', 'wp-admin-audit')); ?>' ) ) {
                         event.preventDefault();
                     }
                 });
             }
-            function unregisterAdditionalListEvents(){
+            function <?php $this->jsPrefix(); ?>unregisterAdditionalListEvents(thisListRef){
                 if(jQuery('#event_id').length) {
                     jQuery('#event_id').off('change');
                 }
-                jQuery('.row-actions .delete a').off('click');
+                jQuery('#<?php $this->listFormId(); ?> .row-actions .delete a').off('click');
             }
-            function validationPreSubmitIsOkay(submitButtonId){
+            function <?php $this->jsPrefix(); ?>validationPreSubmitIsOkay(submitButtonId){
                 if(submitButtonId == 'doaction'){
                     let action = jQuery('#bulk-action-selector-top').val();
                     if(action == '_wada_ajax_notification_queue_list_bulk_delete'){
@@ -379,10 +379,6 @@ class WADA_View_NotificationQueue extends WADA_View_BaseList
                 }
                 return true; // default = all okay, can submit
             }
-            (function ($) {
-                registerAdditionalListEvents();
-
-            })(jQuery);
         </script>
         <?php
         parent::loadJavascriptActions(); // make sure base class also loads JS

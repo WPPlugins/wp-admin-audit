@@ -33,7 +33,7 @@ class WADA_View_EventDetails extends WADA_View_BaseForm
     protected function displayForm(){
     ?>
         <div class="wrap">
-            <?php echo $this->printHeadersAndBreadcrumb(); ?>
+            <?php $this->printHeadersAndBreadcrumb(); ?>
             <form id="<?php echo self::VIEW_IDENTIFIER; ?>" method="post">
                 <?php wp_nonce_field(self::VIEW_IDENTIFIER); ?>
                 <input type="hidden" name="page" value="<?php echo esc_attr($this->getCurrentPage()); ?>" />

@@ -21,6 +21,10 @@ $wadaJavascript_Tabs_onload = "
     
                 var current_target = event.currentTarget;
                 var slug = current_target.getAttribute( 'data-slug' );
+                                
+                if(typeof beforeTabChange === 'function'){ // call anyone interested
+                    beforeTabChange();
+                }
     
                 // remove active class from any other nav tab
                 for ( var _n = 0; _n < tabs.length; _n++ ) {
@@ -38,7 +42,12 @@ $wadaJavascript_Tabs_onload = "
                 // add active class to the content of the tab
                 document.getElementById( 'nav-tab-content-' + slug ).classList.add( 'nav-tab-content-active' );
                 // set url in browser
-                history.pushState( null, null, current_target.href );
+                history.pushState( null, null, current_target.href );                               
+                                
+                if(typeof afterTabChange === 'function'){ // call anyone interested
+                    afterTabChange();
+                }
+                
             } );
         }
     } );

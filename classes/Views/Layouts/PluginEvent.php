@@ -60,7 +60,11 @@ class WADA_Layout_PluginEvent extends WADA_Layout_EventDetailsBase
                     if(version_compare($pluginVersionAfter, $pluginVersionPrior, '>')){
                         $title = sprintf(__('Plugin %s updated from version %s to %s', 'wp-admin-audit'), $pluginName, $pluginVersionPrior, $pluginVersionAfter);
                     }else{
-                        $title = sprintf(__('Plugin %s downgraded from version %s to %s', 'wp-admin-audit'), $pluginName, $pluginVersionPrior, $pluginVersionAfter);
+                        if(version_compare($pluginVersionAfter, $pluginVersionPrior, 'eq')){
+                            $title = sprintf(__('Plugin %s re-installed with version %s', 'wp-admin-audit'), $pluginName, $pluginVersionAfter);
+                        }else {
+                            $title = sprintf(__('Plugin %s downgraded from version %s to %s', 'wp-admin-audit'), $pluginName, $pluginVersionPrior, $pluginVersionAfter);
+                        }
                     }
                 }else if($pluginVersionAfter){
                     $title = sprintf(__('Plugin %s updated to version %s', 'wp-admin-audit'), $pluginName, $pluginVersionAfter);

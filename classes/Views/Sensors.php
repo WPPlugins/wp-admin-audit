@@ -142,9 +142,11 @@ class WADA_View_Sensors extends WADA_View_BaseList
 
     protected function performAdditionalItemPreparation(){
         $severityLevels = WADA_Model_Sensor::getSeverityLevels();
-        foreach($this->items AS $key => $item){
-            $this->items[$key]['severity_text'] = $severityLevels[$item['severity']];
-            $this->items[$key]['event_group_name'] = WADA_Model_Sensor::getEventGroupName($this->items[$key]['event_group']);
+        if(is_array($this->items)) {
+            foreach ($this->items as $key => $item) {
+                $this->items[$key]['severity_text'] = $severityLevels[$item['severity']];
+                $this->items[$key]['event_group_name'] = WADA_Model_Sensor::getEventGroupName($this->items[$key]['event_group']);
+            }
         }
         return $this->items;
     }
@@ -207,45 +209,10 @@ class WADA_View_Sensors extends WADA_View_BaseList
             $nrDisabled = $sensorCounts[1]->sensor_cr;
         }
 
-        $active = $this->getActiveFilterFromRequest();
         $basePage = 'wp-admin-audit-settings&tab=tab-sensors';
+        $active = $this->getActiveFilterFromRequest();
 
-        $all = new stdClass();
-        $all->page = $basePage;
-        $all->class = 'all';
-        $all->param = 'active';
-        $all->paramValue = -1;
-        $all->default = true;
-        $all->current = ($active == $all->paramValue);
-        $all->title = __('All', 'wp-admin-audit');
-        $all->count = ($nrEnabled + $nrDisabled);
-
-        $enabled = new stdClass();
-        $enabled->page = $basePage;
-        $enabled->class = 'enabled';
-        $enabled->param = 'active';
-        $enabled->paramValue = 1;
-        $enabled->default = false;
-        $enabled->current = ($active == $enabled->paramValue);
-        $enabled->title = __('Enabled', 'wp-admin-audit');
-        $enabled->count = $nrEnabled;
-
-        $disabled = new stdClass();
-        $disabled->page = $basePage;
-        $disabled->class = 'disabled';
-        $disabled->param = 'active';
-        $disabled->paramValue = 0;
-        $disabled->default = false;
-        $disabled->current = ($active == $disabled->paramValue);
-        $disabled->title = __('Disabled', 'wp-admin-audit');
-        $disabled->count = $nrDisabled;
-
-        $sections = array();
-        $sections[] = $all;
-        $sections[] = $enabled;
-        $sections[] = $disabled;
-
-        return $sections;
+        return $this->getAllEnabledDisabledSections($basePage, $active, $nrEnabled, $nrDisabled);
     }
 
     protected function getEventGroupOptions(){
@@ -311,41 +278,36 @@ class WADA_View_Sensors extends WADA_View_BaseList
     }
 
     public function no_items() {
-        echo '<p>';
-        if ( ! empty( $_REQUEST['s'] ) ) {
-            $s = esc_html(wp_unslash(sanitize_text_field($_REQUEST['s'])));
-            printf( __('No %s found for: %s', 'wp-admin-audit'), $this->_args['plural'], '<strong>' . $s . '</strong>' );
-        } elseif ( $this->areFiltersActive() ) {
-            printf( __('No %s found for filter selection', 'wp-admin-audit'), $this->_args['plural']);
+        if(!parent::no_items()){
+            return false;
         }
-        echo '</p>';
         echo _e('Do you think we should add that sensor?').' <a href="'.admin_url('/admin.php?page=wp-admin-audit-info&tab=tab-supp&mode=sensor').'">'.esc_html(__('Let us know!', 'wp-admin-audit')).'</a>';
+        return true;
     }
 
     function loadJavascriptActions(){ // override with extending functionality ?>
         <script type="text/javascript">
-            function getAdditionalQueryVariables(){
+            function <?php $this->jsPrefix(); ?>getAdditionalQueryVariables(thisListRef){
                 let data = {
-                    event_group: jQuery('select[name=event_group]').val() || '',
-                    active: list.__query(document.location.href, 'active') || ''
+                    event_group: jQuery('#<?php $this->listFormId(); ?> select[name=event_group]').val() || '',
+                    active: jQuery('#<?php $this->listFormId(); ?> .subsubsub a[aria-current="page"]').data('section-value')
                 };
                 return data;
             }
-            function getAdditionalParametersFromUrl(query){
+            function <?php $this->jsPrefix(); ?>getAdditionalParametersFromUrl(thisListRef, query){
                 let data = {
-                    event_group: list.__query( query, 'event_group' ) || '',
-                    active: list.__query( query, 'active' ) || '',
+                    event_group: thisListRef.__query( query, 'event_group' ) || '',
+                    active: thisListRef.__query( query, 'active' ) || '',
                 };
                 return data;
             }
-            function registerAdditionalListEvents(){
-                jQuery('#event_group').on('change', function (e) {
-                    let data = list.getQueryVariablesFromInputs();
-                    list.update(data);
+            function <?php $this->jsPrefix(); ?>registerAdditionalListEvents(thisListRef){
+                jQuery('#event_group').on('change', {thisList: thisListRef}, function (e) {
+                    let data = e.data.thisList.getQueryVariablesFromInputs();
+                    e.data.thisList.update(data);
                 });
 
-                jQuery('.sensor-status-toggle').on('change', function (e) {
-                    //console.log(e);
+                jQuery('#<?php $this->listFormId(); ?> .sensor-status-toggle').on('change', function (e) {
                     let id = parseInt(this.name.substr(6)); // taking name and stripping 'active' prefix
                     let active = jQuery(this).prop('checked');
                     if(id > 0){
@@ -353,9 +315,9 @@ class WADA_View_Sensors extends WADA_View_BaseList
                     }
                 });
             }
-            function unregisterAdditionalListEvents(){
+            function <?php $this->jsPrefix(); ?>unregisterAdditionalListEvents(thisListRef){
                 jQuery('#event_group').off('change');
-                jQuery('.sensor-status-toggle').off('change');
+                jQuery('#<?php $this->listFormId(); ?> .sensor-status-toggle').off('change');
             }
             function toggleSensorStatus(data){
                 jQuery.ajax({
@@ -374,9 +336,6 @@ class WADA_View_Sensors extends WADA_View_BaseList
                     }
                 });
             }
-            (function ($) {
-                registerAdditionalListEvents();
-            })(jQuery);
         </script>
         <?php
         parent::loadJavascriptActions(); // make sure base class also loads JS

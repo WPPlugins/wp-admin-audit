@@ -3,7 +3,7 @@
  * Plugin Name: WP Admin Audit
  * Plugin URI: https://wpadminaudit.com/
  * Description: Monitor the security relevant activities on your site and get notified when something out of the usual is happening. Browse the event log to find out who did what at which time.
- * Version: 1.2.0
+ * Version: 1.2.1
  * Author: brandtoss
  * Author URI: https://wpadminaudit.com/
  * License: GPL2
@@ -35,7 +35,7 @@
 if ( ! class_exists( 'WpAdminAudit' ) ) {
     class WpAdminAudit
     {
-        public $version = '1.2.0';
+        public $version = '1.2.1';
         protected $eventListener;
 
         public function __construct()
@@ -98,8 +98,11 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
         public function loadPluginDependencies(){
             require_once 'classes/Constants.php';
             require_once 'classes/Setup.php';
+            require_once 'classes/Application/BackendSum.php';
+            require_once 'classes/Application/BackendWoosl.php';
             require_once 'classes/Application/Database.php';
             require_once 'classes/Application/EventListener.php';
+            require_once 'classes/Application/Extensions.php';
             require_once 'classes/Application/Log.php';
             require_once 'classes/Application/Maintenance.php';
             require_once 'classes/Application/Router.php';
@@ -115,6 +118,7 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
             require_once 'classes/Utils/DateUtils.php';
             require_once 'classes/Utils/FileUtils.php';
             require_once 'classes/Utils/PHPUtils.php';
+            require_once 'classes/Utils/PluginUtils.php';
             require_once 'classes/Utils/PostUtils.php';
             require_once 'classes/Utils/ScriptUtils.php';
             require_once 'classes/Utils/TermUtils.php';
@@ -141,6 +145,9 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
 
             // Internal hooks
             add_action( 'wp_admin_audit_new_event', array( 'WADA_NotificationQueue', 'matchAndQueueEvent' ), 10, 2 );
+
+            WADA_BackendSum::autoResetExtensionCacheOnPluginLifecycleActivities();
+            add_filter('plugins_api', array('WADA_BackendSum', 'injectPluginInfos'), 25, 3);
 
             // Ajax
             WADA_Router::setupAjaxHooks();
@@ -172,14 +179,13 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
         }
 
         function autoload($className){
+            $inclPath = null;
             if(strpos($className , 'WADA_Layout_' ) === 0){
                 $namePart = substr($className, strlen('WADA_Layout_'));
                 $inclPath = 'classes/Views/Layouts/'.$namePart.'.php';
-                require_once $inclPath;
             }elseif(strpos($className , 'WADA_Widget_' ) === 0) {
                 $namePart = substr($className, strlen('WADA_Widget_'));
                 $inclPath = 'classes/Views/Widgets/' . $namePart . '.php';
-                require_once $inclPath;
             }else{
                 $folders = array('Model', 'Sensor', 'View', 'Replicator');
                 if(strpos($className, 'WADA_') === 0) {
@@ -188,10 +194,17 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
                             $namePart = substr($className, strlen('WADA_' . $folder . '_'));
                             $inclPath = 'classes/' . $folder . 's/' . $namePart . '.php';
                             //self::errorLog('WADA->autoload ' . $folder . ' ' . $namePart . ' via ' . $inclPath);
-                            require_once $inclPath;
                             break; // no need to look further
                         }
                     }
+                }
+            }
+            if($inclPath){
+                //error_log('WADA autoload '.$className .' at '.$inclPath);
+                if(is_file(__DIR__.'/'.$inclPath)){
+                    require_once __DIR__.'/'.$inclPath;
+                }else{
+                //    error_log('WADA autoload '.$className .' NOT EXISTING where we thought');
                 }
             }
         }
@@ -262,5 +275,7 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
     $adminAudit = WpAdminAudit::getInstance(); // init and run
 
     spl_autoload_register(array($adminAudit, 'autoload')); // register autoloader
+
+    /*  */
 
 }
