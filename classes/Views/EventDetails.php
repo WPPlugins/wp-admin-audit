@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -137,39 +137,7 @@ class WADA_View_EventDetails extends WADA_View_BaseForm
 
                             <div id="postbox-container-1" class="postbox-container">
                                 <div id="side-sortables" class="meta-box-sortables">
-                                    <div id="wada-event-details-user-info-box" class="postbox ">
-                                       <h2 class=""><span><?php _e('Acting User', 'wp-admin-audit') . ' - ' . __('User Details', 'wp-admin-audit'); ?></span></h2>
-                                        <div class="inside">
-                                            <div id="wada-event-details-user-info-box-details">
-                                                <?php if($this->item->user_id > 0): ?>
-                                                    <div id="recorded-user-info">
-                                                        <h4 class="title"><?php _e('User details at the time of the event', 'wp-admin-audit'); ?></h4>
-                                                        <?php echo esc_html($this->item->user_name . ' <' . $this->item->user_email) . '>'; ?>
-                                                    </div>
-                                                    <div id="current-user-info">
-                                                        <h4 class="title"><?php _e('Current user account details', 'wp-admin-audit'); ?></h4>
-                                                        <?php if(!($this->item->user)): ?>
-                                                        <em><?php echo sprintf(__('User account with ID %d not existing (anymore).', 'wp-admin-audit'), $this->item->user_id); ?></em>
-                                                        <?php else:
-                                                            ($userOutline = new WADA_Layout_UserOutline($this->item->user, $this->item->user_id))->display();
-                                                        ?>
-                                                        <div class="wada-central-container">
-                                                            <a href="<?php echo sprintf(admin_url('admin.php?page=wp-admin-audit-users&subpage=user-details&sid=%d'), $this->item->user_id); ?>"><?php echo __('View user details', 'wp-admin-audit'); ?></a>
-                                                        </div>
-                                                        <?php endif; ?>
-                                                    </div>
-                                                <?php elseif($this->item->user_id == WADA_Sensor_Base::WADA_PSEUDO_USER_ID): ?>
-                                                <div id="recorded-user-info">
-                                                    <?php _e('Triggered by WP Admin Audit', 'wp-admin-audit'); ?>
-                                                </div>
-                                                <?php else: ?>
-                                                    <div id="recorded-user-info">
-                                                        <?php _e('User details not stored (user not logged in)', 'wp-admin-audit'); ?>
-                                                    </div>
-                                                <?php endif; ?>
-                                            </div>
-                                        </div>
-                                    </div>
+                                    <?php (new WADA_Layout_ActingUser($this->item))->display(); ?>
                                 </div>
                             </div>
 

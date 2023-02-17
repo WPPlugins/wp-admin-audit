@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -241,8 +241,9 @@ class WADA_HtmlUtils
         $rows = $rows ? 'rows="'.intval($rows).'"' : '';
         $labelOpeningTag = $label ? self::generateLabelOpeningTag('textarea', $name, $opt) : null;
         $infoIcon = $opt['title_as_info_icon'] ? ' <span class="hTip" '.$opt['title'].'><span class="dashicons dashicons-info"></span></span>' : '';
-        $inputTag = '<textarea '.$cols.' '.$rows.' name="'.esc_attr($name).'" id="'.esc_attr($opt['id']).'" value="'.esc_attr($value).'" '.$dataAttributes.' '.$opt['placeholder'].' '.$opt['disabled'].' '.$opt['display_none'].' class="wada-field-textarea '.esc_attr($opt['input_class']).'" '.$opt['required'].'>'.$infoIcon;
+        $inputTag = '<textarea '.$cols.' '.$rows.' name="'.esc_attr($name).'" id="'.esc_attr($opt['id']).'" '.$dataAttributes.' '.$opt['placeholder'].' '.$opt['disabled'].' '.$opt['display_none'].' class="wada-field-textarea '.esc_attr($opt['input_class']).'" '.$opt['required'].' >'.esc_html($value).'</textarea>'.$infoIcon;
         $html = self::generateFieldAndLabelHtml($inputTag, $label, $labelOpeningTag, $opt);
+        // WADA_Log::debug('textareaField html: '.$html);
         return self::returnAction('textarea', $html, $opt);
     }
 

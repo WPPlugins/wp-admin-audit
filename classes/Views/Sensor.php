@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -38,6 +38,11 @@ class WADA_View_Sensor extends WADA_View_BaseForm
             WADA_Log::error('Sensors->saveFormSubmission item: '.print_r($this->item, true));
             WADA_Log::error('Sensors->saveFormSubmission model: '.print_r($model, true));
             $this->enqueueMessage(__('Something went wrong', 'wp-admin-audit').': '.$model->_last_error, 'error');
+        }
+
+        $settingIds = WADA_Layout_SensorSettingsBase::getSensorSettingsLayout($this->item)->getSettingIds(); // TODO maybe rename to getSensorOption or getSensorOptionIds
+        if(is_array($settingIds) && count($settingIds)){
+           // TODO new approach to save sensor settings (use sensor options table!)
         }
 
     }
@@ -79,6 +84,7 @@ class WADA_View_Sensor extends WADA_View_BaseForm
                     <tbody>
                     <?php WADA_HtmlUtils::boolToggleField('active', __('Active', 'wp-admin-audit'), $this->item->active, array_merge(array('render_as_table_row' => true, 'input_class' => 'sensor-status-toggle', 'html_suffix' => $sensorActiveHint), $canSensorBeActivated ? array() : array('disabled' => true))); ?>
                     <?php WADA_HtmlUtils::selectField('severity', __('Severity', 'wp-admin-audit'), $this->item->severity, WADA_Model_Sensor::getSeverityLevels(), array(), false, array('render_as_table_row' => true)); ?>
+                    <?php WADA_Layout_SensorSettingsBase::getSensorSettingsLayout($this->item)->display(); ?>
                     </tbody>
                 </table>
                 <p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="<?php esc_attr_e('Save changes', 'wp-admin-audit'); ?>"></p>

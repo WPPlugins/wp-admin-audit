@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -23,6 +23,7 @@ class WADA_Database
     const TBL_NOTIFICATION_TARGETS = '#__wada_notification_targets';
     const TBL_NOTIFICATION_TRIGGERS = '#__wada_notification_triggers';
     const TBL_SENSORS = '#__wada_sensors';
+    const TBL_SENSOR_OPTIONS = '#__wada_sensor_options';
     const TBL_SETTINGS = '#__wada_settings';
     const TBL_USERS = '#__wada_users';
 

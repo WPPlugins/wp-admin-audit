@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -130,10 +130,10 @@ class WADA_DateUtils
     }
 
     protected static function getDefaultDateTimeFormat(){
-        return __( 'F j, Y g:i a' );
+        return __( 'F j, Y g:i a', 'wp-admin-audit' );
     }
 
     protected static function getDefaultDateFormat(){
-        return __( 'F j, Y' );
+        return __( 'F j, Y', 'wp-admin-audit' );
     }
 }

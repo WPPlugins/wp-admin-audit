@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -187,10 +187,10 @@ class WADA_View_Notifications extends WADA_View_BaseList
             "LEFT JOIN ("
             . "SELECT notification_id, GROUP_CONCAT(DISTINCT search_res ORDER BY search_res SEPARATOR ', ') AS search_res "
             . "FROM ( "
-            . "SELECT notification_id, CONCAT('Email',': ',target_str_id) AS search_res FROM ".WADA_Database::tbl_notification_targets()." WHERE target_type = 'email' and channel_type = 'email' and target_str_id LIKE '%" . $searchTerm . "%' "
-            . "UNION SELECT notification_id, CONCAT('Role',': ',target_str_id) AS search_res FROM ".WADA_Database::tbl_notification_targets()." WHERE target_type = 'wp_role' and channel_type = 'email' and target_str_id LIKE '%" . $searchTerm . "%' "
+            . "SELECT notification_id, CONVERT(CONCAT('Email',': ',target_str_id) USING utf8mb4) AS search_res FROM ".WADA_Database::tbl_notification_targets()." WHERE target_type = 'email' and channel_type = 'email' and target_str_id LIKE '%" . $searchTerm . "%' "
+            . "UNION SELECT notification_id, CONVERT(CONCAT('Role',': ',target_str_id) USING utf8mb4) AS search_res FROM ".WADA_Database::tbl_notification_targets()." WHERE target_type = 'wp_role' and channel_type = 'email' and target_str_id LIKE '%" . $searchTerm . "%' "
             . "UNION SELECT notification_id, search_res FROM ("
-            . "     SELECT usr_targets.notification_id, CONCAT('User',': ','#' ,wpusr.ID, ' / ', wpusr.user_login, ' / ', wpusr.user_email, ' / ', wpusr.display_name) AS search_res"
+            . "     SELECT usr_targets.notification_id, CONVERT(CONCAT('User',': ','#' ,wpusr.ID, ' / ', wpusr.user_login, ' / ', wpusr.user_email, ' / ', wpusr.display_name) USING utf8mb4) AS search_res"
             . "     FROM (select * FROM ".WADA_Database::tbl_notification_targets()." WHERE target_type = 'wp_user') usr_targets"
             . "     LEFT JOIN ".$wpdb->prefix."users wpusr ON (usr_targets.target_id = wpusr.ID)"
             . "     WHERE (wpusr.user_login LIKE '%" . $searchTerm . "%' OR wpusr.user_email LIKE '%" . $searchTerm . "%' OR wpusr.display_name LIKE '%" . $searchTerm . "%' )"
@@ -211,6 +211,8 @@ class WADA_View_Notifications extends WADA_View_BaseList
     }
 
     public function displayComingSoon(){
+        $pluginPath = 'wp-admin-audit';
+        $assetsUrl = trailingslashit( plugins_url($pluginPath) );
     ?>
         <div class="wrap">
             <h1><?php _e('Notifications', 'wp-admin-audit'); ?></h1>
@@ -219,8 +221,9 @@ class WADA_View_Notifications extends WADA_View_BaseList
                 <input type="hidden" name="page" value="<?php echo esc_attr($this->getCurrentPage()); ?>" />
                 <div>
                     <div>
-                        <h3><?php _e('It\'s coming', 'wp-admin-audit'); ?></h3>
-                        <?php _e('We are working on a powerful notification system', 'wp-admin-audit'); ?>
+                        <h3><?php _e('A powerful notification system', 'wp-admin-audit'); ?>
+                            <span class="available-in-pro-edition"><?php echo ' &mdash; '.'<a href="https://wpadminaudit.com/pricing?utm_source=wada-plg&utm_medium=referral&utm_campaign=available-pro&utm_content=noti" target="_blank">'.sprintf(__('Available in %s', 'wp-admin-audit'), WADA_Version::getMinV4Ft(WADA_Version::FT_ID_NOTI)).'</a>'; ?></span>
+                        </h3>
                         <ul class="wada-ul">
                             <li><?php _e('get immediately notified about security relevant activities', 'wp-admin-audit'); ?></li>
                             <li><?php _e('switch on / off notifications for certain sensors and/or certain admins', 'wp-admin-audit'); ?></li>
@@ -228,11 +231,13 @@ class WADA_View_Notifications extends WADA_View_BaseList
                         </ul>
                     </div>
                     <div>
-                        <h3><?php _e('We need your help', 'wp-admin-audit'); ?></h3>
-                        <p><?php _e('Before we roll out the notifications to everyone, we want to do a round of testing with a group of enthusiastic beta testers.', 'wp-admin-audit'); ?></p>
-                        <p><em><?php _e('Are you in?', 'wp-admin-audit'); ?></em></p>
+                        <ul class="wada-ul-nostyle wada-ul-big-gaps wada-striped-list wada-center">
+                            <li><img src="<?php echo ($assetsUrl.'assets/img/screens/notification_add_step01.png'); ?>" style="max-width:600px" /></li>
+                            <li><img src="<?php echo ($assetsUrl.'assets/img/screens/notification_add_step02.png'); ?>" style="max-width:600px" /></li>
+                            <li><img src="<?php echo ($assetsUrl.'assets/img/screens/notification_add_step03.png'); ?>" style="max-width:600px" /></li>
+                            <li><img src="<?php echo ($assetsUrl.'assets/img/screens/notification_add_step04.png'); ?>" style="max-width:600px" /></li>
+                        </ul>
                     </div>
-                    <p class="submit"><a href="<?php echo admin_url( 'admin.php?page=wp-admin-audit-info&tab=tab-supp&mode=beta&src=notifications' );?>" class="button button-primary"><?php esc_attr_e('Yes, let me know once it is ready for testing!', 'wp-admin-audit'); ?></a></p>
                 </div>
             </form>
         </div>

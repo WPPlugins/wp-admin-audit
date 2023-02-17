@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -222,6 +222,7 @@ class WADA_View_Sensors extends WADA_View_BaseList
         $eventGroupOptions[WADA_Sensor_Base::GRP_COMMENT] = __('Comment', 'wp-admin-audit');
         $eventGroupOptions[WADA_Sensor_Base::GRP_MEDIA] = __('Media', 'wp-admin-audit');
         $eventGroupOptions[WADA_Sensor_Base::GRP_MENU] = __('Menu', 'wp-admin-audit');
+        $eventGroupOptions[WADA_Sensor_Base::GRP_OPTION] = __('Option', 'wp-admin-audit');
         $eventGroupOptions[WADA_Sensor_Base::GRP_PLUGIN] = __('Plugin', 'wp-admin-audit');
         $eventGroupOptions[WADA_Sensor_Base::GRP_POST] = __('Post', 'wp-admin-audit');
         $eventGroupOptions[WADA_Sensor_Base::GRP_SETTING] = __('Setting', 'wp-admin-audit');

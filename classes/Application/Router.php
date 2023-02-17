@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -27,9 +27,11 @@ class WADA_Router
         add_action( 'wp_ajax__wada_ajax_notifications_list', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_notifications_status_toggle', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_process_queue', array( 'WADA_Router', 'doAjaxRouting' ) );
+        add_action( 'wp_ajax__wada_ajax_debug_action', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_sensors_list', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_sensors_status_toggle', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_cleanup_event_log', array( 'WADA_Router', 'doAjaxRouting' ) );
+        add_action( 'wp_ajax__wada_ajax_get_event_log_stats', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_logins_list', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_logins_csv_export', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_user_search', array( 'WADA_Router', 'doAjaxRouting' ) );
@@ -115,6 +117,10 @@ class WADA_Router
                 $view = new WADA_View_Diagnosis();
                 $view->deleteLogAjaxResponse(); // will exit execution w/ die()
                 break;
+            case '_wada_ajax_get_event_log_stats':
+                $view = new WADA_View_Diagnosis();
+                $view->getEventLogStatsAjaxResponse();
+                break;
             case '_wada_ajax_download_log':
                 $view = new WADA_View_Diagnosis();
                 $view->downloadLogAjaxRespsonse(); // will exit execution w/ die()
@@ -123,6 +129,10 @@ class WADA_Router
                 WADA_NotificationQueue::processNotificationsOfNextEvent();
                 die( json_encode( array('success' => true, 'msg' => __('Processed queue', 'wp-admin-audit')) ) );
             // break; // we do die before, so no break needed
+            case '_wada_ajax_debug_action':
+                $view = new WADA_View_Diagnosis();
+                $view->debugActionResponse(); // will exit execution w/ die()
+                break;
             case '_wada_ajax_user_search':
                 $view = new WADA_View_NotificationWizard();
                 $view->userSearchAjaxResponse();

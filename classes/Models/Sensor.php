@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -207,6 +207,9 @@ class WADA_Model_Sensor extends WADA_Model_Base
                 break;
             case WADA_Sensor_Base::GRP_SETTING:
                 $name = __('Setting', 'wp-admin-audit');
+                break;
+            case WADA_Sensor_Base::GRP_OPTION:
+                $name = __('Option', 'wp-admin-audit');
                 break;
             case WADA_Sensor_Base::GRP_THEME:
                 $name = __('Theme', 'wp-admin-audit');

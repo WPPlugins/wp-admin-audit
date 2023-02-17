@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -74,6 +74,10 @@ abstract class WADA_Sensor_Base
     const EVT_MENU_CREATE = 62;
     const EVT_MENU_UPDATE = 63;
     const EVT_MENU_DELETE = 64;
+    const EVT_OPTION_CREATE = 65;
+    const EVT_OPTION_UPDATE_CORE = 66;
+    const EVT_OPTION_UPDATE_OTHER = 67;
+    const EVT_OPTION_DELETE = 68;
 
     const OBJ_TYPE_CORE_USER = 'WPU';
     const OBJ_TYPE_CORE_POST = 'WPP';
@@ -88,6 +92,7 @@ abstract class WADA_Sensor_Base
     const GRP_COMMENT = 'Comment';
     const GRP_MEDIA = 'Media';
     const GRP_MENU = 'Menu';
+    const GRP_OPTION = 'Option';
     const GRP_POST = 'Post';
     const GRP_SETTING = 'Setting';
     const GRP_TAXONOMY = 'Taxonomy';

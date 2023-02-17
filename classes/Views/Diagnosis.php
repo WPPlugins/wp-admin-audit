@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -26,6 +26,7 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
         global $wpdb, $wp_version;
         $allSettings = WADA_Settings::getAllSettings(true);
         $extensions = WADA_Extensions::getAllExtensions();
+        $debugUrlFlag = array_key_exists('wada-dbg', $_GET);
     ?>
         <div class="wrap">
             <h1><?php _e('System diagnosis', 'wp-admin-audit'); ?></h1>
@@ -33,6 +34,8 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                 <?php wp_nonce_field(self::VIEW_IDENTIFIER); ?>
                 <input type="hidden" name="page" value="<?php echo esc_attr($this->getCurrentPage()); ?>" />
                 <input type="hidden" id="wada-keyaction-nonce" value="<?php echo wp_create_nonce('wada_keyaction'); ?>" />
+                <input type="hidden" id="wada-diagnosis-stats-nonce" value="<?php echo wp_create_nonce('wada_diagnosis_stats'); ?>" />
+
                 <table class="form-table wada-system-diagnosis">
                     <tbody>
                     <tr>
@@ -58,6 +61,12 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                     <tr>
                         <th><?php _e('Database prefix', 'wp-admin-audit'); ?></th>
                         <td><?php echo esc_html($wpdb->prefix); ?></td>
+                    </tr>
+                    <tr>
+                        <th><?php _e('Database collation', 'wp-admin-audit'); ?></th>
+                        <td><?php echo esc_html($wpdb->get_charset_collate()); ?><br/>
+                        <?php echo $wpdb->prefix.'users'.'.user_email: '.WADA_Database::getCollation($wpdb->prefix.'users', 'user_email') ?><br/>
+                        <?php echo $wpdb->prefix.'wada_events'.'.user_email: '.WADA_Database::getCollation($wpdb->prefix.'wada_events', 'user_email') ?></td>
                     </tr>
                     <tr>
                         <th><?php _e('WordPress version', 'wp-admin-audit'); ?></th>
@@ -130,6 +139,28 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                     </tr>
                     <?php endif; ?>
                     <tr>
+                        <th><?php _e('Events', 'wp-admin-audit'); ?></th>
+                        <td class="event-log-stats-row">
+                            <span class="spinner event-log-stats-spinner ajax-progress-spinner" style="display: none;"></span>
+                            <div id="event-log-stats" style="display:none;">
+                                <table class="form-table wada-small-table">
+                                    <tr id="event-log-stats-total-row"><td><?php _e('#Events (total)', 'wp-admin-audit'); ?></td><td><span id="event-log-stats-total"></span></td></tr>
+                                    <tr id="event-log-stats-top5-sensors-row"><td style="width:200px;"><?php _e('Top 5 event types', 'wp-admin-audit'); ?></td><td>
+                                            <ul id="event-log-stats-top5-sensors">
+                                                <li class="top5-0"></li>
+                                                <li class="top5-1"></li>
+                                                <li class="top5-2"></li>
+                                                <li class="top5-3"></li>
+                                                <li class="top5-4"></li>
+                                            </ul>
+                                        </td></tr>
+                                    <tr id="event-log-stats-1d-row"><td><?php _e('#Events (one day)', 'wp-admin-audit'); ?></td><td><span id="event-log-stats-1d"></span></td></tr>
+                                    <tr id="event-log-stats-7d-row"><td><?php _e('#Events (7 days)', 'wp-admin-audit'); ?></td><td><span id="event-log-stats-7d"></span></td></tr>
+                                </table>
+                            </div>
+                        </td>
+                    </tr>
+                    <tr>
                         <th><?php _e('Sensors', 'wp-admin-audit'); ?></th>
                         <td><div><?php
                             $statsModel = new WADA_Model_Stats();
@@ -154,6 +185,21 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                             <div style="margin-top:10px;"><span id="discoverInstallSensors" class="wada-link"><?php _e( 'Discover & install sensors', 'wp-admin-audit' );?></span></div>
                         </td>
                     </tr>
+                    <?php
+                    if($debugUrlFlag){?>
+                        <tr>
+                            <th><?php _e( 'Miscellaneous', 'wp-admin-audit' ); echo ' / '; _e( 'Debug', 'wp-admin-audit' ); ?></th>
+                            <td><?php
+                                $debugActionNonce = wp_create_nonce('wada_debug_action');
+                                ?>
+                                <div style="margin-top:10px;"><span id="optionActionCreate" class="wada-link wadaDebugAction" data-debug-action="create-option">OPTION ACTION - Create</span></div>
+                                <div style="margin-top:10px;"><span id="optionActionUpdate" class="wada-link wadaDebugAction" data-debug-action="update-option">OPTION ACTION - Update</span></div>
+                                <div style="margin-top:10px;"><span id="optionActionDelete" class="wada-link wadaDebugAction" data-debug-action="delete-option">OPTION ACTION - Delete</span></div>
+                                <input type="hidden" id="wada-debug-action-nonce" value="<?php echo $debugActionNonce; ?>" />
+                            </td>
+                        </tr>
+                    <?php
+                    }?>
                     <tr>
                         <th><?php _e( 'Settings', 'wp-admin-audit' ); ?></th>
                         <td>
@@ -227,6 +273,7 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                         }
                     });
                 });
+
                 $('#deleteLog').on('click', function (e) {
                     e.preventDefault();
                     if( !confirm( '<?php echo esc_js(__('Are you sure you want to delete the log file contents?', 'wp-admin-audit')); ?>' ) ) {
@@ -250,6 +297,7 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                         }
                     });
                 });
+
                 $('#processQueue').on('click', function (e) {
                     e.preventDefault();
                     let data = {};
@@ -270,6 +318,7 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                         }
                     });
                 });
+
                 $('#discoverInstallSensors').on('click', function (e) {
                     e.preventDefault();
                     let data = {};
@@ -291,8 +340,35 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                     });
                 });
 
+                $('.wadaDebugAction').on('click', function (e) {
+                    e.preventDefault();
+                    console.log(e.target);
+                    let debugAction = jQuery(e.target).data('debugAction');
+                    console.log(debugAction);
+                    let data = {};
+                    jQuery.ajax({
+                        url: ajaxurl,
+                        url: ajaxurl,
+                        data: jQuery.extend({
+                            _wpnonce: jQuery('#wada-debug-action-nonce').val(),
+                            action: '_wada_ajax_debug_action',
+                            debugAction: debugAction
+                        }, data),
+                        success: function (response) {
+                            var resp = jQuery.parseJSON(response);
+                            if(resp && resp.success){
+                                alert(resp.msg);
+                            }else{
+                                console.log(response);
+                                console.log(resp);
+                            }
+                        }
+                    });
+                });
+
+
                 function processLicenseKeyCheckResults(response){
-                    $('.spinner').hide().removeClass('is-active');
+                    $('.license-spinner').hide().removeClass('is-active');
                     console.log(response);
                     let data = jQuery.parseJSON(response);
                     console.log(data);
@@ -375,7 +451,7 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                 }
 
                 function doLicenseStatusCheck(){
-                    $('.spinner').addClass('is-active').show();
+                    $('.license-spinner').addClass('is-active').show();
                     jQuery.ajax({
                         url: ajaxurl,
                         data: {
@@ -385,6 +461,37 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                         success: processLicenseKeyCheckResults
                     });
                 }
+
+                function processEventLogStatResults(response) {
+                    $('.event-log-stats-spinner').hide().removeClass('is-active');
+                    console.log(response);
+                    let data = jQuery.parseJSON(response);
+                    console.log(data);
+                    if (data) {
+                        $('#event-log-stats-total').html(data.event_counts.totalEvents);
+                        data.top_five.forEach(function(topEl, index){
+                            $('#event-log-stats-top5-sensors li.top5-'+index).html(topEl.nr_events + ' (' + topEl.sensor_name + ', ID ' + topEl.sensor_id + ')');
+                        });
+                        $('#event-log-stats-1d').html(data.event_last_1d);
+                        $('#event-log-stats-7d').html(data.event_last_7d);
+                        $('#event-log-stats').show();
+
+                    }
+                }
+
+                function loadEventLogStats(){
+                    $('.event-log-stats-spinner').addClass('is-active').show();
+                    jQuery.ajax({
+                        url: ajaxurl,
+                        data: {
+                            _wpnonce: jQuery('#wada-diagnosis-stats-nonce').val(),
+                            action: '_wada_ajax_get_event_log_stats'
+                        },
+                        success: processEventLogStatResults
+                    });
+                }
+
+                loadEventLogStats(); // on init
 
                 <?php
 
@@ -442,6 +549,54 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
         $out = fopen( 'php://output', 'w' );
         readfile( $filePath, false, $out );
         die();
+    }
+
+    function debugActionResponse(){
+        WADA_Log::debug('debugActionResponse');
+        check_ajax_referer('wada_debug_action');
+
+        $res = null;
+        $debugAction = isset( $_REQUEST['debugAction'] ) ? sanitize_text_field($_REQUEST['debugAction']) : null;
+        $msg = $debugAction;
+        switch($debugAction){
+            case 'create-option':
+                $res = add_option('wada_debug_test_option', '10');
+                $msg = $debugAction.', '.get_option('wada_debug_test_option');
+                break;
+            case 'update-option':
+                $oldValue = absint(get_option('wada_debug_test_option', '10'));
+                $res = update_option('wada_debug_test_option', ++$oldValue);
+                $msg = $debugAction.', '.get_option('wada_debug_test_option');
+                break;
+            case 'delete-option':
+                $res = delete_option('wada_debug_test_option');
+                $msg = $debugAction.', '.get_option('wada_debug_test_option', 'NONE');
+                break;
+        }
+
+        $response = array('success' => $res, 'msg' => $msg);
+
+        die( json_encode( $response ) );
+    }
+
+    function getEventLogStatsAjaxResponse(){
+        WADA_Log::debug('debugActionResponse');
+        check_ajax_referer('wada_diagnosis_stats');
+
+        $statsModel = new WADA_Model_Stats();
+        $eventCounts = $statsModel->getEventCounts();
+        $topFiveEventTypes = $statsModel->getTopEventTypes(5);
+        $nrEventsLast1d = $statsModel->getNrEventsOfLastXDays(1);
+        $nrEventsLast7d = $statsModel->getNrEventsOfLastXDays(7);
+
+        $response = array('success' => true,
+            'event_counts' => $eventCounts,
+            'top_five' => $topFiveEventTypes,
+            'event_last_1d' => $nrEventsLast1d,
+            'event_last_7d' => $nrEventsLast7d
+        );
+
+        die( json_encode( $response ) );
     }
 
     function discoverInstallSensorsAjaxResponse(){

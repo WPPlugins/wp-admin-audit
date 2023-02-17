@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -259,12 +259,14 @@ class WADA_View_Settings extends WADA_View_BaseForm
                     /* @@REMOVE_START_WADA_startup@@ */
 
                     ?>
-                    <h3 class="wp-heading-inline"><?php echo __('Extensions', 'wp-admin-audit'); ?> <span class="available-in-pro-edition"><?php echo ' &mdash; '.sprintf(__('Available in %s', 'wp-admin-audit'), WADA_Version::getMinV4Ft(WADA_Version::FT_ID_EXT)); ?></span></h3>
+                    <h3 class="wp-heading-inline"><?php echo __('Extensions', 'wp-admin-audit'); ?>
+                        <span class="available-in-pro-edition"><?php echo ' &mdash; '.'<a href="https://wpadminaudit.com/pricing?utm_source=wada-plg&utm_medium=referral&utm_campaign=available-pro&utm_content=extensions" target="_blank">'.sprintf(__('Available in %s', 'wp-admin-audit'), WADA_Version::getMinV4Ft(WADA_Version::FT_ID_EXT)).'</a>'; ?></span>
+                    </h3>
                     <div>
                         <?php _e('Record important events in third-party plugins with WP Admin Audit extensions.', 'wp-admin-audit'); ?>
                     </div>
                     <div>
-                        <?php _e('Click the button below to check which of your extensions are supported.', 'wp-admin-audit'); ?>
+                        <?php _e('Click the button below to check which of your plugins are supported.', 'wp-admin-audit'); ?>
                     </div>
                     <?php
                     $triggerId = 'settings-init-load';
@@ -315,7 +317,9 @@ class WADA_View_Settings extends WADA_View_BaseForm
                         ?>
                         <table class="form-table wada-settings-table">
                             <tbody>
-                            <tr><td colspan="2"><h3><?php _e('Auto-adjust / auto-disable inactive accounts', 'wp-admin-audit'); ?> <span class="available-in-pro-edition"><?php echo ' &mdash; '.sprintf(__('Available in %s', 'wp-admin-audit'), WADA_Version::getMinV4Ft(WADA_Version::FT_ID_UAC_AUTO_A)); ?></span></h3></td></tr>
+                            <tr><td colspan="2"><h3><?php _e('Auto-adjust / auto-disable inactive accounts', 'wp-admin-audit'); ?>
+                                        <span class="available-in-pro-edition"><?php echo ' &mdash; '.'<a href="https://wpadminaudit.com/pricing?utm_source=wada-plg&utm_medium=referral&utm_campaign=available-pro&utm_content=uac-auto-adjust" target="_blank">'.sprintf(__('Available in %s', 'wp-admin-audit'), WADA_Version::getMinV4Ft(WADA_Version::FT_ID_UAC_AUTO_A)).'</a>'; ?></span>
+                                    </h3></td></tr>
                             <?php WADA_Settings::renderDisabledSettingField(WADA_Settings::UAC_AUTO_ADJUST_ENABLED); ?>
                             <?php WADA_Settings::renderDisabledSettingField(WADA_Settings::UAC_AUTO_ADJUST_ROLES_IN_SCOPE); ?>
                             <?php WADA_Settings::renderDisabledSettingField(WADA_Settings::UAC_AUTO_ADJUST_INACTIVE_SINCE_DAYS_CRITERIA); ?>
@@ -348,7 +352,9 @@ class WADA_View_Settings extends WADA_View_BaseForm
                         ?>
                         <table class="form-table wada-settings-table">
                             <tbody>
-                            <tr><td colspan="2"><h3><?php _e('Enforce periodic password changes', 'wp-admin-audit'); ?> <span class="available-in-pro-edition"><?php echo ' &mdash; '.sprintf(__('Available in %s', 'wp-admin-audit'), WADA_Version::getMinV4Ft(WADA_Version::FT_ID_UAC_AUTO_A)); ?></span></h3></td></tr>
+                            <tr><td colspan="2"><h3><?php _e('Enforce periodic password changes', 'wp-admin-audit'); ?>
+                                        <span class="available-in-pro-edition"><?php echo ' &mdash; '.'<a href="https://wpadminaudit.com/pricing?utm_source=wada-plg&utm_medium=referral&utm_campaign=available-pro&utm_content=uac-enf-pwc" target="_blank">'.sprintf(__('Available in %s', 'wp-admin-audit'), WADA_Version::getMinV4Ft(WADA_Version::FT_ID_UAC_ENF_PWC)).'</a>'; ?></span>
+                                    </h3></td></tr>
                             <?php WADA_Settings::renderDisabledSettingField(WADA_Settings::UAC_ENF_PW_CHG_ENABLED); ?>
                             <?php WADA_Settings::renderDisabledSettingField(WADA_Settings::UAC_ENF_PW_CHG_EVERY_X_DAYS); ?>
                             <?php WADA_Settings::renderDisabledSettingField(WADA_Settings::UAC_ENF_PW_CHG_ROLES_IN_SCOPE); ?>
@@ -387,7 +393,9 @@ class WADA_View_Settings extends WADA_View_BaseForm
                         WADA_Settings::setReplicationToLogtailEnableStatus(1);
                         WADA_Settings::setReplicationToLogtailToken('AbcDEFghIjkLmNOpQrstUv1w');
                         ?>
-                        <h3><?php esc_html_e( 'Replication', 'wp-admin-audit' ); ?><span class="available-in-pro-edition"><?php echo ' &mdash; '.sprintf(__('Available in %s', 'wp-admin-audit'), WADA_Version::getMinV4Ft(WADA_Version::FT_ID_REPLICATE)); ?></span></h3>
+                        <h3><?php esc_html_e( 'Replication', 'wp-admin-audit' ); ?>
+                            <span class="available-in-pro-edition"><?php echo ' &mdash; '.'<a href="https://wpadminaudit.com/pricing?utm_source=wada-plg&utm_medium=referral&utm_campaign=available-pro&utm_content=replicate" target="_blank">'.sprintf(__('Available in %s', 'wp-admin-audit'), WADA_Version::getMinV4Ft(WADA_Version::FT_ID_REPLICATE)).'</a>'; ?></span>
+                        </h3>
                         <table class="form-table wada-settings-table">
                             <tbody>
                             <tr><td colspan="2"><h3><?php _e('Loggly', 'wp-admin-audit'); ?></h3></td></tr>

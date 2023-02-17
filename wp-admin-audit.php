@@ -3,7 +3,7 @@
  * Plugin Name: WP Admin Audit
  * Plugin URI: https://wpadminaudit.com/
  * Description: Monitor the security relevant activities on your site and get notified when something out of the usual is happening. Browse the event log to find out who did what at which time.
- * Version: 1.2.1
+ * Version: 1.2.2
  * Author: brandtoss
  * Author URI: https://wpadminaudit.com/
  * License: GPL2
@@ -35,7 +35,7 @@
 if ( ! class_exists( 'WpAdminAudit' ) ) {
     class WpAdminAudit
     {
-        public $version = '1.2.1';
+        public $version = '1.2.2';
         protected $eventListener;
 
         public function __construct()
@@ -77,7 +77,7 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
             //    self::errorLog('WP->shutdown actions: '.print_r($GLOBALS['wp_actions'], true));
             //} );
 
-            if(!self::onFrontend() || (is_user_logged_in())){
+            if(!self::onFrontend() || (self::loadOnFrontend()) || (is_user_logged_in())){
                 self::errorLog('Go ahead');
                 $this->loadPluginDependencies();
                 $this->setupHooksAndFilters();
@@ -93,6 +93,16 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
             }else{
                 self::errorLog('Skip WADA setup because Frontend: '.(self::onFrontend() ? 'y':'n').', Logged in: '.(is_user_logged_in() ? 'y':'n').', Rest API: '.(self::isRequestForRestAPI()?'y':'n'));
             }
+        }
+
+        public function loadOnFrontend(){ // the frontend activities that are (potentially) relevant for our sensors
+            error_log('loadOnFrontend REQ:'.print_r($_REQUEST, true));
+            if(array_key_exists('login', $_REQUEST)) return true;
+            if(array_key_exists('register', $_REQUEST)) return true;
+            if(array_key_exists('reset_key', $_REQUEST)) return true;
+            if(array_key_exists('reset_login', $_REQUEST)) return true;
+            if(array_key_exists('wc_reset_password', $_REQUEST)) return true;
+            return false;
         }
 
         public function loadPluginDependencies(){

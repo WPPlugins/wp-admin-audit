@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -89,6 +89,32 @@ class WADA_Model_Stats extends WADA_Model_BaseReadOnly
         //WADA_Log::debug('WADA_Model_Stats->getEventCounts result: '.print_r($result, true));
 
         return $result;
+    }
+
+    public function getTopEventTypes($returnFirstX = 5){
+        global $wpdb;
+        $returnFirstX = intval($returnFirstX);
+
+        $sql = 'SELECT evts.*, sen.name AS sensor_name '
+            .'FROM ( '
+                .'SELECT sensor_id, count(*) AS nr_events  '
+                .'FROM '.WADA_Database::tbl_events().' '
+                .'GROUP BY sensor_id '
+            .') evts '
+            .'LEFT JOIN '.WADA_Database::tbl_sensors().' sen ON (evts.sensor_id = sen.id) '
+            .'ORDER BY nr_events DESC '
+            .'LIMIT '.$returnFirstX;
+        return $wpdb->get_results($sql);
+    }
+
+
+    public function getNrEventsOfLastXDays($returnOfXDays = 7){
+        global $wpdb;
+        $returnOfXDays = intval($returnOfXDays);
+        $sql = 'SELECT COUNT(*) AS nr_events  '
+            .'FROM '.WADA_Database::tbl_events().' evt  '
+            .'WHERE (evt.occurred_on >= DATE(NOW() - INTERVAL '.intval($returnOfXDays).' DAY))';
+        return $wpdb->get_var($sql);
     }
 
     public function getLoginAttempts($timeFrame = '7d'){

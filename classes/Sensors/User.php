@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -28,9 +28,9 @@ class WADA_Sensor_User extends WADA_Sensor_Base
         add_action('template_redirect', array($this, 'checkForExpiredPasswordRedirect'), 1);
         add_filter('wp_authenticate_user', array($this, 'checkForExpiredPasswordDuringLogin'), 10, 2);
         add_action('delete_user', array($this, 'onUserDelete'), 10, 3);
-        add_action('after_password_reset', array($this, 'onUserPasswordReset'), 10, 2);
+        add_action('password_reset', array($this, 'onUserPasswordReset'), 10, 2); // hook after_password_reset is more applicable, but does not get fired (sometimes?)
         add_action('wp_admin_audit_loaded_post_sensors', array($this, 'onNewPageLoad'));
-        //WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
+        WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
     }
 
     /**
@@ -240,7 +240,7 @@ class WADA_Sensor_User extends WADA_Sensor_Base
             self::getEventInfoElement('username', $userLogin),
             self::getEventInfoElement('error', $errorMessage)
         ));
-        return $this->storeUserEvent(self::EVT_USER_LOGIN_FAILED, $eventData, 0, $targetUserId);
+        return $this->storeUserEvent(self::EVT_USER_LOGIN_FAILED, $eventData, $targetUserId, $targetUserId);
     }
 
     /**
@@ -267,13 +267,13 @@ class WADA_Sensor_User extends WADA_Sensor_Base
      * @param string $newPassword
      */
     public function onUserPasswordReset($user, $newPassword){
+        WADA_Log::debug('onUserPasswordReset for user '.print_r($user, true));
         // No matter if it is an active sensor or not, we store last pw change timestamp
         $userModel = new WADA_Model_User($user->ID);
         $userModel->updateLastPwChange(WADA_DateUtils::getUTCforMySQLTimestamp());
 
         // Take care of sensor-event handling
         if(!$this->isActiveSensor(self::EVT_USER_PASSWORD_RESET)) return $this->skipEvent(self::EVT_USER_PASSWORD_RESET);
-        WADA_Log::debug('onUserPasswordReset for user '.print_r($user, true));
         $loggedInUserId = get_current_user_id();
         return $this->storeUserEvent(self::EVT_USER_PASSWORD_RESET, array(), $loggedInUserId, $user->ID);
     }

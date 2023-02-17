@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -11,13 +11,13 @@ if(!defined('ABSPATH')){
 class WADA_Version
 {
     const PT_NAME = 'WP Admin Audit';
-    const PT_DATE = 'November 2022';
+    const PT_DATE = 'February 2023';
 
     const PT_TOP = '1';
     const PT_SUB = '2';
-    const PT_FIX = '1';
+    const PT_FIX = '2';
     const PT_BET = '-';
-    const PT_BLD = '81';
+    const PT_BLD = '90';
 
     const FT_RET_OCT        = '36';
     const FT_CSV_EXP        = 'yeah';

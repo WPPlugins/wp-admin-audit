@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -162,7 +162,7 @@ class WADA_Layout_WADAEvent extends WADA_Layout_EventDetailsBase
                             if(!is_null($info->info_value)){
                                 $explanation = sprintf(__('Severity-based trigger added (Severity: %s)', 'wp-admin-audit'), $sevName);
                             }elseif(!is_null($info->prior_value)){
-                                $explanation = sprintf(__('Sensor-based trigger removed (Severity: %s)', 'wp-admin-audit'), $sevName);
+                                $explanation = sprintf(__('Severity-based trigger removed (Severity: %s)', 'wp-admin-audit'), $sevName);
                             }
                         }else{
                             if($sevName){

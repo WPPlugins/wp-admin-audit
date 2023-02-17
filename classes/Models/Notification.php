@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -276,24 +276,24 @@ class WADA_Model_Notification extends WADA_Model_Base
             global $wpdb;
             $query = "SELECT notification_id, email_address, GROUP_CONCAT(DISTINCT recip_src ORDER BY recip_src SEPARATOR ', ') AS recip_src"
                 . " FROM ("
-                . " SELECT notification_id, CONCAT('wp_role ',wp_role,' user ',user_id) AS recip_src, wpusr.user_email as email_address"
+                . " SELECT notification_id, CONCAT('wp_role ',wp_role,' user ',user_id) AS recip_src, CONVERT(wpusr.user_email USING utf8mb4) as email_address"
                 . " FROM ("
                 . " SELECT tgts.notification_id, tgts.target_str_id as wp_role, wpusrm.user_id"
                 . " FROM " . WADA_Database::tbl_notification_targets() . " tgts, " . $wpdb->prefix . "usermeta wpusrm"
                 . " WHERE tgts.notification_id='" . $notificationId . "'"
                 . " AND tgts.target_type = 'wp_role'"
                 . " AND tgts.channel_type = 'email'"
-                . " AND wpusrm.meta_value LIKE CONCAT('%',tgts.target_str_id,'%')"
+                . " AND CONVERT(wpusrm.meta_value USING utf8mb4) LIKE CONVERT(CONCAT('%',tgts.target_str_id,'%') USING utf8mb4)"
                 . " ) role_users"
                 . " LEFT JOIN " . $wpdb->prefix . "users wpusr ON (role_users.user_id = wpusr.ID)"
                 . " UNION ALL"
-                . " SELECT tgts.notification_id, 'email' AS recip_src, tgts.target_str_id as email_address"
+                . " SELECT tgts.notification_id, 'email' AS recip_src, CONVERT(tgts.target_str_id USING utf8mb4) as email_address"
                 . " FROM " . WADA_Database::tbl_notification_targets() . " tgts"
                 . " WHERE tgts.notification_id='" . $notificationId . "'"
                 . " AND tgts.target_type = 'email'"
                 . " AND tgts.channel_type = 'email'"
                 . " UNION ALL"
-                . " SELECT notification_id, CONCAT('wp_user ',user_id) AS recip_src, wpusr.user_email as email_address"
+                . " SELECT notification_id, CONCAT('wp_user ',user_id) AS recip_src, CONVERT(wpusr.user_email USING utf8mb4) as email_address"
                 . " FROM ("
                 . " SELECT tgts.notification_id, tgts.target_id as user_id"
                 . " FROM " . WADA_Database::tbl_notification_targets() . " tgts"

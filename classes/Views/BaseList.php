@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -283,11 +283,13 @@ abstract class WADA_View_BaseList extends WP_List_Table
                         ).on('click', {thisList: this}, function (e) {
                             e.preventDefault();
                             var query = this.search.substring(1);
+                            let defaultOrderBy = '<?php echo esc_js(is_null($this->getDefaultOrder()[0]) ? 'id' : $this->getDefaultOrder()[0]); ?>';
+                            let defaultOrder = '<?php echo esc_js(is_null($this->getDefaultOrder()[1]) ? 'DESC' : $this->getDefaultOrder()[1]); ?>';
 
                             var data = {
                                 paged: e.data.thisList.__query( query, 'paged' ) || '1',
-                                order: e.data.thisList.__query( query, 'order' ) || 'desc',
-                                orderby: e.data.thisList.__query( query, 'orderby' ) || 'id',
+                                order: e.data.thisList.__query( query, 'order' ) || defaultOrder,
+                                orderby: e.data.thisList.__query( query, 'orderby' ) || defaultOrderBy,
                                 s: e.data.thisList.__query( query, 's' ) || ''
                             };
                             if(typeof <?php $this->jsPrefix(); ?>getAdditionalParametersFromUrl === "function"){
@@ -394,7 +396,7 @@ abstract class WADA_View_BaseList extends WP_List_Table
 
                     getQueryVariablesFromInputs: function () {
                         let defaultOrderBy = '<?php echo esc_js(is_null($this->getDefaultOrder()[0]) ? 'id' : $this->getDefaultOrder()[0]); ?>';
-                        let defaultOrder = '<?php echo esc_js(is_null($this->getDefaultOrder()[1]) ? 'id' : $this->getDefaultOrder()[1]); ?>';
+                        let defaultOrder = '<?php echo esc_js(is_null($this->getDefaultOrder()[1]) ? 'DESC' : $this->getDefaultOrder()[1]); ?>';
                         let data = {
                             per_page: parseInt($('#<?php $this->listFormId(); ?> select[name=per_page]').val()) || '25',
                             paged: parseInt($('#<?php $this->listFormId(); ?> input[name=paged]').val()) || '1',
@@ -1027,7 +1029,7 @@ abstract class WADA_View_BaseList extends WP_List_Table
     }
 
     protected function getCSVFilename(){
-        return str_replace(' ', '_', $this->_args['plural']) . '-' . date( 'Y-m-d_His' ) . '.csv';
+        return str_replace(' ', '_', $this->_args['plural']) . '-' . date_i18n( 'Y-m-d_His' ) . '.csv';
     }
 
     /**

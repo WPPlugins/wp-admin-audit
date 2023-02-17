@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -50,6 +50,7 @@ if(wp_admin_audit_is_db_data_to_be_deleted_on_uninstall()){
     $tables[] = '#__wada_notification_triggers';
     $tables[] = '#__wada_notification_targets';
     $tables[] = '#__wada_sensors';
+    $tables[] = '#__wada_sensor_options';
     $tables[] = '#__wada_settings';
     $tables[] = '#__wada_users';
 

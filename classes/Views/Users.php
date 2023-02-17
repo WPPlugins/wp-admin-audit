@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -222,11 +222,11 @@ class WADA_View_Users extends WADA_View_BaseList
                     <div title="All" draggable="false" class="wada-grid-picker-item-content">
                         <span class="wada-grid-picker-item-label wada-grid-picker-item-label-only-text">'.__('All users', 'wp-admin-audit').'</span>	
                     </div></li><li class="wada-grid-picker-item" data-wada-grid-picker-value="active">
-                    <div title="Only active" draggable="false" class="wada-grid-picker-item-content">						
+                    <div draggable="false" class="wada-grid-picker-item-content wada-grid-picker-noright-padding-onselect" title="'.esc_attr(__('Only active', 'wp-admin-audit')).'">						
                         <span class="wada-grid-picker-item-label">'.__('Active users', 'wp-admin-audit').'</span>							
                         '.$timeFrameActiveSelect.'
                     </div></li><li class="wada-grid-picker-item" data-wada-grid-picker-value="inactive">
-                    <div title="Only inactive" draggable="false" class="wada-grid-picker-item-content">						
+                    <div draggable="false" class="wada-grid-picker-item-content wada-grid-picker-noright-padding-onselect" title="'.esc_attr(__('Only inactive', 'wp-admin-audit')).'">						
                         <span class="wada-grid-picker-item-label">'.__('Inactive users', 'wp-admin-audit').'</span>
                         '.$timeFrameInactiveSelect.'
                     </div></li>

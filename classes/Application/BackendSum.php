@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -38,7 +38,7 @@ class WADA_BackendSum
             'key'       => $key,
             'd'         => self::getDomain(),
             'p'         => self::$productUniqueId,
-            'v'         => '1.2.1',
+            'v'         => '1.2.2',
             'php'       => phpversion(),
             'wp'        => $wp_version
         );
@@ -198,6 +198,7 @@ class WADA_BackendSum
     {
         WADA_Log::debug( 'sendRequestToSumApi requestUrl: ' . $requestUrl);
         WADA_Log::debug( 'sendRequestToSumApi jsonData: ' . $jsonData);
+        WADA_Log::debug( 'sendRequestToSumApi HTTP Host: ' . $_SERVER['HTTP_HOST']);
         $result = $httpCode = $curlError = null;
 
         $curl = curl_init($requestUrl);
@@ -207,7 +208,12 @@ class WADA_BackendSum
         curl_setopt($curl, CURLOPT_POSTFIELDS, $jsonData);
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
         // TODO MAKE SSL VERIFICATION A SETTING THAT CAN BE TURNED ON/OFF
-        if ('false' === 'true') {
+        if ('false' === 'true'
+            || ($_SERVER['HTTP_HOST'] == 'wordpress4x.local')
+            || ($_SERVER['HTTP_HOST'] == 'wordpress5x.local')
+            || ($_SERVER['HTTP_HOST'] == 'wordpress6x.local')
+            || ($_SERVER['HTTP_HOST'] == 'wordpress7x.local')
+        ) {
             curl_setopt($curl, CURLOPT_SSL_VERIFYHOST, 0);
             curl_setopt($curl, CURLOPT_SSL_VERIFYPEER, 0);
         }

@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -51,7 +51,7 @@ class WADA_Settings
             ),
             'setting'.self::DB_VERSION => (object) array(
                 'settingId' => self::DB_VERSION,
-                'defaultVal' => '1.2.1',
+                'defaultVal' => '1.2.2',
                 'getMethod' => 'getDatabaseVersion',
                 'setMethod' => 'setDatabaseVersion',
                 'externalType' => 'string',
@@ -148,7 +148,7 @@ class WADA_Settings
                 'storageType' => 'int',
                 'field' => 'checkbox',
                 'label' => __('Show "Last Activities" widget', 'wp-admin-audit'),
-                'title' => __('Enabled or disable the admin dashboard widget "Last Activities"', 'wp-admin-audit')
+                'title' => __('Enable or disable the admin dashboard widget "Last Activities"', 'wp-admin-audit')
             ),
             'setting'.self::WIDGET_LAST_ACTIVITIES_NR_ITEMS => (object) array(
                 'settingId' => self::WIDGET_LAST_ACTIVITIES_NR_ITEMS,
@@ -230,8 +230,8 @@ class WADA_Settings
                 'externalType' => 'bool',
                 'storageType' => 'int',
                 'field' => 'checkbox',
-                'label' => __('Enforce periodic changes', 'wp-admin-audit'),
-                'title' => __('User accounts of specific roles (e.g. administrators) can be force to change their password on a regular basis', 'wp-admin-audit')
+                'label' => __('Enforce periodic password changes', 'wp-admin-audit'),
+                'title' => __('User accounts of specific roles (e.g. administrators) can be forced to change their password on a regular basis', 'wp-admin-audit')
             ),
             'setting'.self::UAC_ENF_PW_CHG_ROLES_IN_SCOPE => (object) array(
                 'settingId' => self::UAC_ENF_PW_CHG_ROLES_IN_SCOPE,
@@ -386,7 +386,7 @@ class WADA_Settings
         if($metaData){
             $name = $settingId;
             $options['title'] = property_exists($metaData, 'title') ? $metaData->title : '';
-            $options['title_as_info_icon'] = true;
+            $options['title_as_info_icon'] = array_key_exists('title_as_info_icon', $options) ? $options['title_as_info_icon'] : true;
             $options['id'] = 'setting'.$name;
             $options['data'] = array();
             $options['input_class'] = property_exists($metaData, 'input_class') ? $metaData->input_class : (array_key_exists('input_class', $options) ? $options['input_class'] : '');
@@ -659,7 +659,7 @@ class WADA_Settings
     }
 
     public static function isUserAccountEnforcePwChangeEnabled($default=0) {
-        return self::getSetting(self::UAC_ENF_PW_CHG_ENABLED, $default);
+        return (intval(self::getSetting(self::UAC_ENF_PW_CHG_ENABLED, $default)) > 0);
     }
 
     public static function setUserAccountEnforcePwChangeEnableStatus($status) {
@@ -878,7 +878,15 @@ class WADA_Settings
         return $settingValue;
     }
 
-    protected static function setSetting($settingId, $value){
+    public static function setSettingForSettingId($settingId, $value){
+        $metaData = self::getMetadataForSetting($settingId);
+        if($metaData && $metaData->setMethod){
+            return call_user_func(array('WADA_Settings', $metaData->setMethod), $value);
+        }
+        return false;
+    }
+
+    protected static function setSetting($settingId, $value, $doStringSanitizing = false){
         $metaData = self::getMetadataForSetting($settingId);
         if($metaData){
             if($metaData->externalType == 'bool' && $metaData->storageType == 'int'){
@@ -904,6 +912,12 @@ class WADA_Settings
         }
 
         $value = strval($value); // convert (back) to string since that is what the DB has
+        if($doStringSanitizing){ // normally all string sanitizations are expected to be done elsewhere, but we also offer it here
+            if(!$metaData || ($metaData->externalType == 'string')){
+                $value = sanitize_text_field($value);
+            }
+        }
+
         global $wpdb;
         return $wpdb->replace(WADA_Database::tbl_settings(),
             array(

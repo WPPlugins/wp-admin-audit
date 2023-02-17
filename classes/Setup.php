@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2022 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -54,6 +54,14 @@ class WADA_Setup
                       event_group VARCHAR(45) NULL,
                       event_category VARCHAR(45) NULL,
                       PRIMARY KEY (id)
+                      ) ".$charsetCollate.";";
+        $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".$wpdb->prefix."wada_sensor_options (
+                      id INT NOT NULL AUTO_INCREMENT,
+                      sensor_id INT NOT NULL,
+                      option_key VARCHAR(45) NOT NULL,
+                      option_value TEXT NULL,
+                      PRIMARY KEY (id),
+                      UNIQUE INDEX sensor_option_key_unq (option_key ASC)
                       ) ".$charsetCollate.";";
         $tblSQLs[] = "CREATE TABLE IF NOT EXISTS ".$wpdb->prefix."wada_events (
                       id INT NOT NULL AUTO_INCREMENT,
@@ -193,6 +201,11 @@ class WADA_Setup
     public function createIndexesIfNotExisting(){
         global $wpdb;
         $res = array();
+        $res[] 	= WADA_Database::createIndexIfNotExists(
+            $wpdb->prefix.'wada_sensor_options',
+            'wada_sensor_options_idx1',
+            array('sensor_id'));
+
         $res[] 	= WADA_Database::createIndexIfNotExists(
             $wpdb->prefix.'wada_events',
             'wada_events_sensors_idx1',
@@ -354,9 +367,9 @@ class WADA_Setup
     }
 
     protected function getCurrentDatabaseVersion(){
-        $currentVersion = '1.2.1';
+        $currentVersion = '1.2.2';
         $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
-        $currentVersion = $currentVersion.'.'.intval('81'); // attach build version as 4th level
+        $currentVersion = $currentVersion.'.'.intval('90'); // attach build version as 4th level
         return $currentVersion;
     }
 
