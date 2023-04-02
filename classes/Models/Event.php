@@ -144,6 +144,20 @@ class WADA_Model_Event extends WADA_Model_Base
             WADA_Log::debug('Event->storeEventInfos for event '.$eventId.', infos: '.print_r($eventInfos, true));
             foreach($eventInfos AS $eventInfoArr) {
                 $infoObj = (object)$eventInfoArr;
+
+                if(is_object($infoObj->info_value)){
+                    $infoObj->info_value = json_encode($infoObj->info_value);
+                }
+                if(is_object($infoObj->prior_value)){
+                    $infoObj->prior_value = json_encode($infoObj->prior_value);
+                }
+
+                if(strlen($infoObj->info_key) > 45){
+                    WADA_Log::warning('storeEventInfos eventId '.$eventId.' limit info_key to 45 chars, before: '.$infoObj->info_key);
+                    $infoObj->info_key = substr($infoObj->info_key, 0, 45);
+                    WADA_Log::warning('storeEventInfos eventId '.$eventId.' limit info_key to 45 chars, after: '.$infoObj->info_key);
+                }
+
                 global $wpdb;
                 $query = 'INSERT INTO ' . WADA_Database::tbl_event_infos();
                 $query .= ' (';

@@ -12,6 +12,15 @@ class WADA_HtmlUtils
 {
     const LABEL_CLOSING ='</label>';
 
+    public static function returnAsStringOrRender($returnAsString){
+        if($returnAsString){
+            $html = ob_get_contents();
+            ob_end_clean();
+            return $html;
+        }
+        return '';
+    }
+
     protected static function tableCellRowHeader($cellContent){
         $html = '<th scope="row">';
         $html .= $cellContent;

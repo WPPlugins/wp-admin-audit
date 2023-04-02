@@ -11,6 +11,14 @@ if(!defined('ABSPATH')){
 // Handles the relationship with the _extensions table
 class WADA_Extensions
 {
+
+    private static function storeSomeExtensionRelatedString(){
+        $message = __( '%s requires WP Admin Audit to be installed and activated', 'wp-admin-audit' ); // e.g. That 3rd party extension so-and-so needs the main plugin
+        $message = __( 'Product no longer existing', 'wp-admin-audit' );
+        $message = __( 'Form no longer existing', 'wp-admin-audit' );
+        return $message;
+    }
+
     public static function getAllExtensions($activeOnly = false){
         global $wpdb;
         $query = 'SELECT * FROM '. WADA_Database::tbl_extensions();

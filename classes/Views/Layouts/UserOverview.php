@@ -143,11 +143,6 @@ class WADA_Layout_UserOverview implements WADA_Layout_LayoutInterface
         <?php
         endif;
 
-        if($returnAsString){
-            $html = ob_get_contents();
-            ob_end_clean();
-            return $html;
-        }
-        return '';
+        return WADA_HtmlUtils::returnAsStringOrRender($returnAsString);
     }
 }

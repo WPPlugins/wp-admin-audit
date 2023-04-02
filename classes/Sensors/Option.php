@@ -41,11 +41,11 @@ class WADA_Sensor_Option extends WADA_Sensor_Base
         if(!is_scalar($newValue)){
             $newValue = print_r($newValue, true);
         }
-        WADA_Log::debug('onOptionUpdate '.$option.' '.$oldValue.' -> '.$newValue);
+     //   WADA_Log::debug('onOptionUpdate '.$option.' '.$oldValue.' -> '.$newValue);
         $sensorId = self::EVT_OPTION_UPDATE_OTHER;
         $eventOptionUpdateCoreIsActive = $this->isActiveSensor(self::EVT_OPTION_UPDATE_CORE);
         $eventOptionUpdateOtherIsActive = $this->isActiveSensor(self::EVT_OPTION_UPDATE_OTHER);
-        WADA_Log::debug('onOptionUpdate core '.$eventOptionUpdateCoreIsActive.', other: '.$eventOptionUpdateOtherIsActive);
+     //   WADA_Log::debug('onOptionUpdate core '.$eventOptionUpdateCoreIsActive.', other: '.$eventOptionUpdateOtherIsActive);
 
         if(!$eventOptionUpdateCoreIsActive && !$eventOptionUpdateOtherIsActive) return $this->skipEvent($sensorId);
 

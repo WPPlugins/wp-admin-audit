@@ -119,7 +119,9 @@ class WADA_View_Logins extends WADA_View_BaseList
                     <p><?php _e('In the below list, you will find:', 'wp-admin-audit'); ?></p>
                     <ul class="wada-ul">
                         <li><?php _e('IP addresses from which login attempts were started', 'wp-admin-audit'); ?></li>
-                        <li><?php _e('Data is on a rolling 90 day period', 'wp-admin-audit'); ?></li>
+                        <li><?php _e('How many login attempts were successful', 'wp-admin-audit'); ?></li>
+                        <li><?php _e('What percentage of login attempts used an existing username', 'wp-admin-audit'); ?></li>
+                        <li><?php _e('Data is on a rolling 90-day period', 'wp-admin-audit'); ?></li>
                     </ul>
                     <div>
                         <p><?php _e('The data is also collected if you turn off the sensor for logins (to keep your event log free from clutter)', 'wp-admin-audit'); ?></p>

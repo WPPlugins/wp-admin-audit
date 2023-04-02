@@ -191,45 +191,31 @@ class WADA_Model_Sensor extends WADA_Model_Base
         return true;
     }
 
+    public static function getEventGroupNames(){
+        $eventGroupNames = array();
+        $eventGroupNames[WADA_Sensor_Base::GRP_CORE] = __('Core', 'wp-admin-audit');
+        $eventGroupNames[WADA_Sensor_Base::GRP_MEDIA] = __('Media', 'wp-admin-audit');
+        $eventGroupNames[WADA_Sensor_Base::GRP_POST] = __('Post', 'wp-admin-audit');
+        $eventGroupNames[WADA_Sensor_Base::GRP_TAXONOMY] = __('Taxonomy', 'wp-admin-audit');
+        $eventGroupNames[WADA_Sensor_Base::GRP_SETTING] = __('Setting', 'wp-admin-audit');
+        $eventGroupNames[WADA_Sensor_Base::GRP_OPTION] = __('Option', 'wp-admin-audit');
+        $eventGroupNames[WADA_Sensor_Base::GRP_THEME] = __('Theme', 'wp-admin-audit');
+        $eventGroupNames[WADA_Sensor_Base::GRP_USER] = __('User', 'wp-admin-audit');
+        $eventGroupNames[WADA_Sensor_Base::GRP_PLUGIN] = __('Plugin', 'wp-admin-audit');
+        $eventGroupNames[WADA_Sensor_Base::GRP_PLG_WADA] = __('WP Admin Audit', 'wp-admin-audit');
+
+        $eventGroupNames = apply_filters('wp_admin_audit_extension_event_group_names', $eventGroupNames);
+        return $eventGroupNames;
+
+    }
+
     public static function getEventGroupName($eventGroup){
-        switch($eventGroup){
-            case WADA_Sensor_Base::GRP_CORE:
-                $name = __('Core', 'wp-admin-audit');
-                break;
-            case WADA_Sensor_Base::GRP_MEDIA:
-                $name = __('Media', 'wp-admin-audit');
-                break;
-            case WADA_Sensor_Base::GRP_POST:
-                $name = __('Post', 'wp-admin-audit');
-                break;
-            case WADA_Sensor_Base::GRP_TAXONOMY:
-                $name = __('Taxonomy', 'wp-admin-audit');
-                break;
-            case WADA_Sensor_Base::GRP_SETTING:
-                $name = __('Setting', 'wp-admin-audit');
-                break;
-            case WADA_Sensor_Base::GRP_OPTION:
-                $name = __('Option', 'wp-admin-audit');
-                break;
-            case WADA_Sensor_Base::GRP_THEME:
-                $name = __('Theme', 'wp-admin-audit');
-                break;
-            case WADA_Sensor_Base::GRP_USER:
-                $name = __('User', 'wp-admin-audit');
-                break;
-            case WADA_Sensor_Base::GRP_PLUGIN:
-                $name = __('Plugin', 'wp-admin-audit');
-                break;
-            case WADA_Sensor_Base::GRP_PLG_WADA:
-                $name = __('WP Admin Audit', 'wp-admin-audit');
-                break;
-            case WADA_Sensor_Base::GRP_PLG_WC_PRODUCT:
-                $name = __('Product (Woocommerce)', 'wp-admin-audit');
-                break;
-            default:
-                $name = $eventGroup;
+        $eventGroupNames = self::getEventGroupNames();
+
+        if(array_key_exists($eventGroup, $eventGroupNames)){
+            return $eventGroupNames[$eventGroup];
         }
-        return $name;
+        return $eventGroup; // fallback
     }
 
     protected function loadData($onlyReturnNoInternalUpdate = false){

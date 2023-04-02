@@ -26,12 +26,12 @@ abstract class WADA_Sensor_Base
     const EVT_POST_UNPUBLISHED = 14;
     const EVT_PLG_WADA_SETTINGS_UPDATE = 15;
     const EVT_PLG_PSEUDO = 16;
-    const EVT_PLG_WC_PRODUCT_CREATE = 17;
-    const EVT_PLG_WC_PRODUCT_UPDATE = 18;
-    const EVT_PLG_WC_PRODUCT_PUBLISHED = 19;
-    const EVT_PLG_WC_PRODUCT_UNPUBLISHED = 20;
-    const EVT_PLG_WC_PRODUCT_TRASHED = 21;
-    const EVT_PLG_WC_PRODUCT_DELETED = 22;
+    const EVT_PLG_WC_PRODUCT_CREATE = 17; // wada-wc extension
+    const EVT_PLG_WC_PRODUCT_UPDATE = 18; // wada-wc extension
+    const EVT_PLG_WC_PRODUCT_PUBLISHED = 19; // wada-wc extension
+    const EVT_PLG_WC_PRODUCT_UNPUBLISHED = 20; // wada-wc extension
+    const EVT_PLG_WC_PRODUCT_TRASHED = 21; // wada-wc extension
+    const EVT_PLG_WC_PRODUCT_DELETED = 22; // wada-wc extension
     const EVT_PLUGIN_INSTALL = 23;
     const EVT_PLUGIN_DELETE = 24;
     const EVT_PLUGIN_ACTIVATE = 25;
@@ -78,6 +78,14 @@ abstract class WADA_Sensor_Base
     const EVT_OPTION_UPDATE_CORE = 66;
     const EVT_OPTION_UPDATE_OTHER = 67;
     const EVT_OPTION_DELETE = 68;
+    const EVT_PLG_WPF_FORM_SUBMISSION = 69; // wada-wpf extension
+    const EVT_PLG_WPF_FORM_CREATE = 70; // wada-wpf extension
+    const EVT_PLG_WPF_FORM_UPDATE = 71; // wada-wpf extension
+    const EVT_PLG_WPF_FORM_DELETE = 72; // wada-wpf extension
+    const EVT_PLG_WPF_FORM_TRASHED = 73; // wada-wpf extension
+    const EVT_PLG_WPF_FORM_UNTRASHED = 74; // wada-wpf extension
+    const EVT_PLG_WPF_GENERAL_SETTINGS_UPDATE = 75; // wada-wpf extension
+    // events for WPF template update?
 
     const OBJ_TYPE_CORE_USER = 'WPU';
     const OBJ_TYPE_CORE_POST = 'WPP';
@@ -87,6 +95,7 @@ abstract class WADA_Sensor_Base
     const OBJ_TYPE_PLG_WADA_SENSOR = 'PLG_WADA_S';
     const OBJ_TYPE_PLG_WADA_NOTIFICATION = 'PLG_WADA_N';
     const OBJ_TYPE_PLG_WC_PRODUCT = 'PLG_WC_P';
+    const OBJ_TYPE_PLG_WPF_FORM = 'PLG_WPF_F';
 
     const GRP_CORE = 'Core';
     const GRP_COMMENT = 'Comment';
@@ -100,7 +109,8 @@ abstract class WADA_Sensor_Base
     const GRP_USER = 'User';
     const GRP_PLUGIN = 'Plugin';
     const GRP_PLG_WADA = 'Wada';
-    const GRP_PLG_WC_PRODUCT = 'Wooc_Product';
+    const GRP_PLG_WC_PRODUCT = 'Wooc_Product'; // for reference only
+    const GRP_PLG_WPF = 'Wpforms'; // for reference only
 
     const WADA_PSEUDO_USER_ID = -987654321;
 
@@ -166,6 +176,14 @@ abstract class WADA_Sensor_Base
         }
         WADA_Log::debug('cleanupEventInfoArray cleanedInfos: '.print_r($cleanedInfos, true));
         return $cleanedInfos;
+    }
+
+    public function logForDev(){ // for development purposes only, to print args of hooks/filters
+        $args = func_get_args();
+        foreach ($args as $arg){
+            $varType = gettype($arg);
+            WADA_Log::debug('logForDev [type: '.$varType.']: '.print_r($arg, true));
+        }
     }
 
     /**

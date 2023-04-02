@@ -224,12 +224,7 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
             ob_start();
         }
         echo wp_kses_post($this->renderDefaultEventInfosTable());
-        if ($returnAsString) {
-            $html = ob_get_contents();
-            ob_end_clean();
-            return $html;
-        }
-        return '';
+        return WADA_HtmlUtils::returnAsStringOrRender($returnAsString);
     }
 
     public function getEventTitleAndSubtitle(){ // overwritten in the subclasses

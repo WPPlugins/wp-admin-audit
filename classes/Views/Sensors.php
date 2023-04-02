@@ -216,20 +216,10 @@ class WADA_View_Sensors extends WADA_View_BaseList
     }
 
     protected function getEventGroupOptions(){
+        $eventGroupNames = WADA_Model_Sensor::getEventGroupNames();
         $eventGroupOptions = array();
         $eventGroupOptions[''] = __('All event groups', 'wp-admin-audit');
-        $eventGroupOptions[WADA_Sensor_Base::GRP_CORE] = __('Core', 'wp-admin-audit');
-        $eventGroupOptions[WADA_Sensor_Base::GRP_COMMENT] = __('Comment', 'wp-admin-audit');
-        $eventGroupOptions[WADA_Sensor_Base::GRP_MEDIA] = __('Media', 'wp-admin-audit');
-        $eventGroupOptions[WADA_Sensor_Base::GRP_MENU] = __('Menu', 'wp-admin-audit');
-        $eventGroupOptions[WADA_Sensor_Base::GRP_OPTION] = __('Option', 'wp-admin-audit');
-        $eventGroupOptions[WADA_Sensor_Base::GRP_PLUGIN] = __('Plugin', 'wp-admin-audit');
-        $eventGroupOptions[WADA_Sensor_Base::GRP_POST] = __('Post', 'wp-admin-audit');
-        $eventGroupOptions[WADA_Sensor_Base::GRP_SETTING] = __('Setting', 'wp-admin-audit');
-        $eventGroupOptions[WADA_Sensor_Base::GRP_TAXONOMY] = __('Taxonomy', 'wp-admin-audit');
-        $eventGroupOptions[WADA_Sensor_Base::GRP_THEME] = __('Theme', 'wp-admin-audit');
-        $eventGroupOptions[WADA_Sensor_Base::GRP_USER] = __('User', 'wp-admin-audit');
-        $eventGroupOptions[WADA_Sensor_Base::GRP_PLG_WADA] = __('WP Admin Audit', 'wp-admin-audit');
+        $eventGroupOptions = array_merge($eventGroupOptions, $eventGroupNames);
 
         global $wpdb;
         $sql = 'SELECT DISTINCT event_group '
@@ -240,14 +230,7 @@ class WADA_View_Sensors extends WADA_View_BaseList
         if($pluginEventGroups && count($pluginEventGroups)){
             $pluginEventGroups = array_column($pluginEventGroups, 'event_group');
             foreach($pluginEventGroups AS $plgEventGroup){
-                switch($plgEventGroup){
-                    case WADA_Sensor_Base::GRP_PLG_WC_PRODUCT:
-                        $eventGroupOptions[WADA_Sensor_Base::GRP_PLG_WC_PRODUCT] = __('Woocommerce Product', 'wp-admin-audit');
-                        break;
-                    default:
-                        WADA_Log::warning('getEventGroupOptions Unknown event group: '.$plgEventGroup);
-                        $eventGroupOptions[sanitize_text_field($plgEventGroup)] = sanitize_text_field($plgEventGroup);
-                }
+                $eventGroupOptions[sanitize_text_field($plgEventGroup)] = sanitize_text_field($plgEventGroup);
             }
         }
 

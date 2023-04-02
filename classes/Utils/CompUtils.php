@@ -35,6 +35,25 @@ class WADA_CompUtils
             return array();
         }
     }
+
+    /**
+     * @param object $previousObj
+     * @param object $currentObject
+     * @return array
+     */
+    public static function getChangedAttributesForAllAttributes($previousObj, $currentObject, $returnAsEventInfoObj = true){
+        //WADA_Log::debug('computils prevObj: '.print_r($previousObj, true));
+        //WADA_Log::debug('computils currObj: '.print_r($currentObject, true));
+        $priorAttributes = array_keys(get_object_vars($previousObj));
+        $currentAttributes = array_keys(get_object_vars($currentObject));
+        //WADA_Log::debug('computils prevObj attr: '.print_r($priorAttributes, true));
+        //WADA_Log::debug('computils currObj attr: '.print_r($currentAttributes, true));
+        $attributes2Check = array_merge($priorAttributes, $currentAttributes);
+        //WADA_Log::debug('computils attr to check 1: '.print_r($attributes2Check, true));
+        $attributes2Check = array_values(array_unique($attributes2Check));
+        //WADA_Log::debug('computils attr to check 2: '.print_r($attributes2Check, true));
+        return self::getChangedAttributes($previousObj, $currentObject, $attributes2Check, $returnAsEventInfoObj);
+    }
     
     /**
      * @param object $previousObj

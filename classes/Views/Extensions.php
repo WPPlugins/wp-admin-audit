@@ -211,8 +211,9 @@ class WADA_View_Extensions extends WADA_View_BaseListNonDB
     protected function performAdditionalItemPreparation(){
         foreach($this->items AS $key => $item){
             $this->items[$key]['extensionActive'] = WADA_PluginUtils::isPluginActive($item['wada_plugin_path']);
-            $this->items[$key]['isTargetInstalled'] = WADA_PluginUtils::isPluginInstalled($item['plugin_folder']);
-            $this->items[$key]['isTargetActive'] = WADA_PluginUtils::isPluginActive($item['plugin_folder']);
+            $targetSlug = array_key_exists('servedForSlug', $item) ? $item['servedForSlug'] : $item['plugin_folder'];
+            $this->items[$key]['isTargetInstalled'] = WADA_PluginUtils::isPluginInstalled($targetSlug);
+            $this->items[$key]['isTargetActive'] = WADA_PluginUtils::isPluginActive($targetSlug);
         }
         WADA_Log::debug('Extensions->performAdditionalItemPreparation result: '.print_r($this->items, true));
         return $this->items;
@@ -252,24 +253,35 @@ class WADA_View_Extensions extends WADA_View_BaseListNonDB
     }
 
     protected function loadItems($searchTerm = null){
+        WADA_Log::debug('Extensions->loadItems');
         $sumBackend = new WADA_BackendSum();
-        $extensionRepo = $sumBackend->getExtensionRepository();
+        $forceReload = false;
+        if(array_key_exists('fLoad', $_REQUEST)){ // for dev purposes
+            $forceReload = true;
+        }
+        $extensionRepo = $sumBackend->getExtensionRepository($forceReload);
         $extensionRepo = self::filterExtensionRepo($extensionRepo, $searchTerm, $this->sections);
         $extensionStatusFilter = $this->getExtensionStatusFilterFromRequest();
+
+        WADA_Log::debug('Extensions->loadItems extensionRepo: '.print_r($extensionRepo, true));
+
+        $ready = (!property_exists($extensionRepo, 'ready') || is_null($extensionRepo->ready)) ? array() : $extensionRepo->ready;
+        $issue = (!property_exists($extensionRepo, 'issue') || is_null($extensionRepo->issue)) ? array() : $extensionRepo->issue;
+        $installed = (!property_exists($extensionRepo, 'installed') || is_null($extensionRepo->installed)) ? array() : $extensionRepo->installed;
 
         $res = array();
         if($extensionStatusFilter === 'ready'){
             WADA_Log::debug('Extensions->loadItems ready');
-            $res = $extensionRepo->ready;
+            $res = $ready;
         }elseif($extensionStatusFilter === 'issue'){
-            $res = $extensionRepo->issue;
+            $res = $issue;
             WADA_Log::debug('Extensions->loadItems issue');
         }elseif($extensionStatusFilter === 'installed'){
-            $res = $extensionRepo->installed;
+            $res = $installed;
             WADA_Log::debug('Extensions->loadItems installed');
         }else{
             WADA_Log::debug('Extensions->loadItems ALL');
-            $res = array_merge($extensionRepo->ready, $extensionRepo->issue, $extensionRepo->installed);
+            $res = array_merge($ready, $issue, $installed);
         }
 
         $total = 0;
@@ -354,15 +366,23 @@ class WADA_View_Extensions extends WADA_View_BaseListNonDB
     function loadJavascriptActions(){ // override with extending functionality ?>
         <script type="text/javascript">
             function <?php $this->jsPrefix(); ?>getAdditionalQueryVariables(thisListRef){
+                let fLoad = (thisListRef.__query(document.location.href, 'fLoad') || '');
                 let data = {
                     extstatus: jQuery('#<?php $this->listFormId(); ?> .subsubsub a[aria-current="page"]').data('section-value')
                 };
+                if(fLoad){
+                    data['fLoad'] = fLoad;
+                }
                 return data;
             }
             function <?php $this->jsPrefix(); ?>getAdditionalParametersFromUrl(thisListRef, query){
+                let fLoad = thisListRef.__query( query, 'fLoad' ) || '';
                 let data = {
-                    extstatus: thisListRef.__query( query, 'extstatus' ) || '',
+                    extstatus: thisListRef.__query( query, 'extstatus' ) || ''
                 };
+                if(fLoad){
+                    data['fLoad'] = fLoad;
+                }
                 return data;
             }
         </script>

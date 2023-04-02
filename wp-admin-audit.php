@@ -3,7 +3,7 @@
  * Plugin Name: WP Admin Audit
  * Plugin URI: https://wpadminaudit.com/
  * Description: Monitor the security relevant activities on your site and get notified when something out of the usual is happening. Browse the event log to find out who did what at which time.
- * Version: 1.2.2
+ * Version: 1.2.3
  * Author: brandtoss
  * Author URI: https://wpadminaudit.com/
  * License: GPL2
@@ -35,7 +35,7 @@
 if ( ! class_exists( 'WpAdminAudit' ) ) {
     class WpAdminAudit
     {
-        public $version = '1.2.2';
+        public $version = '1.2.3';
         protected $eventListener;
 
         public function __construct()
@@ -96,7 +96,7 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
         }
 
         public function loadOnFrontend(){ // the frontend activities that are (potentially) relevant for our sensors
-            error_log('loadOnFrontend REQ:'.print_r($_REQUEST, true));
+          //  error_log('loadOnFrontend REQ:'.print_r($_REQUEST, true));
             if(array_key_exists('login', $_REQUEST)) return true;
             if(array_key_exists('register', $_REQUEST)) return true;
             if(array_key_exists('reset_key', $_REQUEST)) return true;

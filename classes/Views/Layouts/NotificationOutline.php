@@ -73,11 +73,6 @@ class WADA_Layout_NotificationOutline implements WADA_Layout_LayoutInterface
         </div>
         <?php
 
-        if($returnAsString){
-            $html = ob_get_contents();
-            ob_end_clean();
-            return $html;
-        }
-        return '';
+        return WADA_HtmlUtils::returnAsStringOrRender($returnAsString);
     }
 }

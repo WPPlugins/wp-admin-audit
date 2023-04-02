@@ -46,12 +46,7 @@ class WADA_Widget_LastActivities implements WADA_Widget_WidgetInterface
         </div>
         <?php
 
-        if($returnAsString){
-            $html = ob_get_contents();
-            ob_end_clean();
-            return $html;
-        }
-        return '';
+        return WADA_HtmlUtils::returnAsStringOrRender($returnAsString);
     }
 
 }

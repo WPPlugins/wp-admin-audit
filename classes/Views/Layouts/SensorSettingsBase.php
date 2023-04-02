@@ -24,12 +24,7 @@ class WADA_Layout_SensorSettingsBase implements WADA_Layout_SettingLayoutInterfa
             ob_start();
         }
         echo wp_kses_post($this->renderDefaultSettingsAsRows());
-        if ($returnAsString) {
-            $html = ob_get_contents();
-            ob_end_clean();
-            return $html;
-        }
-        return '';
+        return WADA_HtmlUtils::returnAsStringOrRender($returnAsString);
     }
 
     protected function renderDefaultSettingsAsRows(){

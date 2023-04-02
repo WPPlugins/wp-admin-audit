@@ -55,11 +55,6 @@ class WADA_Layout_CoreEvent extends WADA_Layout_EventDetailsBase
             ?>
         </div>
     <?php
-        if($returnAsString){
-            $html = ob_get_contents();
-            ob_end_clean();
-            return $html;
-        }
-        return '';
+        return WADA_HtmlUtils::returnAsStringOrRender($returnAsString);
     }
 }

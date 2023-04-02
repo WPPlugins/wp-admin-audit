@@ -589,10 +589,6 @@ label span.wada-input-label{
     padding-right: initial;
 }
 
-.wada-grid-picker-item.wada-grid-picker-item-selected .wada-grid-picker-item-content .wada-grid-picker-item-label-only-text{
-    padding-right:0px;
-}
-
 .wada-grid-picker-item.wada-grid-picker-item-selected .wada-grid-picker-item-content.wada-grid-picker-noright-padding-onselect .wada-grid-picker-item-label-only-text{
     padding-right: 20px;
 }
