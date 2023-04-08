@@ -109,6 +109,7 @@ class WADA_Model_User extends WADA_Model_Base
             $this->_data->last_seen = null;
             $this->_data->last_login = null;
             $this->_data->last_pw_change = null;
+            $this->_data->last_pw_change_reminder = null;
             $this->_data->tracked_since = null;
         }else{
             $this->_data->user_id = $this->_id;

@@ -15,9 +15,9 @@ class WADA_Version
 
     const PT_TOP = '1';
     const PT_SUB = '2';
-    const PT_FIX = '3';
+    const PT_FIX = '4';
     const PT_BET = '-';
-    const PT_BLD = '97';
+    const PT_BLD = '98';
 
     const FT_RET_OCT        = '36';
     const FT_CSV_EXP        = 'yeah';

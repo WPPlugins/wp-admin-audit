@@ -32,7 +32,14 @@ class WADA_Log
         }
 
         $isInstallEntry = ($typeNr == WADA_Constants::LOGENTRY_INSTALLER);
-        if( self::loggingLevelSufficient( $level ) || $isInstallEntry ) { // during install don't do other tests...
+
+        if($isInstallEntry){
+            $levelSufficient = true; // during install all levels are fine
+        }else{
+            $levelSufficient = self::loggingLevelSufficient( $level ); // want to avoid calling it during install (when not settings table might be there)
+        }
+
+        if( $levelSufficient ) {
 
             $level = strtoupper($level);
 
@@ -47,7 +54,6 @@ class WADA_Log
             $requestId = sprintf("%08x", abs(crc32($_SERVER['REMOTE_ADDR'] . $_SERVER['REQUEST_TIME'] . $_SERVER['REMOTE_PORT'])));
 
             $loggingPossible = self::loggingPossible();
-            $loggingForced = self::isLoggingForced();
 
             if(!$loggingPossible) {
                 try {
@@ -56,6 +62,12 @@ class WADA_Log
                     return false;
                 }
                 $loggingPossible = self::loggingPossible();
+            }
+
+            if($isInstallEntry){
+                $loggingForced = false; // don't risk anything during installation!
+            }else{
+                $loggingForced = self::isLoggingForced(); // want to avoid calling it during install (when not settings table might be there)
             }
 
             if( $loggingPossible || $loggingForced ){

@@ -31,6 +31,7 @@ class WADA_View_Settings extends WADA_View_BaseForm
             WADA_Settings::setIsLoggingForced(array_key_exists(WADA_Settings::LOGGING_FORCED, $_POST));
             WADA_Settings::setLastActivitiesWidgetEnabled(array_key_exists(WADA_Settings::WIDGET_LAST_ACTIVITIES_ENABLED, $_POST));
             WADA_Settings::setLastActivitiesWidgetNrOfItems(intval($_POST[WADA_Settings::WIDGET_LAST_ACTIVITIES_NR_ITEMS]));
+            WADA_Settings::setLoginAttemptsWidgetEnabled(array_key_exists(WADA_Settings::WIDGET_LOGIN_ATTEMPTS_ENABLED, $_POST));
         }elseif($settingsSubmitted === 'useracc') {
             WADA_Settings::setUserAccountAutoAdjustEnableStatus(array_key_exists(WADA_Settings::UAC_AUTO_ADJUST_ENABLED, $_POST));
             WADA_Settings::setUserAccountAutoAdjustRolesInScope(array_key_exists(WADA_Settings::UAC_AUTO_ADJUST_ROLES_IN_SCOPE, $_POST) ? $_POST[WADA_Settings::UAC_AUTO_ADJUST_ROLES_IN_SCOPE] : array());
@@ -227,6 +228,7 @@ class WADA_View_Settings extends WADA_View_BaseForm
                                 </tr>
                                 <?php WADA_Settings::renderSettingField(WADA_Settings::WIDGET_LAST_ACTIVITIES_ENABLED); ?>
                                 <?php WADA_Settings::renderSettingField(WADA_Settings::WIDGET_LAST_ACTIVITIES_NR_ITEMS, true, true, true, true, array('input_class' => 'small-text')); ?>
+                                <?php WADA_Settings::renderSettingField(WADA_Settings::WIDGET_LOGIN_ATTEMPTS_ENABLED); ?>
                                 <?php WADA_Settings::renderSettingField(WADA_Settings::ANONYMIZE_IP_ADDRESS); ?>
                                 <?php WADA_Settings::renderSettingField(WADA_Settings::DELETE_DB_DATA_ON_UNINSTALL); ?>
                                 <?php WADA_Settings::renderSettingField(WADA_Settings::LOGGING_LEVEL); ?>

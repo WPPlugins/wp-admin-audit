@@ -35,6 +35,7 @@ class WADA_Settings
     const REPL_LOGTAIL_TOKEN = 23;
     const LICENSE_KEY = 24;
     const LICENSE_STATUS = 25;
+    const WIDGET_LOGIN_ATTEMPTS_ENABLED = 26;
 
     public static function getMetadataForAllSettings(){
         $metaDataArray = array(
@@ -51,7 +52,7 @@ class WADA_Settings
             ),
             'setting'.self::DB_VERSION => (object) array(
                 'settingId' => self::DB_VERSION,
-                'defaultVal' => '1.2.3',
+                'defaultVal' => '1.2.4',
                 'getMethod' => 'getDatabaseVersion',
                 'setMethod' => 'setDatabaseVersion',
                 'externalType' => 'string',
@@ -369,6 +370,17 @@ class WADA_Settings
                 'externalType' => 'object',
                 'storageType' => 'json',
                 'field' => 'none'
+            ),
+            'setting'.self::WIDGET_LOGIN_ATTEMPTS_ENABLED => (object) array(
+            'settingId' => self::WIDGET_LOGIN_ATTEMPTS_ENABLED,
+            'defaultVal' =>  '1',
+            'getMethod' => 'isLoginAttemptsWidgetEnabled',
+            'setMethod' => 'setLoginAttemptsWidgetEnabled',
+            'externalType' => 'bool',
+            'storageType' => 'int',
+            'field' => 'checkbox',
+            'label' => __('Show "Login Attempts" widget', 'wp-admin-audit'),
+            'title' => __('Enable or disable the admin dashboard widget "Login Attempts"', 'wp-admin-audit')
             )
 
         );
@@ -587,6 +599,14 @@ class WADA_Settings
 
     public static function setLastActivitiesWidgetNrOfItems($nrOfItems) {
         return self::setSetting(self::WIDGET_LAST_ACTIVITIES_NR_ITEMS, ($nrOfItems > 0) ? $nrOfItems : 1);
+    }
+
+    public static function isLoginAttemptsWidgetEnabled($default=1) {
+        return self::getSetting(self::WIDGET_LOGIN_ATTEMPTS_ENABLED, $default);
+    }
+
+    public static function setLoginAttemptsWidgetEnabled($status) {
+        return self::setSetting(self::WIDGET_LOGIN_ATTEMPTS_ENABLED, $status);
     }
 
     public static function isUserAccountAutoAdjustEnabled($default=0) {

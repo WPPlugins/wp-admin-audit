@@ -142,7 +142,7 @@ class WADA_View_Dashboard extends WADA_View_BaseForm
                                 if($this->_stats['login_attempts_7d']>0):
                                     $timeFrames = array('7', '30', '90');
                                     ?>
-                                    <h3><?php _e('Failed logins', 'wp-admin-audit'); ?></h3>
+                                    <h3><?php _e('Login Attempts', 'wp-admin-audit'); ?></h3>
                                     <ul><?php
                                     foreach($timeFrames AS $timeFrame):
                                         $arrKey = 'login_attempts_'.$timeFrame.'d';

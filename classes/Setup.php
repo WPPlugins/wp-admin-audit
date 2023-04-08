@@ -21,9 +21,49 @@ class WADA_Setup
         array('scheduleName' => 'wp_admin_audit_queue_work',    'recurrence' => '1min', 'nextRunDelta' => 60)
     );
 
+    protected static function logDuringSetup($message, $loggingLevel = 'INFO'){
+        // we need this for two reasons:
+        // 1. make sure to only log when we have our logging class
+        // 2. send the logging entries with the type LOGENTRY_INSTALLER ($isInstallEntry) flag
+        //    -> this is required so that the logging class will not try to use WADA_Settings etc. (and its DB table)
+        //       because it may or may not exist at the time of calling during the setup
+        $ret = false;
+        if(class_exists('WADA_Log')){
+            $isInstallEntry = 1; // ($typeNr == WADA_Constants::LOGENTRY_INSTALLER);
+            switch($loggingLevel){
+                case 'ERROR':
+                    $ret = WADA_Log::error($message, $isInstallEntry);
+                    break;
+                case 'INFO':
+                    $ret = WADA_Log::info($message, $isInstallEntry);
+                    break;
+                case 'DEBUG':
+                    $ret = WADA_Log::debug($message, $isInstallEntry);
+                    break;
+                default:
+                    $ret = WADA_Log::info($message, $isInstallEntry);
+            }
+        }
+        return $ret;
+    }
+
+    public static function errorLogDuringSetup($message){
+        return self::logDuringSetup($message, 'ERROR');
+    }
+
+    public static function infoLogDuringSetup($message){
+        return self::logDuringSetup($message, 'INFO');
+    }
+
+    public static function debugLogDuringSetup($message){
+        return self::logDuringSetup($message, 'DEBUG');
+    }
+
     public function installOrUpdate(){
-        WADA_Log::initFile(); // we need to make sure that on installation the log files get created
-        WADA_Log::info('installOrUpdate');
+        if(class_exists('WADA_Log')){
+            WADA_Log::initFile(); // we need to make sure that on installation the log files get created
+        }
+        self::infoLogDuringSetup('installOrUpdate');
         $this->setupInitialDatabaseIfNeeded();
         $this->runUpdatesAndMigrations();
         $this->scheduleEvents();
@@ -31,7 +71,7 @@ class WADA_Setup
     }
 
     protected function setupInitialDatabaseIfNeeded(){
-        WADA_Log::info('setupInitialDatabaseIfNeeded');
+        self::infoLogDuringSetup('setupInitialDatabaseIfNeeded');
         $this->createTablesIfNotExisting();
         $this->createIndexesIfNotExisting();
         $this->setupStandardSettingsIfNeeded();
@@ -39,7 +79,7 @@ class WADA_Setup
     }
 
     public function createTablesIfNotExisting(){
-        WADA_Log::info('createTablesIfNotExisting');
+        self::infoLogDuringSetup('createTablesIfNotExisting');
         global $wpdb;
         $charsetCollate = $wpdb->get_charset_collate();
 
@@ -298,18 +338,18 @@ class WADA_Setup
 
         $filteredRes = array_filter($res);
         if(count($filteredRes)>0) {
-            WADA_Log::info('createIndexesIfNotExisting res: ' . print_r($res, true));
+            self::infoLogDuringSetup('createIndexesIfNotExisting res: ' . print_r($res, true));
         }else{
-            WADA_Log::info('createIndexesIfNotExisting All indexes already there');
+            self::infoLogDuringSetup('createIndexesIfNotExisting All indexes already there');
         }
         return $res;
     }
 
     public function setupStandardSettingsIfNeeded(){
         $settingsMetadata = WADA_Settings::getMetadataForAllSettings();
-        //WADA_Log::info('setupStandardSettingsIfNeeded (all): '.print_r($settingsMetadata, true));
+        //self::infoLogDuringSetup('setupStandardSettingsIfNeeded (all): '.print_r($settingsMetadata, true));
         foreach ($settingsMetadata as $settingProperty => $metadata) {
-            //WADA_Log::info('setupStandardSettingsIfNeeded (settingProperty ' . $settingProperty . '): '.print_r($metadata, true));
+            //self::infoLogDuringSetup('setupStandardSettingsIfNeeded (settingProperty ' . $settingProperty . '): '.print_r($metadata, true));
             if(!WADA_Settings::doesSettingExist($metadata->settingId)){
                 call_user_func(array('WADA_Settings', $metadata->setMethod), $metadata->defaultVal);
             }
@@ -333,43 +373,43 @@ class WADA_Setup
         $checkQuery = 'SELECT sensor_catalog.sensor_id AS id FROM (SELECT 0 AS sensor_id UNION ALL SELECT '. implode(' UNION ALL SELECT ', $sensorIds).') sensor_catalog ';
         $checkQuery .= 'LEFT JOIN '.$wpdb->prefix.'wada_sensors sen ON (sensor_catalog.sensor_id = sen.id) ';
         $checkQuery .= 'WHERE sen.id IS NULL AND sensor_catalog.sensor_id > 0';
-        //WADA_Log::info('addSensorsToDatabase: '.$checkQuery);
+        //self::infoLogDuringSetup('addSensorsToDatabase: '.$checkQuery);
 
         $nrSensorsAdded = 0;
         $sensorToAdd = $wpdb->get_results($checkQuery, ARRAY_A);
         if(count($sensorToAdd)>0) {
-            WADA_Log::info('addSensorsToDatabase #sensors to add: '.count($sensorToAdd));
+            self::infoLogDuringSetup('addSensorsToDatabase #sensors to add: '.count($sensorToAdd));
             $sensorIdsToAdd = array_column($sensorToAdd, 'id');
 
-            //WADA_Log::info('addSensorsToDatabase sensorToAdd '.print_r($sensorToAdd, true));
-            //WADA_Log::info('addSensorsToDatabase sensorIdsToAdd: '.print_r($sensorIdsToAdd, true));
+            //self::infoLogDuringSetup('addSensorsToDatabase sensorToAdd '.print_r($sensorToAdd, true));
+            //self::infoLogDuringSetup('addSensorsToDatabase sensorIdsToAdd: '.print_r($sensorIdsToAdd, true));
 
             $sensorModel = new WADA_Model_Sensor();
 
             foreach ($sensorIdsToAdd as $sensorId) {
                 if ($sensorId > 0 && array_key_exists($sensorId, $sensors)) {
                     $newSensor = $sensors[$sensorId];
-                    WADA_Log::info('setupSensorsIfNeeded add sensor ' . print_r($newSensor, true));
+                    self::infoLogDuringSetup('setupSensorsIfNeeded add sensor ' . print_r($newSensor, true));
                     $res = $sensorModel->store($newSensor);
                     if ($res === false) {
-                        WADA_Log::info('addSensorsToDatabase Failed to create sensor ' . $sensorId . ', error from model: '.$sensorModel->_last_error);
+                        self::infoLogDuringSetup('addSensorsToDatabase Failed to create sensor ' . $sensorId . ', error from model: '.$sensorModel->_last_error);
                     } else {
-                        WADA_Log::info('addSensorsToDatabase Added sensor ' . $sensorId);
+                        self::infoLogDuringSetup('addSensorsToDatabase Added sensor ' . $sensorId);
                         $nrSensorsAdded++;
                     }
                 }
             }
-            WADA_Log::info('addSensorsToDatabase #Sensors added: '.$nrSensorsAdded);
+            self::infoLogDuringSetup('addSensorsToDatabase #Sensors added: '.$nrSensorsAdded);
         }else{
-            WADA_Log::info('addSensorsToDatabase All sensors in DB, nothing new to add');
+            self::infoLogDuringSetup('addSensorsToDatabase All sensors in DB, nothing new to add');
         }
         return $nrSensorsAdded;
     }
 
     protected function getCurrentDatabaseVersion(){
-        $currentVersion = '1.2.3';
+        $currentVersion = '1.2.4';
         $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
-        $currentVersion = $currentVersion.'.'.intval('97'); // attach build version as 4th level
+        $currentVersion = $currentVersion.'.'.intval('98'); // attach build version as 4th level
         return $currentVersion;
     }
 
@@ -379,18 +419,18 @@ class WADA_Setup
         $updateNeeded = (version_compare($currentVersion, $dbVersion, ">") || 'false' === 'true');
 
         if($updateNeeded){
-            WADA_Log::info('isDatabaseUpdateNeeded UPDATE NEEDED (current: ' . $currentVersion . ', db version: ' . $dbVersion . ')');
+            self::infoLogDuringSetup('isDatabaseUpdateNeeded UPDATE NEEDED (current: ' . $currentVersion . ', db version: ' . $dbVersion . ')');
         }else{
-            WADA_Log::debug('isDatabaseUpdateNeeded No updated needed (current: ' . $currentVersion . ', db version: ' . $dbVersion . ')');
+            self::debugLogDuringSetup('isDatabaseUpdateNeeded No updated needed (current: ' . $currentVersion . ', db version: ' . $dbVersion . ')');
         }
 
         if('false' === 'true' && isset($_GET['devforce'])){
-            WADA_Log::info('isDatabaseUpdateNeeded FORCE WP AUTO UPDATE');
+            self::infoLogDuringSetup('isDatabaseUpdateNeeded FORCE WP AUTO UPDATE');
             wp_maybe_auto_update();
         }
 
         if('false' === 'true' && isset($_GET['devforce'])){
-            WADA_Log::info('isDatabaseUpdateNeeded FORCE MAINTENANCE RUN');
+            self::infoLogDuringSetup('isDatabaseUpdateNeeded FORCE MAINTENANCE RUN');
             if(class_exists('WADA_Maintenance')) {
                 WADA_Maintenance::scheduledRun();
             }
@@ -417,7 +457,7 @@ class WADA_Setup
             $files = array_merge($files, $newFiles);
         }
 
-        WADA_Log::debug('doAllMigration files: '.print_r($files, true));
+        self::debugLogDuringSetup('doAllMigration files: '.print_r($files, true));
         foreach($files AS $file){
             $pathInfo = pathinfo($file);
             if($pathInfo['extension'] === 'php'){
@@ -426,7 +466,7 @@ class WADA_Setup
                 if(class_exists($className, false)){
                     /** @var WADA_Migration_Base $migration */
                     $migration = new $className();
-                    WADA_Log::debug('doAllMigration '.$className);
+                    self::debugLogDuringSetup('doAllMigration '.$className);
                     if($migration && method_exists($migration, 'isMigrationApplicable') && $migration->isMigrationApplicable()){
                         if(method_exists($migration, 'doMigration')){
                             $migration->doMigration();
@@ -439,7 +479,7 @@ class WADA_Setup
     }
 
     protected function runUpdatesAndMigrations(){
-        WADA_Log::info('runUpdatesAndMigrations');
+        self::infoLogDuringSetup('runUpdatesAndMigrations');
         $updateNeeded = $this->isDatabaseUpdateNeeded();
 
         if(!$updateNeeded){
@@ -449,32 +489,32 @@ class WADA_Setup
         $dbVersion = WADA_Settings::getDatabaseVersion('1.0.0');
         $currentVersion = $this->getCurrentDatabaseVersion();
 
-        WADA_Log::info('runUpdatesAndMigrations update needed (from '.$dbVersion.' to '.$currentVersion.')');
+        self::infoLogDuringSetup('runUpdatesAndMigrations update needed (from '.$dbVersion.' to '.$currentVersion.')');
 
         $this->doAllMigrations();
 
         if(version_compare($currentVersion, $dbVersion, ">")){
-            WADA_Log::info('runUpdatesAndMigrations set DB version to: '.$currentVersion);
+            self::infoLogDuringSetup('runUpdatesAndMigrations set DB version to: '.$currentVersion);
             WADA_Settings::setDatabaseVersion($currentVersion); // set DB to latest version
             $dbVersion = WADA_Settings::getDatabaseVersion('1.0.0');
-            WADA_Log::info('runUpdatesAndMigrations DB version now: '.$dbVersion);
+            self::infoLogDuringSetup('runUpdatesAndMigrations DB version now: '.$dbVersion);
         }
 
     }
 
     public function scheduleEvents(){
-        WADA_Log::debug('scheduleEvents, but first do unschedule');
+        self::debugLogDuringSetup('scheduleEvents, but first do unschedule');
         $this->unscheduleEvents(); // remove the ones set by earlier install/update
         foreach($this->schedules AS $schedule){
             $res = wp_schedule_event(time() + intval($schedule['nextRunDelta']), $schedule['recurrence'], $schedule['scheduleName']); // (re-)add schedule
-            WADA_Log::debug('scheduleEvents scheduled '.$schedule['scheduleName'].' ('.$schedule['recurrence'].'), res: '.$res);
+            self::debugLogDuringSetup('scheduleEvents scheduled '.$schedule['scheduleName'].' ('.$schedule['recurrence'].'), res: '.$res);
         }
     }
 
     public function unscheduleEvents(){
         foreach($this->schedules AS $schedule){
             $res = wp_clear_scheduled_hook($schedule['scheduleName']);
-            WADA_Log::debug('unscheduleEvents unscheduled '.$schedule['scheduleName'].', res: '.$res);
+            self::debugLogDuringSetup('unscheduleEvents unscheduled '.$schedule['scheduleName'].', res: '.$res);
         }
     }
 

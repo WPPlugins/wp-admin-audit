@@ -118,8 +118,6 @@ class WADA_Model_Stats extends WADA_Model_BaseReadOnly
     }
 
     public function getLoginAttempts($timeFrame = '7d'){
-        global $wpdb;
-
         $loginsView = new WADA_View_Logins();
         $_REQUEST['timef'] = $timeFrame; // for filtering of login attempts
         $nrIpAddresses = $loginsView->getNrOfItems();
@@ -135,8 +133,6 @@ class WADA_Model_Stats extends WADA_Model_BaseReadOnly
     }
 
     public function getInactiveAdminCounts(){
-        global $wpdb;
-
         $currUtc = WADA_DateUtils::getUTCforMySQLTimestamp();
         $allAdminIds = get_users(
             array(
