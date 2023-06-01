@@ -220,8 +220,8 @@ class WADA_Menu
 
         if($includeAdminStyles){
             //WADA_Log::debug('adminAssets Include admin styles (page: '.$page.')');
-            $pluginPath = 'wp-admin-audit';
-            $assetsUrl = trailingslashit( plugins_url($pluginPath) );
+            $pluginSlug = basename(realpath(__DIR__.'/../../'));
+            $assetsUrl = trailingslashit( plugins_url($pluginSlug) );
             wp_register_style('wada_admin_style', $assetsUrl . 'assets/css/wada.admin.css');
             wp_register_style('wada_toggle_style', $assetsUrl . 'assets/css/wada.toggle.css');
             wp_enqueue_style('wada_admin_style');

@@ -43,10 +43,16 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
         return $default;
     }
 
+    protected function extractCurrentOrPriorValueFromInfoArray($infos, $key, $default=null){
+        $currValue = $this->extractValueFromInfoArray($infos, $key);
+        $priorValue = $this->extractPriorValueFromInfoArray($infos, $key);
+        return ($currValue ? $currValue : ($priorValue ? $priorValue : $default));
+    }
+
     protected function renderDefaultEventInfosRowCells($field, $infoValue, $priorValue,
-                                                       $cssClassCurrent, $cssClassPrior,
-                                                       $titleCurrent, $titlePrior,
-                                                       $styleLabel, $styleCurrent, $stylePrior){
+                                                       $cssClassCurrent = '', $cssClassPrior = '',
+                                                       $titleCurrent = '', $titlePrior = '',
+                                                       $styleLabel = '', $styleCurrent = '', $stylePrior = ''){
         $innerHtml = '<td class="label" style="'. esc_attr($styleLabel).'">' . esc_html($field) . '</td>';
         $innerHtml .= '<td class="value curr-value ' . $cssClassCurrent . '" title="'. esc_attr($titleCurrent).'" style="'. esc_attr($styleCurrent).'">' . esc_html($infoValue) . '</td>';
         $innerHtml .= '<td class="value prior-value ' . $cssClassPrior . '" title="'. esc_attr($titlePrior).'" style="'. esc_attr($stylePrior).'">' . esc_html($priorValue) . '</td>';
@@ -130,13 +136,17 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
     }
 
     protected function renderTitleAndDefaultEventInfos($title, $subtitle, $specialInfoKeys = array(), $additionalParams = array()){
-        WADA_Log::debug('renderTitleAndDefaultEventInfos');
         $html = '<h3>'.$title.'</h3><h4>'.$subtitle.'</h4>';
 
         if(!$this->event->infos || count($this->event->infos) == 0){
             $innerHtml = '';
         }else {
-            $innerHtml = $this->renderDefaultEventInfosTable($specialInfoKeys, $additionalParams);
+            $method = $this->getEventInfoTableRenderMethod();
+            if(is_callable(array($this, $method))){
+                $innerHtml = call_user_func(array($this, $method), $specialInfoKeys, $additionalParams);
+            }else{
+                $innerHtml = call_user_func(array($this, 'renderDefaultEventInfosTable'), $specialInfoKeys, $additionalParams);
+            }
         }
 
         echo wp_kses_post($html.$innerHtml);
@@ -344,7 +354,7 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
 
     /**
      * @param stdClass $event
-     * @return WADA_Layout_LayoutInterface
+     * @return WADA_Layout_EventDetailsBase
      */
     public static function getEventDetailsLayout($event){
         switch ($event->sensor_id) {
@@ -387,6 +397,10 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
             case WADA_Sensor_Base::EVT_COMMENT_UNAPPROVED:
             case WADA_Sensor_Base::EVT_COMMENT_SPAMMED:
                 $layout = new WADA_Layout_CommentEvent($event);
+                break;
+            case WADA_Sensor_Base::EVT_FILE_THEME_FILE_EDIT:
+            case WADA_Sensor_Base::EVT_FILE_PLUGIN_FILE_EDIT:
+                $layout = new WADA_Layout_FileEvent($event);
                 break;
             case WADA_Sensor_Base::EVT_SETTING_GENERAL_UPDATE:
             case WADA_Sensor_Base::EVT_SETTING_WRITING_UPDATE:

@@ -137,8 +137,8 @@ class WADA_View_Info extends WADA_View_BaseForm
     protected function displayForm(){
         $tab = isset($_GET['tab']) ? sanitize_text_field($_GET['tab']) : 'tab-info';
         $envInfo = $this->getEnvironmentInfos();
-        $pluginPath = 'wp-admin-audit';
-        $assetsUrl = trailingslashit( plugins_url($pluginPath) );
+        $pluginSlug = basename(realpath(__DIR__.'/../../'));
+        $assetsUrl = trailingslashit( plugins_url($pluginSlug) );
     ?>
         <div class="wrap">
             <h1><?php _e('Info', 'wp-admin-audit'); ?></h1>
@@ -150,9 +150,17 @@ class WADA_View_Info extends WADA_View_BaseForm
             <div class="nav-tab-content<?php echo ( $tab === 'tab-info' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-tab-info">
                 <div>
                     <div style="float:left;width:50%;margin:0;">
-                        <h3><?php echo 'WP Admin Audit'; ?> <?php echo '1.2.4'; ?></h3>
+                        <h3><?php echo 'WP Admin Audit'; ?> <?php echo '1.2.5'; ?></h3>
                         <h4><?php _e('System diagnosis', 'wp-admim-audit'); ?></h4>
-                        <a href="?page=wp-admin-audit-info&subpage=diagnosis"><strong><?php _e('Open the system diagnosis', 'wp-admin-audit'); ?></strong></a>
+                        <div>
+                            <a href="?page=wp-admin-audit-info&subpage=diagnosis"><strong><?php _e('Open the system diagnosis', 'wp-admin-audit'); ?></strong></a>
+                        </div>
+                        <div style="margin-top:50px;">
+                            <ul>
+                                <li>Copyright (C) 2021 - 2023 Holger Brandt IT Solutions</li>
+                                <li>License GPL2</li>
+                            </ul>
+                        </div>
                     </div>
                     <div style="float:left;width:50%;margin:0;">
                         <img src="<?php echo ($assetsUrl.'assets/img/logo_small.png'); ?>" alt="<?php _e( 'Logo', 'wp-admin-audit' ); ?>" id="wada-main-logo"/>

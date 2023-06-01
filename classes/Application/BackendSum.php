@@ -19,7 +19,8 @@ class WADA_BackendSum
 
     public function __construct(){
         $apiHost = 'https://wpadminaudit.com';
-        if('false' === 'true') {
+        if('false' === 'true'
+            && 'false' === 'true'){
             $apiHost = 'http://wpadminaudit.local';
         }
         $this->apiEndpoint = $apiHost.'/sum/';
@@ -38,7 +39,7 @@ class WADA_BackendSum
             'key'       => $key,
             'd'         => self::getDomain(),
             'p'         => self::$productUniqueId,
-            'v'         => '1.2.4',
+            'v'         => '1.2.5',
             'php'       => phpversion(),
             'wp'        => $wp_version
         );

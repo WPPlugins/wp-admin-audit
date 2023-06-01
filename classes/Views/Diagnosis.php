@@ -85,10 +85,6 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                         <td><?php echo ini_get('memory_limit'); ?></td>
                     </tr>
                     <tr>
-                        <th><?php echo 'PHP parse_ini_file'; ?></th>
-                        <td><?php echo function_exists('parse_ini_file') ? __('OK', 'wp-admin-audit') : '<strong style="color:red">'.__('Disabled', 'wp-admin-audit').'</strong>'; ?></td>
-                    </tr>
-                    <tr>
                         <th><?php _e('PHP disabled functions', 'wp-admin-audit'); ?></th>
                         <td><?php
                             $disabledFunctions = ini_get('disable_functions');
@@ -127,7 +123,7 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                             <div style="margin-top:10px;"><span id="deleteLog" class="wada-link"><?php _e( 'Delete log file', 'wp-admin-audit' );?></span></div>
                         </td>
                     </tr>
-                    <?php if(WADA_Version::getFtSetting(WADA_Version::FT_ID_NOTI) && WADA_NotificationQueue::getNextUnprocessedEvent()): ?>
+                    <?php if(WADA_Version::getFtSetting(WADA_Version::FT_ID_NOTI) && WADA_Notification_Queue::getNextUnprocessedEvent()): ?>
                     <tr>
                         <th><?php _e('Queue', 'wp-admin-audit'); ?></th>
                         <td><?php
@@ -603,9 +599,28 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
         WADA_Log::debug('discoverInstallSensorsAjaxResponse');
         check_ajax_referer('wada_sensor_discover_install');
 
-        require_once WP_PLUGIN_DIR.'/wp-admin-audit/classes/Setup.php';
+        require_once realpath(__DIR__.'/..').'/Setup.php';
         $wadaSetup = new WADA_Setup();
         $nrSensorsAdded = $wadaSetup->setupSensorsIfNeeded();
+        WADA_Log::debug('discoverInstallSensorsAjaxResponse added (core): '.$nrSensorsAdded);
+
+        $extensions = WADA_Extensions::getAllExtensions(true);
+        $extensionIds = array();
+        foreach($extensions AS $extension){
+            $extensionIds[$extension->plugin_folder] = $extension->id;
+        }
+
+        $extensionSensorInventory = apply_filters( 'wp_admin_audit_collect_extension_sensor_inventory', array(), $extensionIds );
+        WADA_Log::debug('discoverInstallSensorsAjaxResponse extensionSensorInventory: '.print_r($extensionSensorInventory, true));
+        WADA_Log::debug('discoverInstallSensorsAjaxResponse extensions: '.print_r($extensions, true));
+        foreach($extensions AS $extension){
+            if(array_key_exists($extension->plugin_folder, $extensionSensorInventory)){
+                WADA_Log::debug('Adding sensors of extension '.$extension->plugin_folder);
+                $sensors = $extensionSensorInventory[$extension->plugin_folder];
+                $nrSensorsAdded += WADA_Setup::addSensorsToDatabase($sensors);
+            }
+        }
+        WADA_Log::debug('discoverInstallSensorsAjaxResponse nrSensorsAdded after all activity: '.$nrSensorsAdded);
 
         if($nrSensorsAdded > 0){
             $msg = sprintf(__('%d sensors added', 'wp-admin-audit'), $nrSensorsAdded);

@@ -30,7 +30,7 @@ class WADA_Sensor_User extends WADA_Sensor_Base
         add_action('delete_user', array($this, 'onUserDelete'), 10, 3);
         add_action('password_reset', array($this, 'onUserPasswordReset'), 10, 2); // hook after_password_reset is more applicable, but does not get fired (sometimes?)
         add_action('wp_admin_audit_loaded_post_sensors', array($this, 'onNewPageLoad'));
-        WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
+        //WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
     }
 
     /**

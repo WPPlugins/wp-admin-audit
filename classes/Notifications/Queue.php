@@ -8,7 +8,7 @@ if(!defined('ABSPATH')){
     exit;
 }
 
-class WADA_NotificationQueue
+class WADA_Notification_Queue
 {
     /**
      * After a new event was recorded in the event log, this method is called.
@@ -72,7 +72,7 @@ class WADA_NotificationQueue
         return $queueMapId;
     }
 
-    public static function getQueueForEventNotificationId($eventNotificationId){
+    public static function getQueueForEventNotificationId($eventNotificationId, $channelTypeFilter = null){
         $queue = array();
         /*  */
         return $queue;

@@ -8,21 +8,26 @@ if(!defined('ABSPATH')){
     exit;
 }
 
-class WADA_NotificationEmailSender
+class WADA_Notification_SenderEmail
 {
-    use WADA_NotificationSender;
+    use WADA_Notification_Sender;
     public $subject = null;
     public $body = null;
+    public $toEmailAddress = null;
 
     public function __construct($event){
         $this->event = $event;
         /*  */
     }
 
-    public function sendNotification($toEmailAddress){
+    public function prepareForRecipient($recipientData){
+        $this->toEmailAddress = $recipientData;
+    }
+
+    public function sendNotification(){
         $this->error = null; // reset error
-        WADA_Log::debug('WADA_NotificationEmailSender->sendNotification event '.$this->event->id.', to email: '.$toEmailAddress);
-        return $this->sendHtmlMail($toEmailAddress, $this->subject, $this->body);
+        WADA_Log::debug('WADA_Notification_SenderEmail->sendNotification event '.$this->event->id.', to email: '.$this->toEmailAddress);
+        return $this->sendHtmlMail($this->toEmailAddress, $this->subject, $this->body);
     }
 
     protected function sendHtmlMail($to, $subject, $message, $headers = array(), $attachments = array()){
@@ -41,7 +46,7 @@ class WADA_NotificationEmailSender
      */
     public function onSendError($error){
         $this->error = $error;
-        WADA_Log::error('WADA_NotificationEmailSender onSendError');
+        WADA_Log::error('WADA_Notification_SenderEmail onSendError');
         WADA_Log::error('error: '.print_r($error->get_error_messages(), true));
     }
 

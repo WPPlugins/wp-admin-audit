@@ -96,6 +96,8 @@ class WADA_View_NotificationWizard extends WADA_View_BaseForm
             $emailAdditionalRecips = is_array($emailAdditionalRecips) ? $emailAdditionalRecips : array();
             WADA_Log::debug('emailAdditionalRecips: '.print_r($emailAdditionalRecips, true));
 
+            $integrationLogsnag = array_key_exists('integration_logsnag', $_POST);
+
             $targets = array();
             foreach($emailWpUserRole AS $role){
                 $target = new stdClass();
@@ -125,6 +127,15 @@ class WADA_View_NotificationWizard extends WADA_View_BaseForm
                     $target->target_str_id = $addRecipEmail;
                     $targets[] = $target;
                 }
+            }
+
+            if($integrationLogsnag){
+                $target = new stdClass();
+                $target->channel_type = 'logsnag';
+                $target->target_type = 'logsnag';
+                $target->target_id = '';
+                $target->target_str_id = '';
+                $targets[] = $target;
             }
 
             WADA_Log::debug('notification triggers: '.print_r($triggers, true));
@@ -182,7 +193,7 @@ class WADA_View_NotificationWizard extends WADA_View_BaseForm
                             <li class="nav-item">
                                 <a class="nav-link" href="#step-3">
                                     <span class="num">3</span>
-                                    <?php _e('Email recipients', 'wp-admin-audit'); ?>
+                                    <?php _e('Recipients', 'wp-admin-audit'); ?>
                                 </a>
                             </li>
                             <li class="nav-item">
@@ -298,7 +309,7 @@ class WADA_View_NotificationWizard extends WADA_View_BaseForm
                                     <h2><?php _e('Send email notification to:', 'wp-admin-audit'); ?></h2>
                                 </div>
                                 <div id="step-3-msg-top" class="wada-wizard-msg"></div>
-                                <div id="target-wp-role-container">
+                                <div id="target-email-container">
                                     <ul class="wada-button-list">
                                         <li>
                                             <div class="wada-slider">
@@ -399,6 +410,50 @@ class WADA_View_NotificationWizard extends WADA_View_BaseForm
                                         </li>
                                     </ul>
                                 </div>
+                                <h2><?php _e('Send notification via integration:', 'wp-admin-audit'); ?></h2>
+                                <div id="target-integrations-container">
+                                    <ul class="wada-button-list">
+                                        <li>
+                                            <div class="wada-slider">
+                                                <?php
+                                                $integEnabled = WADA_Settings::isIntegrationForLogsnagEnabled();
+                                                $integHeaderClass = $integEnabled ? '' : 'wada-slider-deactivated';
+                                                $integTitle = $integEnabled ? '' : __('Integration not enabled. Please go to the WP Admin Audit settings >> Integrations to set it up.', 'wp-admin-audit');
+                                                ?>
+                                                <?php if($this->id == 0): ?>
+                                                    <div class="wada-slider-header <?php echo $integHeaderClass; ?>" title="<?php echo $integTitle; ?>">
+                                                        <div class="wada-point wada-point-left wada-point-plus"></div>
+                                                        <?php echo 'Logsnag'; ?>
+                                                    </div>
+                                                <?php endif; ?>
+                                                <div class="wada-slider-body" style="<?php echo $collapsibleSectionHide; ?>">
+                                                    <?php if($integEnabled):
+                                                        ?>
+                                                        <label for="integration_logsnag">
+                                                            <span class="notification-target-container" style="width:75%">
+                                                                <span class="wada-input-label"><?php echo sprintf(__('Send notification via %s', 'wp-admin-audit'), 'Logsnag'); ?></span>
+                                                                <?php
+                                                                $targetIsUsed = false;
+                                                                if($this->id > 0 && count($this->item->targets)){
+                                                                    foreach($this->item->targets AS $targetObj){
+                                                                        if($targetObj->channel_type === 'logsnag'){
+                                                                            $targetIsUsed = true;
+                                                                        }
+                                                                    }
+                                                                }
+                                                                $checked = $targetIsUsed ? 'checked="checked"' : '';
+                                                                $label = sprintf(__('Sent to project %s', 'wp-admin-audit'), WADA_Settings::getIntegrationForLogsnagProject());
+                                                                WADA_HtmlUtils::boolToggleField('integration_logsnag', $label, $targetIsUsed, array('render_as_table_row' => false, 'input_class' => 'sensor-status-toggle'));
+                                                                ?>
+                                                            </span>
+                                                        </label>
+
+                                                    <?php endif; ?>
+                                                </div>
+                                            </div>
+                                        </li>
+                                    </ul>
+                                </div>
 
                                 <div id="step-3-msg" class="wada-wizard-msg"></div>
                             </div>
@@ -455,8 +510,11 @@ class WADA_View_NotificationWizard extends WADA_View_BaseForm
                                             <th style="text-align:right;">&nbsp<?php _e('#Total recipients', 'wp-admin-audit'); ?></th>
                                             <th id="summary-total-recipients-cr">&nbsp;</th>
                                         </tr>
-
-
+                                        <tr>
+                                            <th><?php _e('Integrations', 'wp-admin-audit'); ?></th>
+                                            <td id="summary-integrations">&nbsp;</td>
+                                            <td>&nbsp;</td>
+                                        </tr>
                                     </table>
                                     <?php if($this->id > 0): ?>
                                     <input id="submitBtn" name="submit" type="submit" class="button button-primary" value="<?php esc_attr_e('Save notification', 'wp-admin-audit'); ?>" />
@@ -872,6 +930,11 @@ class WADA_View_NotificationWizard extends WADA_View_BaseForm
             }
             additionalEmailStr = additionalEmailStr.replaceAll(',', ', '); // make result visual a little nicer
 
+            let totalIntegrationsStr = '';
+            if(jQuery('#integration_logsnag').is(':checked')){
+                totalIntegrationsStr += 'Logsnag';
+            }
+
             let totalRecipients = recipientsInWpUserRoles + emailWpUsers.length + nrAdditionalEmail;
 
             jQuery('#summary-total-trigger-cr').val(triggerCount);
@@ -882,10 +945,9 @@ class WADA_View_NotificationWizard extends WADA_View_BaseForm
             jQuery('#summary-email-wp-user-cr').text(emailWpUsers.length);
             jQuery('#summary-email-additional').text(additionalEmailStr);
             jQuery('#summary-email-additional-cr').text(nrAdditionalEmail);
+            jQuery('#summary-integrations').text(totalIntegrationsStr);
             jQuery('#summary-total-recipients-cr').text(totalRecipients);
-
         }
-
 
     </script>
     <?php

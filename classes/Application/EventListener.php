@@ -13,7 +13,7 @@ class WADA_EventListener
     public $sensors = array();
 
     public function __construct(){
-        $sensorSearchPath = WP_PLUGIN_DIR . '/wp-admin-audit/classes/Sensors/*.php';
+        $sensorSearchPath = realpath(__DIR__.'/..').'/Sensors/*.php';
         $sensorClassPrefix = 'WADA_Sensor_';
 
         $coreSensorConfig = array($sensorClassPrefix, $sensorSearchPath);
@@ -45,7 +45,7 @@ class WADA_EventListener
                     }
                 }
             }
-            WADA_Log::debug('EventListener added '.$nrSensorsAddedInSearchPath.' sensors from '.$sensorSearchPath);
+            WADA_Log::debug('EventListener added '.$nrSensorsAddedInSearchPath.' sensor classes from '.$sensorSearchPath);
         }
 
         // WADA_Log::debug('EventListener all sensors: '.print_r($this->sensors, true));

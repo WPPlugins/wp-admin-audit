@@ -35,7 +35,7 @@ class WADA_View_NotificationLog extends WADA_View_BaseList
     protected function buildViewHeadline(){
         $this->viewHeadline =  __('Notification Log', 'wp-admin-audit');
         if($this->viewMode === 'event-notification'){
-            $this->eventNotificationObj = WADA_NotificationQueue::getEventNotification($this->getEventNotificationIdFromRequest());
+            $this->eventNotificationObj = WADA_Notification_Queue::getEventNotification($this->getEventNotificationIdFromRequest());
             if($this->eventNotificationObj){
                 $eventStr = '#'.$this->eventNotificationObj->event_id.' ('.$this->eventNotificationObj->sensor_name.')';
                 $notificationStr = '#'.$this->eventNotificationObj->notification_id.' ('.$this->eventNotificationObj->notification_name.')';
@@ -96,14 +96,19 @@ class WADA_View_NotificationLog extends WADA_View_BaseList
     }
 
     function column_recipients($item) {
-        $recipients = $item['recips'];
-        if($recipients){
-            $recipients = json_decode($recipients);
-            if(is_array($recipients)){
-                $recipients = implode(', ', $recipients);
-            }else{
-                if(!is_scalar($recipients)){
-                    $recipients = print_r($recipients, true);
+
+        if($item['channel_type'] === 'logsnag'){
+            $recipients = 'Logsnag API';
+        }else{
+            $recipients = $item['recips'];
+            if($recipients){
+                $recipients = json_decode($recipients);
+                if(is_array($recipients)){
+                    $recipients = implode(', ', $recipients);
+                }else{
+                    if(!is_scalar($recipients)){
+                        $recipients = print_r($recipients, true);
+                    }
                 }
             }
         }
@@ -134,19 +139,19 @@ class WADA_View_NotificationLog extends WADA_View_BaseList
             echo '<h4>'.__('Event details', 'wp-admin-audit').'</h4>';
             if($this->eventNotificationObj) {
                 $eventModel = new WADA_Model_Event($this->eventNotificationObj->event_id);
-                $eventModel->_data->nr_queue_entries = WADA_NotificationQueue::getNrOfQueueEntries($this->eventNotificationObj->id, 0, 0);
+                $eventModel->_data->nr_queue_entries = WADA_Notification_Queue::getNrOfQueueEntries($this->eventNotificationObj->id, 0, 0);
                 (new WADA_Layout_EventOutline($eventModel->_data))->display();
             }
         }elseif($this->viewMode == 'notification'){
             if($this->notificationObj) {
-                $this->notificationObj->events = WADA_NotificationQueue::getEventNotificationsForNotificationId($this->notificationObj->id);
-                $this->notificationObj->nr_queue_entries = WADA_NotificationQueue::getNrOfQueueEntries(0, 0, $this->notificationObj->id);
+                $this->notificationObj->events = WADA_Notification_Queue::getEventNotificationsForNotificationId($this->notificationObj->id);
+                $this->notificationObj->nr_queue_entries = WADA_Notification_Queue::getNrOfQueueEntries(0, 0, $this->notificationObj->id);
                 (new WADA_Layout_NotificationOutline($this->notificationObj))->display();
             }
         }elseif($this->viewMode == 'event'){
             echo '<h4>'.__('Event details', 'wp-admin-audit').'</h4>';
             if($this->eventObj) {
-                $this->eventObj->nr_queue_entries = WADA_NotificationQueue::getNrOfQueueEntries(0, $this->eventObj->id, 0);
+                $this->eventObj->nr_queue_entries = WADA_Notification_Queue::getNrOfQueueEntries(0, $this->eventObj->id, 0);
                 (new WADA_Layout_EventOutline($this->eventObj))->display();
             }
         }
@@ -205,7 +210,7 @@ class WADA_View_NotificationLog extends WADA_View_BaseList
     protected function getLogEventTypeOptions(){
         $logEventTypeOptions = array();
         $logEventTypeOptions[0] = __('All types', 'wp-admin-audit');
-        $allEventTypes = WADA_NotificationLog::getAllNotificationEventTypeNames();
+        $allEventTypes = WADA_Notification_Log::getAllNotificationEventTypeNames();
         foreach($allEventTypes AS $eventTypeCode => $eventTypeName){
             $logEventTypeOptions[$eventTypeCode] = $eventTypeName;
         }
@@ -262,8 +267,8 @@ class WADA_View_NotificationLog extends WADA_View_BaseList
 
     protected function performAdditionalItemPreparation(){
         foreach($this->items AS $key => $item){
-            $this->items[$key]['event_type_name'] = WADA_NotificationLog::getNotificationEventTypeName($item['event_type']);
-            $this->items[$key]['event_description'] = WADA_NotificationLog::getNotificationEventDescription((object)$item);
+            $this->items[$key]['event_type_name'] = WADA_Notification_Log::getNotificationEventTypeName($item['event_type']);
+            $this->items[$key]['event_description'] = WADA_Notification_Log::getNotificationEventDescription((object)$item);
             $this->items[$key]['event_time_str'] = WADA_DateUtils::formatUTCasDatetimeForWP($item['event_time']);
 
             $linkUrl = sprintf(admin_url('admin.php?page=wp-admin-audit-events&subpage=event-details&sid=%d'), $item['event_id']);
@@ -306,7 +311,7 @@ class WADA_View_NotificationLog extends WADA_View_BaseList
         }
 
         if($searchTerm) {
-            $fieldsToSearchIn = array('nlog.recips', 'nlog.msg', 'noti.name');
+            $fieldsToSearchIn = array('nlog.recips', 'nlog.msg', 'nlog.channel_type', 'noti.name');
             $sep = " LIKE '%".$searchTerm."%') OR (";
             $whereCond = implode($sep, $fieldsToSearchIn);
             $whereCond .= " LIKE '%".$searchTerm."%')";

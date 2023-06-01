@@ -2,7 +2,7 @@
 Contributors: brandtoss
 Tags: activity log, admin activity report, audit log, audit trail, security audit log, security event log, security incident log, siem, wordpress admin tracking, wordpress admin monitoring
 Tested up to: 6.2
-Stable tag: 1.2.4
+Stable tag: 1.2.5
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ WP Admin Audit monitors the security relevant activities on your site, keeps an 
 
 <strong>The modern activity log solution for WordPress</strong>
 
-[WP Admin Audit](https://wpadminaudit.com/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=WADA&utm_content=plugin+repo+description) is a powerful, modern monitoring log plugin for WordPress.
+[WP Admin Audit](https://wpadminaudit.com/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=WADA&utm_content=plugin+repo+description) is the powerful monitoring log plugin for WordPress.
 Site owners and administrators can sleep better at night knowing the plugin keeps track of all site changes, security events, and admin activities.
 
 Ever wondered
@@ -21,7 +21,8 @@ Ever wondered
 * when the new media files were uploaded?
 * how that weird user account was created?
 
-The WordPress activity log in WP Admin Audit is your central hub to answer your questions.
+The WordPress activity log in WP Admin Audit answers this questions.
+
 Keep track of everything that happens on your WordPress sites to:
 
 * Have a modern log of the changes done
@@ -32,6 +33,7 @@ Keep track of everything that happens on your WordPress sites to:
 
 ### What is being logged?
 The short answer: almost all changes on your WordPress site, but you can decide what is kept in the audit log.
+
 The longer answer: WP Admin Audit has sensors that monitor the changes in your WordPress site and record what actions were performed by which user at which time on which item. A summary of the types of monitored events is below.
 
 * **Content:** Page and Post changes (e.g. post created/updated/published/unpublished/deleted)
@@ -47,6 +49,7 @@ The longer answer: WP Admin Audit has sensors that monitor the changes in your W
 See the complete list of sensors, i.e. [the event types that are stored in the WordPress activity log](https://wpadminaudit.com/documentation/wp-admin-audit/sensors/event-types/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=WADA&utm_content=plugin+repo+description).
 
 For every event WP Admin Audit records:
+
 * Event type
 * Date and time
 * IP address (the action/event originated from)
@@ -54,13 +57,13 @@ For every event WP Admin Audit records:
 * Subject (the item e.g. a post the action is done with/to)
 
 ### Features (free)
-Besides the WordPress event log functionality, WP Admin Audit also features:
+Besides the WordPress event log, WP Admin Audit also features:
 
 * **Powerful search & filtering:** Powerful free-text search as well as filtering by all sorts of categories makes it easy to find the data you are interested in.
 * **Administrator & user audit:** Find inactive administrator accounts and review the users’ last login dates. Check on their individual activity log.
 * **Login attempts audit:** Monitor logins to be aware of automated (brute-force) attacks and to identify IP addresses for blocking.
 
-### Features (pro editions)
+### Features (premium editions)
 Upgrade to the [premium editions](https://wpadminaudit.com/pricing/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=WADA&utm_content=plugin+repo+description) for the following features:
 
 * **Third-party plugin support:** Optional extensions help you capture events happening in other WordPress plugins. [See our extension directory for more details.](https://wpadminaudit.com/extensions/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=WADA&utm_content=plugin+repo+description)
@@ -75,6 +78,9 @@ Upgrade to the [premium editions](https://wpadminaudit.com/pricing/?utm_source=w
 
 = Where is the documentation?  =
 Please see the [documentation on our site](https://wpadminaudit.com/documentation/wp-admin-audit/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=WADA&utm_content=plugin+repo+description).
+
+= How do I get support?  =
+Feel free to reach out directly via the [contact form](https://wpadminaudit.com/contact/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=WADA&utm_content=plugin+repo+description).
 
 = Will you add event x?  =
 Most probably yes!
@@ -104,6 +110,17 @@ Based on your site language, required .mo and .po translation files will be down
 11. Filter the event log by the type of event / sensor
 
 == Changelog ==
+
+= 1.2.5 =
+*Release Date - June 1st, 2023*
+
+*   Add two new sensors: theme file edit / plugin file edit, including showing the textual differences
+*   Fix: localize date and date/time in the user interface (format can be controlled via WP Admin Audit settings)
+*   Fix: Do not show the "Login Attempts" widget if there is no login data recorded/stored, yet
+*   Fix: avoid PHP warnings in PHP 8.1/8.2
+*   Add Logsnag as an option for notification target / recipient (premium only)
+*   Logtail (replication) now called Better Stack
+*   WP compatibility now from version 5.5 onwards
 
 = 1.2.4 =
 *Release Date - April 8th, 2023*
@@ -195,6 +212,9 @@ Based on your site language, required .mo and .po translation files will be down
 
 
 == Upgrade Notice ==
+= 1.2.5 =
+Two new sensors (theme/plugin file edit), fix localized date/timestamps, avoid PHP warnings
+
 = 1.2.4 =
 New widget for login attempts, avoid database error on install, avoid PHP warnings
 
@@ -203,7 +223,3 @@ Add new extension, compatible with WordPress 6.2, fix extensions available check
 
 = 1.2.2 =
 Four new sensors (for options), improvements for login audit view, fix database collation issue, password resets are recorded, enforce password change only when enabled
-
-= 1.2.1 =
-Fix potential loop, user interface improvements, internal structure optimized for coming extensions
-

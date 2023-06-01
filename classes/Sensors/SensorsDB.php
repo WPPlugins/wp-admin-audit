@@ -482,7 +482,7 @@ class WADA_SensorsDB
         ];
         $sensors[WADA_Sensor_Base::EVT_OPTION_CREATE] = ['id' => WADA_Sensor_Base::EVT_OPTION_CREATE,
             'severity' => 1,
-            'active' => 0,
+            'active' => 0, // options are "high-traffic" without white/blacklisting
             'name' => __('Option creation', 'wp-admin-audit'),
             'description' => __("Records when an option was created. Note that on most WordPress systems options get often managed/updated through background processes. Hence having this sensor enabled might be producing hundreds of events in a given hour, even if hardly any user or admin is present.", "wp-admin-audit"),
             'event_group' => WADA_Sensor_Base::GRP_OPTION,
@@ -490,7 +490,7 @@ class WADA_SensorsDB
         ];
         $sensors[WADA_Sensor_Base::EVT_OPTION_UPDATE_CORE] = ['id' => WADA_Sensor_Base::EVT_OPTION_UPDATE_CORE,
             'severity' => 1,
-            'active' => 0,
+            'active' => 0, // options are "high-traffic" without white/blacklisting
             'name' => __('Option update (WP Core)', 'wp-admin-audit'),
             'description' => __("Records when a WordPress core option was updated. Note that on most WordPress systems options get often managed/updated through background processes. Hence having this sensor enabled might be producing hundreds of events in a given hour, even if hardly any user or admin is present.", "wp-admin-audit"),
             'event_group' => WADA_Sensor_Base::GRP_OPTION,
@@ -498,7 +498,7 @@ class WADA_SensorsDB
         ];
         $sensors[WADA_Sensor_Base::EVT_OPTION_UPDATE_OTHER] = ['id' => WADA_Sensor_Base::EVT_OPTION_UPDATE_OTHER,
             'severity' => 1,
-            'active' => 0,
+            'active' => 0, // options are "high-traffic" without white/blacklisting
             'name' => __('Option update (Non-WP Core)', 'wp-admin-audit'),
             'description' => __("Records when an (non-WordPress core) option was updated. Note that on most WordPress systems options get often managed/updated through background processes. Hence having this sensor enabled might be producing hundreds of events in a given hour, even if hardly any user or admin is present.", "wp-admin-audit"),
             'event_group' => WADA_Sensor_Base::GRP_OPTION,
@@ -506,10 +506,26 @@ class WADA_SensorsDB
         ];
         $sensors[WADA_Sensor_Base::EVT_OPTION_DELETE] = ['id' => WADA_Sensor_Base::EVT_OPTION_DELETE,
             'severity' => 1,
-            'active' => 0,
+            'active' => 0, // options are "high-traffic" without white/blacklisting
             'name' => __('Option deletion', 'wp-admin-audit'),
             'description' => __("Records when an option was deleted. Note that on most WordPress systems options get often managed/updated through background processes. Hence having this sensor enabled might be producing hundreds of events in a given hour, even if hardly any user or admin is present.", "wp-admin-audit"),
             'event_group' => WADA_Sensor_Base::GRP_OPTION,
+            'event_category' => WADA_Sensor_Base::CAT_CORE
+        ];
+        $sensors[WADA_Sensor_Base::EVT_FILE_THEME_FILE_EDIT] = ['id' => WADA_Sensor_Base::EVT_FILE_THEME_FILE_EDIT,
+            'severity' => 3,
+            'active' => 1,
+            'name' => __('Theme file edit', 'wp-admin-audit'),
+            'description' => __('Records when a file of a theme was updated via the theme editor.', 'wp-admin-audit'),
+            'event_group' => WADA_Sensor_Base::GRP_FILE,
+            'event_category' => WADA_Sensor_Base::CAT_CORE
+        ];
+        $sensors[WADA_Sensor_Base::EVT_FILE_PLUGIN_FILE_EDIT] = ['id' => WADA_Sensor_Base::EVT_FILE_PLUGIN_FILE_EDIT,
+            'severity' => 3,
+            'active' => 1,
+            'name' => __('Plugin file edit', 'wp-admin-audit'),
+            'description' => __('Records when a file of a plugin was updated via the plugin editor.', 'wp-admin-audit'),
+            'event_group' => WADA_Sensor_Base::GRP_FILE,
             'event_category' => WADA_Sensor_Base::CAT_CORE
         ];
 

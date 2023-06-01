@@ -35,7 +35,7 @@ class WADA_View_NotificationQueue extends WADA_View_BaseList
     protected function buildViewHeadline(){
         $this->viewHeadline =  __('Notification Queue', 'wp-admin-audit');
         if($this->viewMode === 'event-notification'){
-            $this->eventNotificationObj = WADA_NotificationQueue::getEventNotification($this->getEventNotificationIdFromRequest());
+            $this->eventNotificationObj = WADA_Notification_Queue::getEventNotification($this->getEventNotificationIdFromRequest());
             if($this->eventNotificationObj){
                 $eventStr = '#'.$this->eventNotificationObj->event_id.' ('.$this->eventNotificationObj->sensor_name.')';
                 $notificationStr = '#'.$this->eventNotificationObj->notification_id.' ('.$this->eventNotificationObj->notification_name.')';
@@ -85,10 +85,10 @@ class WADA_View_NotificationQueue extends WADA_View_BaseList
 
     protected function deleteQueueEntry($id){
         WADA_Log::debug('deleteQueueEntry ID '.$id);
-        $queueEntry = WADA_NotificationQueue::getQueueEntry($id);
+        $queueEntry = WADA_Notification_Queue::getQueueEntry($id);
         $msgDeletedBy = sprintf(__('User ID %d', 'wp-admin-audit'), get_current_user_id());
-        WADA_NotificationLog::logNotificationQueueEntryDeletedByQueueId($id, $queueEntry->channel_type, array($queueEntry->email_address), $msgDeletedBy, $queueEntry->attempt_count);
-        return WADA_NotificationQueue::removeFromQueue($id);
+        WADA_Notification_Log::logNotificationQueueEntryDeletedByQueueId($id, $queueEntry->channel_type, array($queueEntry->email_address), $msgDeletedBy, $queueEntry->attempt_count);
+        return WADA_Notification_Queue::removeFromQueue($id);
     }
 
     public function process_bulk_action() {
@@ -184,19 +184,19 @@ class WADA_View_NotificationQueue extends WADA_View_BaseList
             echo '<h4>'.__('Event details', 'wp-admin-audit').'</h4>';
             if($this->eventNotificationObj) {
                 $eventModel = new WADA_Model_Event($this->eventNotificationObj->event_id);
-                $eventModel->_data->nr_queue_entries = WADA_NotificationQueue::getNrOfQueueEntries($this->eventNotificationObj->id, 0, 0);
+                $eventModel->_data->nr_queue_entries = WADA_Notification_Queue::getNrOfQueueEntries($this->eventNotificationObj->id, 0, 0);
                 (new WADA_Layout_EventOutline($eventModel->_data))->display();
             }
         }elseif($this->viewMode == 'notification'){
             if($this->notificationObj) {
-                $this->notificationObj->events = WADA_NotificationQueue::getEventNotificationsForNotificationId($this->notificationObj->id);
-                $this->notificationObj->nr_queue_entries = WADA_NotificationQueue::getNrOfQueueEntries(0, 0, $this->notificationObj->id);
+                $this->notificationObj->events = WADA_Notification_Queue::getEventNotificationsForNotificationId($this->notificationObj->id);
+                $this->notificationObj->nr_queue_entries = WADA_Notification_Queue::getNrOfQueueEntries(0, 0, $this->notificationObj->id);
                 (new WADA_Layout_NotificationOutline($this->notificationObj))->display();
             }
         }elseif($this->viewMode == 'event'){
             echo '<h4>'.__('Event details', 'wp-admin-audit').'</h4>';
             if($this->eventObj) {
-                $this->eventObj->nr_queue_entries = WADA_NotificationQueue::getNrOfQueueEntries(0, $this->eventObj->id, 0);
+                $this->eventObj->nr_queue_entries = WADA_Notification_Queue::getNrOfQueueEntries(0, $this->eventObj->id, 0);
                 (new WADA_Layout_EventOutline($this->eventObj))->display();
             }
         }

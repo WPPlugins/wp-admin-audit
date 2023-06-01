@@ -56,7 +56,12 @@ class WADA_Setup
     }
 
     public static function debugLogDuringSetup($message){
-        return self::logDuringSetup($message, 'DEBUG');
+        if('false' === 'true'){
+            // only log debug stuff on DEV machine
+            // on live considered "dangerous" to run during setup/install time
+            return self::logDuringSetup($message, 'DEBUG');
+        }
+        return false;
     }
 
     public function installOrUpdate(){
@@ -407,10 +412,9 @@ class WADA_Setup
     }
 
     protected function getCurrentDatabaseVersion(){
-        $currentVersion = '1.2.4';
+        $currentVersion = '1.2.5';
         $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
-        $currentVersion = $currentVersion.'.'.intval('98'); // attach build version as 4th level
-        return $currentVersion;
+        return ($currentVersion.'.'.intval('110')); // attach build version as 4th level
     }
 
     public function isDatabaseUpdateNeeded(){

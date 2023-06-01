@@ -265,6 +265,21 @@ class WADA_View_Extensions extends WADA_View_BaseListNonDB
 
         WADA_Log::debug('Extensions->loadItems extensionRepo: '.print_r($extensionRepo, true));
 
+        $this->lastError = null;
+        if(!property_exists($extensionRepo, 'ready')
+            && !property_exists($extensionRepo, 'issue')
+            && !property_exists($extensionRepo, 'installed')
+            && property_exists($extensionRepo, 'message')){
+            if($extensionRepo->message === 'Invalid license key'){
+                $key = WADA_Settings::getLicenseKey();
+                if($key){
+                    $this->lastError = __('License key invalid or not active for this domain', 'wp-admin-audit');
+                }else{
+                    $this->lastError = __('Please enter your license key in the WP Admin Audit settings.', 'wp-admin-audit');
+                }
+            }
+        }
+
         $ready = (!property_exists($extensionRepo, 'ready') || is_null($extensionRepo->ready)) ? array() : $extensionRepo->ready;
         $issue = (!property_exists($extensionRepo, 'issue') || is_null($extensionRepo->issue)) ? array() : $extensionRepo->issue;
         $installed = (!property_exists($extensionRepo, 'installed') || is_null($extensionRepo->installed)) ? array() : $extensionRepo->installed;
@@ -356,10 +371,14 @@ class WADA_View_Extensions extends WADA_View_BaseListNonDB
     }
 
     public function no_items() {
+        if($this->lastError){
+            echo '<span class="wada-error">'.esc_html($this->lastError).'</span>';
+            return false;
+        }
         if(!parent::no_items()){
             return false;
         }
-        echo _e('Do you think we should add that plugin?').' <a href="'.admin_url('/admin.php?page=wp-admin-audit-info&tab=tab-supp&mode=extension').'">'.esc_html(__('Let us know!', 'wp-admin-audit')).'</a>';
+        echo __('Do you think we should add that plugin?').' <a href="'.admin_url('/admin.php?page=wp-admin-audit-info&tab=tab-supp&mode=extension').'">'.esc_html(__('Let us know!', 'wp-admin-audit')).'</a>';
         return true;
     }
 

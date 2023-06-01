@@ -41,7 +41,7 @@ class WADA_Model_Notification extends WADA_Model_Base
     public function delete(){
         if($this->_id > 0){
             $notificationBeforeDeletion = $this->loadData(true);
-            $eventNotifications = WADA_NotificationQueue::getEventNotificationsForNotificationId($this->_id);
+            $eventNotifications = WADA_Notification_Queue::getEventNotificationsForNotificationId($this->_id);
             WADA_Log::debug('Notification->delete ID ' . $this->_id . ', connected to #event notifications: ' . count($eventNotifications));
             if(count($eventNotifications)) {
                 $eventNotificationIds = array_map(function ($o) { return $o->id;}, $eventNotifications);
@@ -150,6 +150,7 @@ class WADA_Model_Notification extends WADA_Model_Base
         $userTargets = array();
         $roleTargets = array();
         $emailTargets = array();
+        $integrationTargets = array();
         foreach($targets AS $target){
             if($target->target_type === 'wp_user'){
                 $userTargets[] = $target;
@@ -157,9 +158,11 @@ class WADA_Model_Notification extends WADA_Model_Base
                 $roleTargets[] = $target;
             }elseif($target->target_type === 'email'){
                 $emailTargets[] = $target;
+            }elseif($target->target_type === 'logsnag'){
+                $integrationTargets[] = $target;
             }
         }
-        return array($userTargets, $roleTargets, $emailTargets);
+        return array($userTargets, $roleTargets, $emailTargets, $integrationTargets);
     }
 
     /**
@@ -220,7 +223,7 @@ class WADA_Model_Notification extends WADA_Model_Base
      * @return string
      */
     public static function printOverviewOfTargets($targets, $options=array('subheader'=>'h4','linebreaks'=>false)){
-        list($userTargets, $roleTargets, $emailTargets) = self::separateNotificationTargets($targets);
+        list($userTargets, $roleTargets, $emailTargets, $integrationTargets) = self::separateNotificationTargets($targets);
 
         $html = '<'.$options['subheader'].'>'.__('WP roles', 'wp-admin-audit').':</'.$options['subheader'].'> ';
         if(count($roleTargets)){
@@ -262,6 +265,17 @@ class WADA_Model_Notification extends WADA_Model_Base
         }else{
             $html .= __('None', 'wp-admin-audit');
         }
+        if($options['linebreaks']){
+            $html .= '<br/>';
+        }
+
+        $html .= '<'.$options['subheader'].'>'.__('Integrations', 'wp-admin-audit').':</'.$options['subheader'].'> ';
+        if(count($integrationTargets)) {
+            $integrationTargets = array_map(function ($o) { return WADA_Notification_Sender::getChannelName($o->channel_type); }, $integrationTargets);
+            $html .= implode(', ', $integrationTargets);
+        }else{
+            $html .= __('None', 'wp-admin-audit');
+        }
         return $html;
     }
 
@@ -269,7 +283,27 @@ class WADA_Model_Notification extends WADA_Model_Base
      * @param int $notificationId
      * @return array|null
      */
-    public static function getRecipientsOfNotification($notificationId){
+    public static function getLogsnagTargetOfNotification($notificationId){
+        $logsnagTargets = array();
+        $notificationId = intval($notificationId);
+        if($notificationId) {
+            global $wpdb;
+            $query = " SELECT notification_id, target_type"
+                . " FROM " . WADA_Database::tbl_notification_targets()
+                . " WHERE notification_id='" . $notificationId . "'"
+                . " AND target_type = 'logsnag'"
+                . " AND channel_type = 'logsnag'"
+                . " GROUP BY notification_id, target_type";
+            $logsnagTargets = $wpdb->get_row($query);
+        }
+        return $logsnagTargets;
+    }
+
+    /**
+     * @param int $notificationId
+     * @return array|null
+     */
+    public static function getEmailRecipientsOfNotification($notificationId){
         $recipients = array();
         $notificationId = intval($notificationId);
         if($notificationId) {
@@ -496,7 +530,7 @@ class WADA_Model_Notification extends WADA_Model_Base
                 $query = 'SELECT * FROM ' . WADA_Database::tbl_notification_targets() . ' WHERE notification_id = %d ORDER BY id';
                 $notificationObj->targets = $wpdb->get_results($wpdb->prepare($query, $this->_id));
 
-                $notificationObj->nr_queue_entries = WADA_NotificationQueue::getNrOfQueueEntries(0, 0, $this->_id);
+                $notificationObj->nr_queue_entries = WADA_Notification_Queue::getNrOfQueueEntries(0, 0, $this->_id);
             }
 
             if($onlyReturnNoInternalUpdate){

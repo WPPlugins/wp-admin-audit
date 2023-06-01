@@ -8,7 +8,7 @@ if(!defined('ABSPATH')){
     exit;
 }
 
-trait WADA_NotificationSender
+trait WADA_Notification_Sender
 {
     public $event = null;
     public $error = null;
@@ -30,7 +30,8 @@ trait WADA_NotificationSender
     public $PLACEHOLDER_SITE_URL = '{site_url}';
     public $PLACEHOLDER_POWERED_BY = '{powered_by}';
 
-    abstract function sendNotification($toEmailAddress);
+    abstract function prepareForRecipient($recipientData);
+    abstract function sendNotification();
 
     /**
      * @return WP_Error|null
@@ -53,14 +54,17 @@ trait WADA_NotificationSender
     /**
      * @param object $event
      * @param string $channelType
-     * @return WADA_NotificationSender|null
+     * @return WADA_Notification_Sender|null
      */
-    public static function getNotificationSender($event, $channelType = 'email'){
+    public static function getNotificationSender($event, $channelType){
         $sender = null;
         if($channelType){
             switch($channelType){
                 case 'email':
-                    $sender = new WADA_NotificationEmailSender($event);
+                    $sender = new WADA_Notification_SenderEmail($event);
+                    break;
+                case 'logsnag':
+                    $sender = new WADA_Notification_SenderLogsnag($event);
                     break;
 
                 // TODO IMPLEMENT WHEN WE HAVE SMS ETC
@@ -72,6 +76,31 @@ trait WADA_NotificationSender
             }
         }
         return $sender;
+    }
+
+    public static function getAllChannelTypes(){
+        return array('email', 'logsnag');
+    }
+
+    public static function getChannelName($channelType){
+        $channelName = null;
+        if($channelType){
+            switch($channelType){
+                case 'email':
+                    $channelName = __('Email', 'wp-admin-audit');
+                    break;
+                case 'logsnag':
+                    $channelName = 'Logsnag'; // no translation since brand
+                    break;
+
+                // TODO IMPLEMENT WHEN WE HAVE SMS ETC
+
+                default:
+                    WADA_Log::error('getChannelName no sender defined for channelType '.$channelType);
+                    break;
+            }
+        }
+        return $channelName;
     }
 
     protected function replacePlaceholders($template, $useHtml=true){
@@ -143,6 +172,23 @@ trait WADA_NotificationSender
         WADA_Log::debug('replacePlaceholders repVals: '.print_r($repVals, true));
 
         return str_replace($txtVars, $repVals, $template);
+    }
+
+    protected static function getTitleAndDescription($event){
+        $title = $description = null;
+        $eventDetailsLayout = WADA_Layout_EventDetailsBase::getEventDetailsLayout($event);
+        if($eventDetailsLayout){
+            list($title, $description) = $eventDetailsLayout->getEventTitleAndSubtitle();
+        }
+        if(!$title){
+            $title = $event->sensor_name;
+        }
+        if(!$description){
+            $description = property_exists($event, 'summary_short') ? $event->summary_short : ('#' . $event->id . ' ' . $title);
+        }
+        $title = wp_strip_all_tags($title); // no html needed
+        $description = wp_strip_all_tags($description); // no html needed
+        return array($title, $description);
     }
 
 }

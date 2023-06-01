@@ -162,7 +162,7 @@ class WADA_View_Notifications extends WADA_View_BaseList
 
     protected function performAdditionalItemPreparation(){
         foreach($this->items AS $key => $item){
-            $this->items[$key]['nr_queue_entries'] = WADA_NotificationQueue::getNrOfQueueEntries(0, 0, $this->items[$key]['id']);
+            $this->items[$key]['nr_queue_entries'] = WADA_Notification_Queue::getNrOfQueueEntries(0, 0, $this->items[$key]['id']);
         }
         return $this->items;
     }
@@ -211,8 +211,8 @@ class WADA_View_Notifications extends WADA_View_BaseList
     }
 
     public function displayComingSoon(){
-        $pluginPath = 'wp-admin-audit';
-        $assetsUrl = trailingslashit( plugins_url($pluginPath) );
+        $pluginSlug = basename(realpath(__DIR__.'/../../'));
+        $assetsUrl = trailingslashit( plugins_url($pluginSlug) );
     ?>
         <div class="wrap">
             <h1><?php _e('Notifications', 'wp-admin-audit'); ?></h1>
@@ -231,7 +231,7 @@ class WADA_View_Notifications extends WADA_View_BaseList
                         </ul>
                     </div>
                     <div>
-                        <ul class="wada-ul-nostyle wada-ul-big-gaps wada-striped-list wada-center">
+                        <ul class="wada-ul-nostyle wada-ul-big-gaps wada-striped-list wada-center wada-coming-soon-notification">
                             <li><img src="<?php echo ($assetsUrl.'assets/img/screens/notification_add_step01.png'); ?>" style="max-width:600px" /></li>
                             <li><img src="<?php echo ($assetsUrl.'assets/img/screens/notification_add_step02.png'); ?>" style="max-width:600px" /></li>
                             <li><img src="<?php echo ($assetsUrl.'assets/img/screens/notification_add_step03.png'); ?>" style="max-width:600px" /></li>

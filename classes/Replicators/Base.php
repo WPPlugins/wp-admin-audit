@@ -56,17 +56,35 @@ abstract class WADA_Replicator_Base
         return $this->send($severity, $message);
     }
 
+    protected static function getTitleAndDescription($event){
+        $title = $description = null;
+        $eventDetailsLayout = WADA_Layout_EventDetailsBase::getEventDetailsLayout($event);
+        if($eventDetailsLayout){
+            list($title, $description) = $eventDetailsLayout->getEventTitleAndSubtitle();
+        }
+        if(!$title || !$description){
+            $title = '#' . $event->id . ' ' . $event->sensor_name;
+            $description = property_exists($event, 'summary_short') ? $event->summary_short : $title;
+        }
+        $title = wp_strip_all_tags($title); // no html needed
+        $description = wp_strip_all_tags($description); // no html needed
+        return array($title, $description);
+    }
+
     /**
      * @param object $event
      * @return string
      */
     protected function generateEventJson($event){
+        list($title, $description) = self::getTitleAndDescription($event);
         $res = new stdClass();
         $res->log_client = 'WP Admin Audit';
         $res->log_client_source = get_site_url();
 
         $res->event_id = $event->id;
         $res->event_time = $event->occurred_on;
+        $res->event_title = $title;
+        $res->event_description = $description;
         $res->severity = WADA_Model_Sensor::getSeverityNameForLevel($event->severity, strval($event->severity));
         $res->sensor = $event->sensor_name;
 

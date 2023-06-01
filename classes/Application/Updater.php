@@ -12,7 +12,8 @@ class WADA_Updater
 {
     public static function getUpdateStatus(){
         $update_plugins = get_site_transient( 'update_plugins' );
-        $wadaSlug = 'wp-admin-audit/wp-admin-audit.php';
+        $pluginSlug = basename(realpath(__DIR__.'/../../'));
+        $wadaSlug = $pluginSlug.'/'.$pluginSlug.'.php';
         $updateInfo = $htmlIcon = $newVersionNumber = '';
         $updateFound = false;
         if($update_plugins){

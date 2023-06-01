@@ -136,8 +136,8 @@ class WADA_Sensor_Plg_WADA extends WADA_Sensor_Base
 
         list($beforeSeverityTriggers, $beforeSensorTriggers) = WADA_Model_Notification::separateNotificationTriggers($notificationBeforeUpdate->triggers);
         list($afterSeverityTriggers, $afterSensorTriggers) = WADA_Model_Notification::separateNotificationTriggers($notificationAfterUpdate->triggers);
-        list($beforeUserTargets, $beforeRoleTargets, $beforeEmailTargets) = WADA_Model_Notification::separateNotificationTargets($notificationBeforeUpdate->targets);
-        list($afterUserTargets, $afterRoleTargets, $afterEmailTargets) =  WADA_Model_Notification::separateNotificationTargets($notificationAfterUpdate->targets);
+        list($beforeUserTargets, $beforeRoleTargets, $beforeEmailTargets, $beforeIntegrationTargets) = WADA_Model_Notification::separateNotificationTargets($notificationBeforeUpdate->targets);
+        list($afterUserTargets, $afterRoleTargets, $afterEmailTargets, $afterIntegrationTargets) =  WADA_Model_Notification::separateNotificationTargets($notificationAfterUpdate->targets);
 
         $sensorTriggers = WADA_CompUtils::getChangedObjectIdsInArrays($beforeSensorTriggers, $afterSensorTriggers, 'trigger_id', 'Triggers/Sensor');
         $severityTriggers = WADA_CompUtils::getChangedObjectIdsInArrays($beforeSeverityTriggers, $afterSeverityTriggers, 'trigger_id', 'Triggers/Severity');
@@ -173,7 +173,7 @@ class WADA_Sensor_Plg_WADA extends WADA_Sensor_Base
         if(!$this->isActiveSensor(self::EVT_PLG_WADA_NOTIFICATION_DELETE)) return $this->skipEvent(self::EVT_PLG_WADA_NOTIFICATION_DELETE);
         WADA_Log::debug('onNotificationDelete for notification '.$notificationId.', notification before deleting: '.print_r($notificationBeforeDelete, true));
         list($severityTriggers, $sensorTriggers) = WADA_Model_Notification::separateNotificationTriggers($notificationBeforeDelete->triggers);
-        list($userTargets, $roleTargets, $emailTargets) = WADA_Model_Notification::separateNotificationTargets($notificationBeforeDelete->targets);
+        list($userTargets, $roleTargets, $emailTargets, $integrationTargets) = WADA_Model_Notification::separateNotificationTargets($notificationBeforeDelete->targets);
         $infos = array();
         $infos[] = self::getEventInfoElement('name', $notificationBeforeDelete->name);
         $infos[] = self::getEventInfoElement('active', $notificationBeforeDelete->active);

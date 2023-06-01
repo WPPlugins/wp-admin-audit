@@ -194,6 +194,7 @@ class WADA_Model_Sensor extends WADA_Model_Base
     public static function getEventGroupNames(){
         $eventGroupNames = array();
         $eventGroupNames[WADA_Sensor_Base::GRP_CORE] = __('Core', 'wp-admin-audit');
+        $eventGroupNames[WADA_Sensor_Base::GRP_FILE] = __('File', 'wp-admin-audit');
         $eventGroupNames[WADA_Sensor_Base::GRP_MEDIA] = __('Media', 'wp-admin-audit');
         $eventGroupNames[WADA_Sensor_Base::GRP_POST] = __('Post', 'wp-admin-audit');
         $eventGroupNames[WADA_Sensor_Base::GRP_TAXONOMY] = __('Taxonomy', 'wp-admin-audit');
@@ -206,7 +207,6 @@ class WADA_Model_Sensor extends WADA_Model_Base
 
         $eventGroupNames = apply_filters('wp_admin_audit_extension_event_group_names', $eventGroupNames);
         return $eventGroupNames;
-
     }
 
     public static function getEventGroupName($eventGroup){
@@ -216,6 +216,33 @@ class WADA_Model_Sensor extends WADA_Model_Base
             return $eventGroupNames[$eventGroup];
         }
         return $eventGroup; // fallback
+    }
+
+    public static function getEventGroupIcons(){
+        $eventGroupIcons = array();
+        $eventGroupIcons[WADA_Sensor_Base::GRP_CORE] = '🛠‍';
+        $eventGroupIcons[WADA_Sensor_Base::GRP_FILE] = '📄';
+        $eventGroupIcons[WADA_Sensor_Base::GRP_MEDIA] = '🖼';
+        $eventGroupIcons[WADA_Sensor_Base::GRP_POST] = '📝';
+        $eventGroupIcons[WADA_Sensor_Base::GRP_TAXONOMY] = '✳';
+        $eventGroupIcons[WADA_Sensor_Base::GRP_SETTING] = '⚙';
+        $eventGroupIcons[WADA_Sensor_Base::GRP_OPTION] = '☑';
+        $eventGroupIcons[WADA_Sensor_Base::GRP_THEME] = '🌄';
+        $eventGroupIcons[WADA_Sensor_Base::GRP_USER] = '👤';
+        $eventGroupIcons[WADA_Sensor_Base::GRP_PLUGIN] = '🤖';
+        $eventGroupIcons[WADA_Sensor_Base::GRP_PLG_WADA] = '🛂';
+
+        $eventGroupIcons = apply_filters('wp_admin_audit_extension_event_group_icons', $eventGroupIcons);
+        return $eventGroupIcons;
+    }
+
+    public static function getEventGroupIcon($eventGroup){
+        $eventGroupIcons = self::getEventGroupIcons();
+
+        if(array_key_exists($eventGroup, $eventGroupIcons)){
+            return $eventGroupIcons[$eventGroup];
+        }
+        return '🔔'; // fallback
     }
 
     protected function loadData($onlyReturnNoInternalUpdate = false){

@@ -18,7 +18,8 @@ class WADA_Widget_LoginAttempts implements WADA_Widget_WidgetInterface
 
     public function addIfActiveAndRelevant(){
         $active = WADA_Settings::isLoginAttemptsWidgetEnabled();
-        if($active){
+        $hasData = $this->hasData();
+        if($active && $hasData){
             $userCanManageOptions = current_user_can( 'manage_options' ); // consistent with permissions elsewhere in plugin - only then add dashboard widget
             if($userCanManageOptions) {
                 wp_add_dashboard_widget(
@@ -28,6 +29,15 @@ class WADA_Widget_LoginAttempts implements WADA_Widget_WidgetInterface
                 );
             }
         }
+    }
+
+    protected function hasData(){
+        $options = array(
+            'login_attempts'
+        );
+        $statsModel = new WADA_Model_Stats($options);
+        $stats = $statsModel->_data;
+        return ($stats['login_attempts_7d']>0);
     }
 
     public function display($returnAsString = false){
@@ -40,28 +50,24 @@ class WADA_Widget_LoginAttempts implements WADA_Widget_WidgetInterface
         );
         $statsModel = new WADA_Model_Stats($options);
         $stats = $statsModel->_data;
-        if($stats['login_attempts_7d']>0):
-            $timeFrames = array('7', '30', '90');
-            ?><ul><?php
-            foreach($timeFrames AS $timeFrame):
-                $arrKey = 'login_attempts_'.$timeFrame.'d';
-                if($stats[$arrKey] == 1){
-                    $linkText = __('from one IP address', 'wp-admin-audit');
-                }else{
-                    $linkText = sprintf(__('%d IP addresses', 'wp-admin-audit'), $stats[$arrKey]);
-                }
-                $failedLoginAttemptsLink = sprintf(
-                    '<a href="' . admin_url('admin.php?page=wp-admin-audit-logins&timef='.$timeFrame.'d') . '">%s</a>',
-                    $linkText
-                );
-                ?>
-                <li class="wada-db-stat-line-item"><span class="wada-db-stat-sub-cat wide-cat"><?php echo sprintf(__('within %d days from', 'wp-admin-audit'), $timeFrame); ?></span> <span class="wada-db-stat-sub-cr"><?php echo $failedLoginAttemptsLink; ?></span></li>
-            <?php
-            endforeach; ?>
-            </ul>
+        $timeFrames = array('7', '30', '90');
+        ?><ul><?php
+        foreach($timeFrames AS $timeFrame):
+            $arrKey = 'login_attempts_'.$timeFrame.'d';
+            if($stats[$arrKey] == 1){
+                $linkText = __('from one IP address', 'wp-admin-audit');
+            }else{
+                $linkText = sprintf(__('%d IP addresses', 'wp-admin-audit'), $stats[$arrKey]);
+            }
+            $failedLoginAttemptsLink = sprintf(
+                '<a href="' . admin_url('admin.php?page=wp-admin-audit-logins&timef='.$timeFrame.'d') . '">%s</a>',
+                $linkText
+            );
+            ?>
+            <li class="wada-db-stat-line-item"><span class="wada-db-stat-sub-cat wide-cat"><?php echo sprintf(__('within %d days from', 'wp-admin-audit'), $timeFrame); ?></span> <span class="wada-db-stat-sub-cr"><?php echo $failedLoginAttemptsLink; ?></span></li>
         <?php
-        endif;
-        ?>
+        endforeach; ?>
+        </ul>
         <div class="wada-central-container">
         </div>
         <?php

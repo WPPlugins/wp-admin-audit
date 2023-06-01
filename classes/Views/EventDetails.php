@@ -121,7 +121,7 @@ class WADA_View_EventDetails extends WADA_View_BaseForm
                                     </div>
                                     <?php
                                     if(WADA_Version::getFtSetting(WADA_Version::FT_ID_NOTI)){
-                                        $notifications = WADA_NotificationQueue::getEventNotificationsForEventId($this->item->id);
+                                        $notifications = WADA_Notification_Queue::getEventNotificationsForEventId($this->item->id);
                                         ?>
                                         <div id="wada-event-details-data-notifications" class="postbox">
                                             <div class="inside">

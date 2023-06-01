@@ -179,7 +179,7 @@ abstract class WADA_View_BaseList extends WP_List_Table
 
     public function ajax_response()
     {
-        WADA_Log::debug(static::VIEW_IDENTIFIER.'->ajax_response');
+        WADA_Log::debug(static::VIEW_IDENTIFIER.'->ajax_response (nonce_action: '.static::NONCE_ACTION.' / nonce_name: '.static::NONCE_NAME.')');
         check_ajax_referer(static::NONCE_ACTION, static::NONCE_NAME);
 
         $this->loadingContext = 'ajax';

@@ -3,12 +3,12 @@
  * Plugin Name: WP Admin Audit
  * Plugin URI: https://wpadminaudit.com/
  * Description: Monitor the security relevant activities on your site and get notified when something out of the usual is happening. Browse the event log to find out who did what at which time.
- * Version: 1.2.4
+ * Version: 1.2.5
  * Author: brandtoss
  * Author URI: https://wpadminaudit.com/
  * License: GPL2
  * License URI: http://www.gnu.org/licenses/gpl-2.0.txt
- * Requires at least: 5.6
+ * Requires at least: 5.5
  * Requires PHP: 5.6
  *
  * Text Domain: wp-admin-audit
@@ -35,7 +35,7 @@
 if ( ! class_exists( 'WpAdminAudit' ) ) {
     class WpAdminAudit
     {
-        public $version = '1.2.4';
+        public $version = '1.2.5';
         protected $eventListener;
 
         public function __construct()
@@ -119,10 +119,6 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
             require_once 'classes/Application/Settings.php';
             require_once 'classes/Application/Updater.php';
             require_once 'classes/Application/Version.php';
-            require_once 'classes/Notification/NotificationLog.php';
-            require_once 'classes/Notification/NotificationQueue.php';
-            require_once 'classes/Notification/NotificationSender.php';
-            require_once 'classes/Notification/NotificationEmailSender.php';
             require_once 'classes/Utils/CommentUtils.php';
             require_once 'classes/Utils/CompUtils.php';
             require_once 'classes/Utils/DateUtils.php';
@@ -150,11 +146,11 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
 
             // Schedules
             add_action( 'wp_admin_audit_maintenance', array( 'WADA_Maintenance', 'scheduledRun' ) );
-            add_action( 'wp_admin_audit_queue_work', array( 'WADA_NotificationQueue', 'workOnQueue' ), 10 );
+            add_action( 'wp_admin_audit_queue_work', array( 'WADA_Notification_Queue', 'workOnQueue' ), 10 );
             add_action( 'wp_admin_audit_queue_work', array( 'WADA_Replicator_Worker', 'workOnPendingReplications' ), 9 ); // same hook, higher priority for replications
 
             // Internal hooks
-            add_action( 'wp_admin_audit_new_event', array( 'WADA_NotificationQueue', 'matchAndQueueEvent' ), 10, 2 );
+            add_action( 'wp_admin_audit_new_event', array( 'WADA_Notification_Queue', 'matchAndQueueEvent' ), 10, 2 );
 
             WADA_BackendSum::autoResetExtensionCacheOnPluginLifecycleActivities();
             add_filter('plugins_api', array('WADA_BackendSum', 'injectPluginInfos'), 25, 3);
@@ -196,8 +192,10 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
             }elseif(strpos($className , 'WADA_Widget_' ) === 0) {
                 $namePart = substr($className, strlen('WADA_Widget_'));
                 $inclPath = 'classes/Views/Widgets/' . $namePart . '.php';
+            }elseif($className === 'WADA_HtmlUtils') {
+                $inclPath = 'classes/Utils/HtmlUtils.php';
             }else{
-                $folders = array('Model', 'Sensor', 'View', 'Replicator');
+                $folders = array('Model', 'Sensor', 'View', 'Notification', 'Replicator');
                 if(strpos($className, 'WADA_') === 0) {
                     foreach($folders as $folder) {
                         if(strpos($className, 'WADA_' . $folder . '_') === 0) {
@@ -214,7 +212,7 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
                 if(is_file(__DIR__.'/'.$inclPath)){
                     require_once __DIR__.'/'.$inclPath;
                 }else{
-                //    error_log('WADA autoload '.$className .' NOT EXISTING where we thought');
+                    // error_log('WADA autoload '.$className .' NOT EXISTING where we thought ('.(__DIR__.'/'.$inclPath).')');
                 }
             }
         }

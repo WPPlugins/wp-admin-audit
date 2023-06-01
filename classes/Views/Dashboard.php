@@ -31,8 +31,8 @@ class WADA_View_Dashboard extends WADA_View_BaseForm
     }
 
     protected function displayForm(){
-        $pluginPath = 'wp-admin-audit';
-        $assetsUrl = trailingslashit( plugins_url($pluginPath) );
+        $pluginSlug = basename(realpath(__DIR__.'/../../'));
+        $assetsUrl = trailingslashit( plugins_url($pluginSlug) );
     ?>
         <div class="wrap">
             <h1><?php _e('Dashboard', 'wp-admin-audit'); ?></h1>

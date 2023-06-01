@@ -51,89 +51,94 @@ class WADA_DateUtils
         return false;
     }
 
-    protected static function formatUTCforWp($utcDateTimeStr, $formatString, $timeZone = null){
-        if(!$timeZone){
-            $timeZone = wp_timezone();
+    /**
+     * @param string $utcDateTimeStr
+     * @param string $locale
+     * @return false|string
+     */
+    public static function formatUTCasDatetimeForWP($utcDateTimeStr, $locale = null){
+        list($dateType, $timeType) = WADA_Settings::getDateFormatForDatetime(true, true);
+        return self::doIntlDateFormatting($utcDateTimeStr, $dateType, $timeType, $locale);
+    }
+
+    /**
+     * @param string $utcDateTimeStr
+     * @param string $locale
+     * @return false|string
+     */
+    public static function formatUTCasDateForWP($utcDateTimeStr, $locale = null){
+        $dateType = WADA_Settings::getDateFormatForDateOnly(true);
+        $timeType = IntlDateFormatter::NONE;
+        return self::doIntlDateFormatting($utcDateTimeStr, $dateType, $timeType, $locale);
+    }
+
+    protected static function doIntlDateFormatting($utcDateTimeStr,
+                                                   $dateType, $timeType,
+                                                   $locale = null,
+                                                   $sourceTimezone = null, $targetTimezone = null){
+        if(!$sourceTimezone){ // default source timezone is UTC, this is what we use
+            $sourceTimezone = new DateTimeZone('UTC');
+        }
+        if(!$targetTimezone){ // target = whatever WP user wants to have
+            $targetTimezone = wp_timezone();
+        }
+        if(!$locale){
+            $locale = get_user_locale();
         }
         try {
-            $dateUTC = new DateTime($utcDateTimeStr, new DateTimeZone('UTC'));
-            $dateUTC->setTimezone($timeZone);
-            return $dateUTC->format($formatString);
+            $dateUTC = new DateTime($utcDateTimeStr, $sourceTimezone);
+            $dateUTC->setTimezone($targetTimezone);
+
+            $dateFormatter = new IntlDateFormatter(
+                $locale,
+                $dateType,
+                $timeType,
+                $targetTimezone
+            );
+            return $dateFormatter->format($dateUTC);
         } catch (Exception $e) {
-            WADA_Log::error('WADA_DateUtils/formatUTCforWp error: '.$e->getMessage());
+            WADA_Log::error('WADA_DateUtils/doIntlDateFormatting error: '.$e->getMessage());
             WADA_Log::error('utcDateTimeStr: '.$utcDateTimeStr);
-            WADA_Log::error('formatString: '.$formatString);
-            WADA_Log::error('timeZone (name): '.(($timeZone && method_exists($timeZone, 'getName')) ? $timeZone->getName() : ''));
+            WADA_Log::error('dateType: '.$dateType);
+            WADA_Log::error('timeType: '.$timeType);
+            WADA_Log::error('sourceTimezone (name): '.(($sourceTimezone && method_exists($sourceTimezone, 'getName')) ? $sourceTimezone->getName() : ''));
+            WADA_Log::error('targetTimezone (name): '.(($targetTimezone && method_exists($targetTimezone, 'getName')) ? $targetTimezone->getName() : ''));
         }
         return false;
     }
 
-    /**
-     * @param string $utcDateTimeStr
-     * @param null|string $formatString
-     * @param null|DateTimeZone $timeZone
-     * @return false|string
-     */
-    public static function formatUTCasDatetimeForWP($utcDateTimeStr, $formatString = null, $timeZone = null){
-        if(!$formatString){
-            $formatString = self::getDefaultDateTimeFormat();
-        }
-        return self::formatUTCforWp($utcDateTimeStr, $formatString, $timeZone);
-    }
-
-    /**
-     * @param string $utcDateTimeStr
-     * @param null|string $formatString
-     * @param null|DateTimeZone $timeZone
-     * @return false|string
-     */
-    public static function formatUTCasDateForWP($utcDateTimeStr, $formatString = null, $timeZone = null){
-        if(!$formatString){
-            $formatString = self::getDefaultDateFormat();
-        }
-        return self::formatUTCforWp($utcDateTimeStr, $formatString, $timeZone);
-    }
-
     public static function timeAgo($utcDateTimeStr){
-        $from = self::formatUTCdateTimeAsUnixTimestamp($utcDateTimeStr);
-        $to = self::getUTCUnixTimestamp();
-        $diff = human_time_diff($from, $to);
-        return sprintf(__('%s ago', 'wp-admin-audit'), $diff);
+        try {
+            $from = self::formatUTCdateTimeAsUnixTimestamp($utcDateTimeStr);
+            $to = self::getUTCUnixTimestamp();
+            $diff = human_time_diff($from, $to);
+            return sprintf(__('%s ago', 'wp-admin-audit'), $diff);
+        } catch (Exception $e) {
+            WADA_Log::error('WADA_DateUtils/timeAgo error: '.$e->getMessage());
+            WADA_Log::error('utcDateTimeStr: '.$utcDateTimeStr);
+        }
     }
 
+    /**
+     * @throws Exception
+     */
     public static function getUTCUnixTimestamp(){
         return self::formatUTCdateTimeAsUnixTimestamp('now');
     }
 
+    /**
+     * @throws Exception
+     */
     public static function formatUTCdateTimeAsUnixTimestamp($utcDateTimeStr){
         $dateUTC = new DateTime($utcDateTimeStr, new DateTimeZone('UTC'));
         return $dateUTC->getTimestamp();
     }
 
-    public static function formatWPDatetimeForWP($wpDateTimeStr, $formatString = null, $timeZone = null){
-        if(!$formatString){
-            $formatString = self::getDefaultDateTimeFormat();
-        }
-        if(!$timeZone){
-            $timeZone = wp_timezone();
-        }
-        try {
-            $dateWP = new DateTime($wpDateTimeStr, $timeZone);
-            return $dateWP->format($formatString);
-        } catch (Exception $e) {
-            WADA_Log::error('WADA_DateUtils/formatWPDatetimeForWP error: '.$e->getMessage());
-            WADA_Log::error('wpDateTimeStr: '.$wpDateTimeStr);
-            WADA_Log::error('formatString: '.$formatString);
-            WADA_Log::error('timeZone (name): '.(($timeZone && method_exists($timeZone, 'getName')) ? $timeZone->getName() : ''));
-        }
-        return false;
-    }
-
-    protected static function getDefaultDateTimeFormat(){
-        return __( 'F j, Y g:i a', 'wp-admin-audit' );
-    }
-
-    protected static function getDefaultDateFormat(){
-        return __( 'F j, Y', 'wp-admin-audit' );
+    public static function formatWPDatetimeForWP($wpDateTimeStr, $locale = null){
+        // only speciality is that the source timezone here is not the UTC, but WP timezone as well (same as target)
+        $sourceTimezone = wp_timezone();
+        $targetTimezone = wp_timezone();
+        list($dateType, $timeType) = WADA_Settings::getDateFormatForDatetime(true, true);
+        return self::doIntlDateFormatting($wpDateTimeStr, $dateType, $timeType, $locale, $sourceTimezone, $targetTimezone);
     }
 }

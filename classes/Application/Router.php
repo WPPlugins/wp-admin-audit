@@ -126,7 +126,7 @@ class WADA_Router
                 $view->downloadLogAjaxRespsonse(); // will exit execution w/ die()
                 break;
             case '_wada_ajax_process_queue':
-                WADA_NotificationQueue::processNotificationsOfNextEvent();
+                WADA_Notification_Queue::processNotificationsOfNextEvent();
                 die( json_encode( array('success' => true, 'msg' => __('Processed queue', 'wp-admin-audit')) ) );
             // break; // we do die before, so no break needed
             case '_wada_ajax_debug_action':

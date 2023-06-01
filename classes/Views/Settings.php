@@ -25,6 +25,8 @@ class WADA_View_Settings extends WADA_View_BaseForm
         if($settingsSubmitted === 'general') {
             WADA_Settings::setRetentionPeriod(intval($_POST[WADA_Settings::EVENT_LOG_RETENTION_PERIOD_NUM]), sanitize_text_field($_POST[WADA_Settings::EVENT_LOG_RETENTION_PERIOD_UNIT]));
             WADA_Settings::setIsAnonymizeIPAddress(array_key_exists(WADA_Settings::ANONYMIZE_IP_ADDRESS, $_POST));
+            WADA_Settings::setDateFormatForDateOnly(sanitize_text_field($_POST[WADA_Settings::DATE_FORMAT_DATE_ONLY]));
+            WADA_Settings::setDateFormatForDatetime(sanitize_text_field($_POST[WADA_Settings::DATE_FORMAT_DATE_TIME]));
             WADA_Settings::setIsDeleteDatabaseDataOnUninstall(array_key_exists(WADA_Settings::DELETE_DB_DATA_ON_UNINSTALL, $_POST));
             WADA_Settings::setLoggingLevel(intval($_POST[WADA_Settings::LOGGING_LEVEL]));
             WADA_Settings::setLogFileSizeWarningLevel(intval($_POST[WADA_Settings::LOGGING_LOG_FILE_WARNING_SIZE_MB]));
@@ -47,6 +49,10 @@ class WADA_View_Settings extends WADA_View_BaseForm
             WADA_Settings::setReplicationToLogglyTags(array_key_exists(WADA_Settings::REPL_LOGGLY_TAGS, $_POST) ? sanitize_text_field($_POST[WADA_Settings::REPL_LOGGLY_TAGS]) : '');
             WADA_Settings::setReplicationToLogtailEnableStatus(array_key_exists(WADA_Settings::REPL_LOGTAIL_ENABLED, $_POST));
             WADA_Settings::setReplicationToLogtailToken(array_key_exists(WADA_Settings::REPL_LOGTAIL_TOKEN, $_POST) ? sanitize_text_field($_POST[WADA_Settings::REPL_LOGTAIL_TOKEN]) : '');
+        }elseif($settingsSubmitted === 'integra') {
+            WADA_Settings::setIntegrationForLogsnagEnableStatus(array_key_exists(WADA_Settings::INTEG_LOGSNAG_ENABLED, $_POST));
+            WADA_Settings::setIntegrationForLogsnagToken(array_key_exists(WADA_Settings::INTEG_LOGSNAG_TOKEN, $_POST) ? sanitize_text_field($_POST[WADA_Settings::INTEG_LOGSNAG_TOKEN]) : '');
+            WADA_Settings::setIntegrationForLogsnagProject(array_key_exists(WADA_Settings::INTEG_LOGSNAG_PROJECT, $_POST) ? sanitize_text_field($_POST[WADA_Settings::INTEG_LOGSNAG_PROJECT]) : '');
         }elseif($settingsSubmitted === 'extensi') {
             $executeHookAfterSettingsUpdate = false;
             WADA_Log::debug('Extensions Form submit! '.print_r($_POST, true));
@@ -199,6 +205,7 @@ class WADA_View_Settings extends WADA_View_BaseForm
                     <a href="<?php echo admin_url('/admin.php?page=wp-admin-audit-settings'); ?>&tab=tab-extensi" class="nav-tab<?php echo ( $tab === 'tab-extensi' ? ' nav-tab-active' : '' ); ?>" data-slug="tab-extensi"><?php esc_html_e( 'Extensions', 'wp-admin-audit' ); ?></a>
                     <a href="<?php echo admin_url('/admin.php?page=wp-admin-audit-settings'); ?>&tab=tab-useracc" class="nav-tab<?php echo ( $tab === 'tab-useracc' ? ' nav-tab-active' : '' ); ?>" data-slug="tab-useracc"><?php esc_html_e( 'User accounts', 'wp-admin-audit' ); ?></a>
                     <a href="<?php echo admin_url('/admin.php?page=wp-admin-audit-settings'); ?>&tab=tab-replica" class="nav-tab<?php echo ( $tab === 'tab-replica' ? ' nav-tab-active' : '' ); ?>" data-slug="tab-replica"><?php esc_html_e( 'Replication', 'wp-admin-audit' ); ?></a>
+                    <a href="<?php echo admin_url('/admin.php?page=wp-admin-audit-settings'); ?>&tab=tab-integra" class="nav-tab<?php echo ( $tab === 'tab-integra' ? ' nav-tab-active' : '' ); ?>" data-slug="tab-integra"><?php esc_html_e( 'Integrations', 'wp-admin-audit' ); ?></a>
                     <?php
                     /*  */
                     ?>
@@ -230,6 +237,8 @@ class WADA_View_Settings extends WADA_View_BaseForm
                                 <?php WADA_Settings::renderSettingField(WADA_Settings::WIDGET_LAST_ACTIVITIES_NR_ITEMS, true, true, true, true, array('input_class' => 'small-text')); ?>
                                 <?php WADA_Settings::renderSettingField(WADA_Settings::WIDGET_LOGIN_ATTEMPTS_ENABLED); ?>
                                 <?php WADA_Settings::renderSettingField(WADA_Settings::ANONYMIZE_IP_ADDRESS); ?>
+                                <?php WADA_Settings::renderSettingField(WADA_Settings::DATE_FORMAT_DATE_ONLY); ?>
+                                <?php WADA_Settings::renderSettingField(WADA_Settings::DATE_FORMAT_DATE_TIME); ?>
                                 <?php WADA_Settings::renderSettingField(WADA_Settings::DELETE_DB_DATA_ON_UNINSTALL); ?>
                                 <?php WADA_Settings::renderSettingField(WADA_Settings::LOGGING_LEVEL); ?>
                                 <?php WADA_Settings::renderSettingField(WADA_Settings::LOGGING_LOG_FILE_WARNING_SIZE_MB, true, true, true, true, array('input_class' => 'small-text')); ?>
@@ -391,9 +400,10 @@ class WADA_View_Settings extends WADA_View_BaseForm
                         // Set "demo" values to show in product editions where this is not available
                         WADA_Settings::setReplicationToLogglyEnableStatus(1);
                         WADA_Settings::setReplicationToLogglyToken('xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx');
-                        WADA_Settings::setReplicationToLogglyTags('wp-admin-audit', 'wordpress');
+                        WADA_Settings::setReplicationToLogglyTags('wp-admin-audit, wordpress');
                         WADA_Settings::setReplicationToLogtailEnableStatus(1);
                         WADA_Settings::setReplicationToLogtailToken('AbcDEFghIjkLmNOpQrstUv1w');
+                        WADA_Settings::setIntegrationForLogsnagEnableStatus(1);
                         ?>
                         <h3><?php esc_html_e( 'Replication', 'wp-admin-audit' ); ?>
                             <span class="available-in-pro-edition"><?php echo ' &mdash; '.'<a href="https://wpadminaudit.com/pricing?utm_source=wada-plg&utm_medium=referral&utm_campaign=available-pro&utm_content=replicate" target="_blank">'.sprintf(__('Available in %s', 'wp-admin-audit'), WADA_Version::getMinV4Ft(WADA_Version::FT_ID_REPLICATE)).'</a>'; ?></span>
@@ -408,7 +418,7 @@ class WADA_View_Settings extends WADA_View_BaseForm
                         </table>
                         <table class="form-table wada-settings-table">
                             <tbody>
-                            <tr><td colspan="2"><h3><?php _e('Logtail', 'wp-admin-audit'); ?></h3></td></tr>
+                            <tr><td colspan="2"><h3><?php _e('Better Stack (formerly: Logtail)', 'wp-admin-audit'); ?></h3></td></tr>
                             <?php WADA_Settings::renderDisabledSettingField(WADA_Settings::REPL_LOGTAIL_ENABLED); ?>
                             <?php WADA_Settings::renderDisabledSettingField(WADA_Settings::REPL_LOGTAIL_TOKEN); ?>
                             </tbody>
@@ -425,6 +435,52 @@ class WADA_View_Settings extends WADA_View_BaseForm
                         <p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="<?php esc_attr_e('Save replication settings', 'wp-admin-audit'); ?>"></p>
                     </form>
                 </div>
+
+
+            <div class="nav-tab-content<?php echo ( $tab === 'tab-integra' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-tab-integra">
+                <div class="wada-settings-desc"><?php _e('Manage your third-party integrations here', 'wp-admin-audit'); ?></div>
+                <form id="<?php echo self::VIEW_IDENTIFIER; ?>" method="post">
+                    <?php wp_nonce_field(self::VIEW_IDENTIFIER); ?>
+                    <input type="hidden" name="page" value="<?php echo esc_attr($this->getCurrentPage()); ?>" />
+                    <input type="hidden" name="form-submitted" value="integra" />
+
+                    <?php
+                    /*  */
+                    ?>
+
+                    <?php
+                    /* @@REMOVE_START_WADA_enterprise@@ */
+                    /* @@REMOVE_START_WADA_business@@ */
+                    /* @@REMOVE_START_WADA_startup@@ */
+                    // Set "demo" values to show in product editions where this is not available
+                    WADA_Settings::setIntegrationForLogsnagEnableStatus(1);
+                    WADA_Settings::setIntegrationForLogsnagToken('1a2b3cd45e67890f123456789a123abc');
+                    WADA_Settings::setIntegrationForLogsnagProject('my-wp-events');
+                    ?>
+                    <h3><?php _e( 'Notifications', 'wp-admin-audit' ); ?>
+                        <span class="available-in-pro-edition"><?php echo ' &mdash; '.'<a href="https://wpadminaudit.com/pricing?utm_source=wada-plg&utm_medium=referral&utm_campaign=available-pro&utm_content=integ-noti" target="_blank">'.sprintf(__('Available in %s', 'wp-admin-audit'), WADA_Version::getMinV4Ft(WADA_Version::FT_ID_NOTI)).'</a>'; ?></span>
+                    </h3>
+                    <table class="form-table wada-settings-table">
+                        <tbody>
+                        <tr><td colspan="2"><h4><?php _e('Logsnag', 'wp-admin-audit'); ?></h4></td></tr>
+                        <tr><td colspan="2"><?php _e( 'Receive push notifications via Logsnag. You can use it as a notification target when you setup a new notification.', 'wp-admin-audit' ); ?></td></tr>
+                        <?php WADA_Settings::renderDisabledSettingField(WADA_Settings::INTEG_LOGSNAG_ENABLED); ?>
+                        <?php WADA_Settings::renderDisabledSettingField(WADA_Settings::INTEG_LOGSNAG_TOKEN); ?>
+                        <?php WADA_Settings::renderDisabledSettingField(WADA_Settings::INTEG_LOGSNAG_PROJECT); ?>
+                        </tbody>
+                    </table>
+                    <?php
+                    WADA_Settings::setIntegrationForLogsnagEnableStatus(0); // disable again
+                    WADA_Settings::setIntegrationForLogsnagToken('');
+                    /* @@REMOVE_END_WADA_startup@@ */
+                    /* @@REMOVE_END_WADA_business@@ */
+                    /* @@REMOVE_END_WADA_enterprise@@ */
+                    ?>
+
+                    <p class="submit"><input type="submit" name="submit" id="submit" class="button button-primary" value="<?php esc_attr_e('Save integration settings', 'wp-admin-audit'); ?>"></p>
+                </form>
+            </div>
+
             <?php
             /*  */
             ?>

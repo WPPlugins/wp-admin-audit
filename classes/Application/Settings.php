@@ -36,6 +36,11 @@ class WADA_Settings
     const LICENSE_KEY = 24;
     const LICENSE_STATUS = 25;
     const WIDGET_LOGIN_ATTEMPTS_ENABLED = 26;
+    const INTEG_LOGSNAG_ENABLED = 27;
+    const INTEG_LOGSNAG_TOKEN = 28;
+    const INTEG_LOGSNAG_PROJECT = 29;
+    const DATE_FORMAT_DATE_ONLY = 30;
+    const DATE_FORMAT_DATE_TIME = 31;
 
     public static function getMetadataForAllSettings(){
         $metaDataArray = array(
@@ -52,7 +57,7 @@ class WADA_Settings
             ),
             'setting'.self::DB_VERSION => (object) array(
                 'settingId' => self::DB_VERSION,
-                'defaultVal' => '1.2.4',
+                'defaultVal' => '1.2.5',
                 'getMethod' => 'getDatabaseVersion',
                 'setMethod' => 'setDatabaseVersion',
                 'externalType' => 'string',
@@ -332,8 +337,8 @@ class WADA_Settings
                 'externalType' => 'bool',
                 'storageType' => 'int',
                 'field' => 'checkbox',
-                'label' => __('Logtail', 'wp-admin-audit'),
-                'title' => __('Activate replication to Logtail (https://logtail.com/)', 'wp-admin-audit')
+                'label' => __('Better Stack (formerly: Logtail)', 'wp-admin-audit'),
+                'title' => __('Activate replication to Better Stack (https://betterstack.com/logs)', 'wp-admin-audit')
             ),
             'setting'.self::REPL_LOGTAIL_TOKEN => (object) array(
                 'settingId' => self::REPL_LOGTAIL_TOKEN,
@@ -346,7 +351,7 @@ class WADA_Settings
                 'placeholder' => 'AbcDEFghIjkLmNOpQrstUv1w',
                 'input_class' => 'regular-text',
                 'label' => __('API Token', 'wp-admin-audit'),
-                'title' => __('Create a new "HTTP" source in Logtail and use the API token ("Source token").', 'wp-admin-audit'),
+                'title' => __('Create a new "HTTP" source in Better Stack (formerly: Logtail) and use the API token ("Source token").', 'wp-admin-audit'),
                 'hideLike' => (object) array('setting_controlling' => self::REPL_LOGTAIL_ENABLED, 'setting_value_to_show' => '1')
             ),
             'setting'.self::LICENSE_KEY => (object) array(
@@ -372,17 +377,79 @@ class WADA_Settings
                 'field' => 'none'
             ),
             'setting'.self::WIDGET_LOGIN_ATTEMPTS_ENABLED => (object) array(
-            'settingId' => self::WIDGET_LOGIN_ATTEMPTS_ENABLED,
-            'defaultVal' =>  '1',
-            'getMethod' => 'isLoginAttemptsWidgetEnabled',
-            'setMethod' => 'setLoginAttemptsWidgetEnabled',
-            'externalType' => 'bool',
-            'storageType' => 'int',
-            'field' => 'checkbox',
-            'label' => __('Show "Login Attempts" widget', 'wp-admin-audit'),
-            'title' => __('Enable or disable the admin dashboard widget "Login Attempts"', 'wp-admin-audit')
+                'settingId' => self::WIDGET_LOGIN_ATTEMPTS_ENABLED,
+                'defaultVal' =>  '1',
+                'getMethod' => 'isLoginAttemptsWidgetEnabled',
+                'setMethod' => 'setLoginAttemptsWidgetEnabled',
+                'externalType' => 'bool',
+                'storageType' => 'int',
+                'field' => 'checkbox',
+                'label' => __('Show "Login Attempts" widget', 'wp-admin-audit'),
+                'title' => __('Enable or disable the admin dashboard widget "Login Attempts"', 'wp-admin-audit')
+            ),
+            'setting'.self::INTEG_LOGSNAG_ENABLED => (object) array(
+                'settingId' => self::INTEG_LOGSNAG_ENABLED,
+                'defaultVal' =>  '0',
+                'getMethod' => 'isIntegrationForLogsnagEnabled',
+                'setMethod' => 'setIntegrationForLogsnagEnableStatus',
+                'externalType' => 'bool',
+                'storageType' => 'int',
+                'field' => 'checkbox',
+                'label' => __('Logsnag', 'wp-admin-audit'),
+                'title' => __('Activate integration with Logsnag (https://logsnag.com/)', 'wp-admin-audit')
+            ),
+            'setting'.self::INTEG_LOGSNAG_TOKEN => (object) array(
+                'settingId' => self::INTEG_LOGSNAG_TOKEN,
+                'defaultVal' =>  '',
+                'getMethod' => 'getIntegrationForLogsnagToken',
+                'setMethod' => 'setIntegrationForLogsnagToken',
+                'externalType' => 'string',
+                'storageType' => 'string',
+                'field' => 'input',
+                'placeholder' => '1a2b3cd45e67890f123456789a123abc',
+                'input_class' => 'regular-text',
+                'label' => __('API Token', 'wp-admin-audit'),
+                'title' => __("Your API token for Logsnag, see https://app.logsnag.com/dashboard/settings/api", 'wp-admin-audit'),
+                'hideLike' => (object) array('setting_controlling' => self::INTEG_LOGSNAG_ENABLED, 'setting_value_to_show' => '1')
+            ),
+            'setting'.self::INTEG_LOGSNAG_PROJECT => (object) array(
+                'settingId' => self::INTEG_LOGSNAG_PROJECT,
+                'defaultVal' =>  'my-wp-events',
+                'getMethod' => 'getIntegrationForLogsnagProject',
+                'setMethod' => 'setIntegrationForLogsnagProject',
+                'externalType' => 'string',
+                'storageType' => 'string',
+                'field' => 'input',
+                'placeholder' => 'my-wp-events',
+                'input_class' => 'regular-text',
+                'label' => __('Project', 'wp-admin-audit'),
+                'title' => __("The name of the project in Logsnag into which the WordPress activities and events should be posted", 'wp-admin-audit'),
+                'hideLike' => (object) array('setting_controlling' => self::INTEG_LOGSNAG_ENABLED, 'setting_value_to_show' => '1')
+            ),
+            'setting'.self::DATE_FORMAT_DATE_ONLY => (object) array(
+                'settingId' => self::DATE_FORMAT_DATE_ONLY,
+                'defaultVal' =>  'medium',
+                'getMethod' => 'getDateFormatForDateOnly',
+                'setMethod' => 'setDateFormatForDateOnly',
+                'externalType' => 'string',
+                'storageType' => 'string',
+                'field' => 'select',
+                'selectOptions' => array('WADA_Settings', 'getDateFormatForDateOnlySelectOptions'),
+                'label' => __('Date format', 'wp-admin-audit'),
+                'title' => __('The date-only format used within WP Admin Audit', 'wp-admin-audit')
+            ),
+            'setting'.self::DATE_FORMAT_DATE_TIME => (object) array(
+                'settingId' => self::DATE_FORMAT_DATE_TIME,
+                'defaultVal' =>  'short/short',
+                'getMethod' => 'getDateFormatForDatetime',
+                'setMethod' => 'setDateFormatForDatetime',
+                'externalType' => 'string',
+                'storageType' => 'string',
+                'field' => 'select',
+                'selectOptions' => array('WADA_Settings', 'getDateFormatForDatetimeSelectOptions'),
+                'label' => __('Datetime format', 'wp-admin-audit'),
+                'title' => __('The date/time format used within WP Admin Audit', 'wp-admin-audit')
             )
-
         );
         return (object) $metaDataArray;
     }
@@ -754,8 +821,8 @@ class WADA_Settings
         return self::getSetting(self::REPL_LOGGLY_TAGS, $default);
     }
 
-    public static function setReplicationToLogglyTags($token){
-        return self::setSetting(self::REPL_LOGGLY_TAGS, $token);
+    public static function setReplicationToLogglyTags($tags){
+        return self::setSetting(self::REPL_LOGGLY_TAGS, $tags);
     }
 
     public static function isReplicationToLogtailEnabled($default=0) {
@@ -772,6 +839,136 @@ class WADA_Settings
 
     public static function setReplicationToLogtailToken($token){
         return self::setSetting(self::REPL_LOGTAIL_TOKEN, $token);
+    }
+
+    public static function isIntegrationForLogsnagEnabled($default=0){
+        return self::getSetting(self::INTEG_LOGSNAG_ENABLED, $default);
+    }
+
+    public static function setIntegrationForLogsnagEnableStatus($default=null){
+        return self::setSetting(self::INTEG_LOGSNAG_ENABLED, $default);
+    }
+
+    public static function getIntegrationForLogsnagToken($default=null){
+        return self::getSetting(self::INTEG_LOGSNAG_TOKEN, $default);
+    }
+
+    public static function setIntegrationForLogsnagToken($token){
+        return self::setSetting(self::INTEG_LOGSNAG_TOKEN, $token);
+    }
+
+    public static function getIntegrationForLogsnagProject($default=null){
+        return self::getSetting(self::INTEG_LOGSNAG_PROJECT, $default);
+    }
+
+    public static function setIntegrationForLogsnagProject($project){
+        return self::setSetting(self::INTEG_LOGSNAG_PROJECT, $project);
+    }
+
+    public static function getDateFormatForDateOnly($returnAsIntlDateFormatter = false, $default='medium'){
+        $strFormat = self::getSetting(self::DATE_FORMAT_DATE_ONLY, $default);
+        if($returnAsIntlDateFormatter){
+            return self::intlDateTimeFromStrToInt($strFormat);
+        }
+        return $strFormat;
+    }
+
+    public static function setDateFormatForDateOnly($dateFormat){
+        $allowedValues = array_keys(self::getDateFormatForDateOnlySelectOptions());
+        if(!in_array($dateFormat, $allowedValues)){
+            $dateFormat = 'medium';
+        }
+        return self::setSetting(self::DATE_FORMAT_DATE_ONLY, $dateFormat);
+    }
+
+    protected static function getExampleDateTimeString($dateType, $timeType, $locale, $timeZone){
+        $exampleDatetime = new DateTime();
+        $exampleDatetime->setTimezone($timeZone);
+
+        $dateFormatter = new IntlDateFormatter(
+            $locale,
+            $dateType,
+            $timeType,
+            $timeZone
+        );
+        return $dateFormatter->format($exampleDatetime);
+    }
+
+    public static function getDateFormatForDateOnlySelectOptions(){
+        $timeZone = wp_timezone();
+        $locale = get_user_locale();
+
+        return array(
+            'short' => self::getExampleDateTimeString(IntlDateFormatter::SHORT, IntlDateFormatter::NONE, $locale, $timeZone),
+            'medium' => self::getExampleDateTimeString(IntlDateFormatter::MEDIUM, IntlDateFormatter::NONE, $locale, $timeZone),
+            'long' => self::getExampleDateTimeString(IntlDateFormatter::LONG, IntlDateFormatter::NONE, $locale, $timeZone),
+            'full' => self::getExampleDateTimeString(IntlDateFormatter::FULL, IntlDateFormatter::NONE, $locale, $timeZone)
+        );
+    }
+
+    public static function getDateFormatForDatetimeSelectOptions(){
+        $timeZone = wp_timezone();
+        $locale = get_user_locale();
+
+        return array(
+            'short/short' => self::getExampleDateTimeString(IntlDateFormatter::SHORT, IntlDateFormatter::SHORT, $locale, $timeZone),
+            'short/medium' => self::getExampleDateTimeString(IntlDateFormatter::SHORT, IntlDateFormatter::MEDIUM, $locale, $timeZone),
+            'short/long' => self::getExampleDateTimeString(IntlDateFormatter::SHORT, IntlDateFormatter::LONG, $locale, $timeZone),
+            'medium/short' => self::getExampleDateTimeString(IntlDateFormatter::MEDIUM, IntlDateFormatter::SHORT, $locale, $timeZone),
+            'medium/medium' => self::getExampleDateTimeString(IntlDateFormatter::MEDIUM, IntlDateFormatter::MEDIUM, $locale, $timeZone),
+            'medium/long' => self::getExampleDateTimeString(IntlDateFormatter::MEDIUM, IntlDateFormatter::LONG, $locale, $timeZone),
+            'long/short' => self::getExampleDateTimeString(IntlDateFormatter::LONG, IntlDateFormatter::SHORT, $locale, $timeZone),
+            'long/medium' => self::getExampleDateTimeString(IntlDateFormatter::LONG, IntlDateFormatter::MEDIUM, $locale, $timeZone),
+            'long/long' => self::getExampleDateTimeString(IntlDateFormatter::LONG, IntlDateFormatter::LONG, $locale, $timeZone),
+            'full/short' => self::getExampleDateTimeString(IntlDateFormatter::FULL, IntlDateFormatter::SHORT, $locale, $timeZone),
+            'full/medium' => self::getExampleDateTimeString(IntlDateFormatter::FULL, IntlDateFormatter::MEDIUM, $locale, $timeZone),
+            'full/long' => self::getExampleDateTimeString(IntlDateFormatter::FULL, IntlDateFormatter::LONG, $locale, $timeZone)
+        );
+    }
+
+    protected static function intlDateTimeFromStrToInt($strFormat){
+        $intFormat = IntlDateFormatter::MEDIUM;
+        switch($strFormat){
+            case 'none':
+                $intFormat = IntlDateFormatter::NONE;
+                break;
+            case 'short':
+                $intFormat = IntlDateFormatter::SHORT;
+                break;
+            case 'medium':
+                $intFormat = IntlDateFormatter::MEDIUM;
+                break;
+            case 'long':
+                $intFormat = IntlDateFormatter::LONG;
+                break;
+            case 'full':
+                $intFormat = IntlDateFormatter::FULL;
+                break;
+        }
+        return $intFormat;
+    }
+
+    public static function getDateFormatForDatetime($returnSplit = false, $returnAsIntlDateFormatter = false, $default='short/short'){
+        $dateTimeFormat = self::getSetting(self::DATE_FORMAT_DATE_TIME, $default);
+        $allowedValues = array_keys(self::getDateFormatForDatetimeSelectOptions());
+        if(!in_array($dateTimeFormat, $allowedValues)){
+            $dateTimeFormat = 'short/short';
+        }
+        if($returnSplit){
+            list($dateType, $timeType) = explode('/', $dateTimeFormat);
+            $dateType = self::intlDateTimeFromStrToInt($dateType);
+            $timeType = self::intlDateTimeFromStrToInt($timeType);
+            return array($dateType, $timeType);
+        }
+        return $dateTimeFormat;
+    }
+
+    public static function setDateFormatForDatetime($dateFormat){
+        $allowedValues = array_keys(self::getDateFormatForDatetimeSelectOptions());
+        if(!in_array($dateFormat, $allowedValues)){
+            $dateFormat = 'short/short';
+        }
+        return self::setSetting(self::DATE_FORMAT_DATE_TIME, $dateFormat);
     }
 
     public static function getLicenseKey($default=null){

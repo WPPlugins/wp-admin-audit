@@ -85,20 +85,38 @@ abstract class WADA_Sensor_Base
     const EVT_PLG_WPF_FORM_TRASHED = 73; // wada-wpf extension
     const EVT_PLG_WPF_FORM_UNTRASHED = 74; // wada-wpf extension
     const EVT_PLG_WPF_GENERAL_SETTINGS_UPDATE = 75; // wada-wpf extension
-    // events for WPF template update?
+    const EVT_PLG_CF7_FORM_SUBMISSION = 76; // wada-cf7 extension
+    const EVT_PLG_CF7_FORM_CREATE = 77; // wada-cf7 extension
+    const EVT_PLG_CF7_FORM_UPDATE = 78; // wada-cf7 extension
+    const EVT_PLG_CF7_FORM_DELETE = 79; // wada-cf7 extension
+    const EVT_FILE_THEME_FILE_EDIT = 80;
+    const EVT_FILE_PLUGIN_FILE_EDIT = 81;
+    const EVT_PLG_RDN_REDIRECT_CREATE = 82; // wada-rdn extension
+    const EVT_PLG_RDN_REDIRECT_UPDATE = 83; // wada-rdn extension
+    const EVT_PLG_RDN_REDIRECT_DELETE = 84; // wada-rdn extension
+    const EVT_PLG_RDN_REDIRECT_ENABLE = 85; // wada-rdn extension
+    const EVT_PLG_RDN_REDIRECT_DISABLE = 86; // wada-rdn extension
+    const EVT_PLG_RDN_SETTINGS_UPDATED = 87; // wada-rdn extension
+
 
     const OBJ_TYPE_CORE_USER = 'WPU';
     const OBJ_TYPE_CORE_POST = 'WPP';
     const OBJ_TYPE_CORE_TERM = 'WPT';
     const OBJ_TYPE_CORE_COMMENT = 'WPC';
     const OBJ_TYPE_CORE_MENU = 'WPM';
+    const OBJ_TYPE_FILE = 'FILE';
     const OBJ_TYPE_PLG_WADA_SENSOR = 'PLG_WADA_S';
     const OBJ_TYPE_PLG_WADA_NOTIFICATION = 'PLG_WADA_N';
+
+    // for reference purposes only, need to be established (identical) in extension sensor classes extending that Base!
     const OBJ_TYPE_PLG_WC_PRODUCT = 'PLG_WC_P';
     const OBJ_TYPE_PLG_WPF_FORM = 'PLG_WPF_F';
+    const OBJ_TYPE_PLG_CF7_FORM = 'PLG_CF7_F';
+
 
     const GRP_CORE = 'Core';
     const GRP_COMMENT = 'Comment';
+    const GRP_FILE = 'File';
     const GRP_MEDIA = 'Media';
     const GRP_MENU = 'Menu';
     const GRP_OPTION = 'Option';

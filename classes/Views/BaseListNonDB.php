@@ -11,6 +11,7 @@ if(!defined('ABSPATH')){
 abstract class WADA_View_BaseListNonDB extends WADA_View_BaseList
 {
     public $allItems = array();
+    public $lastError = null;
     abstract protected function loadItems($searchTerm = null);
 
     protected function getItemsQuery($searchTerm = null){ // this is not needed in Non-DB class

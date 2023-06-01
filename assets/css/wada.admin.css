@@ -171,15 +171,6 @@ div.hTip-post{
     margin-bottom:10px;
 }
 
-ul.wada-striped-list > li:nth-of-type(odd){
-    background-color:lightskyblue;
-}
-
-ul.wada-striped-list > li{
-    border-bottom:1px solid rgb(221,221,221);
-    padding:6px;
-}
-
 .wada-center{
     text-align: center;
 }
@@ -456,6 +447,11 @@ ul.wada-button-list-horizontal li{
     background: #f0f0f1;
     border-color: #0a4b78;
     color: #0a4b78;
+}
+
+.wada-slider-header.wada-slider-deactivated{
+    background: #8c8f94;
+    color: black;
 }
 
 .form-table.notification-wizard-summary-table{
@@ -756,6 +752,21 @@ h3 span.available-in-pro-edition{
     }
 }
 
+ul.wada-striped-list.wada-coming-soon-notification > li:nth-of-type(even){
+    background-color:honeydew;
+}
+
+ul.wada-striped-list.wada-coming-soon-notification > li:nth-of-type(odd){
+    background-color:lightyellow;
+}
+
+ul.wada-striped-list.wada-coming-soon-notification > li{
+    border-bottom:1px solid rgb(221,221,221);
+    margin-top: 0px;
+    margin-bottom: 0px;
+    padding: 25px 0px;
+}
+
 .wada-icon-table .table-entry span{
     display:block;
 }
@@ -787,6 +798,9 @@ h3 span.available-in-pro-edition{
     color:grey;
 }
 
+.show-text-diff ins {color:green;background:#dfd;text-decoration:none}
+.show-text-diff del {color:red;background:#fdd;text-decoration:none}
+.show-text-diff rep {color:#a28e00;background:#fff37f;text-decoration:none}
 
 #smartwizard .nav li.nav-item .nav-link{
     color:grey;
@@ -798,7 +812,8 @@ h3 span.available-in-pro-edition{
 }
 
 #wada-notification-wizard #smartwizard .select2.select2-container,
-#wada-notification-wizard #smartwizard .wada-slider-body div.selectize-control.large-text.multi{
+#wada-notification-wizard #smartwizard .wada-slider-body div.selectize-control.large-text.multi,
+#wada-notification-wizard #smartwizard .notification-target-container{
     display:block;
     margin:auto auto;
 }

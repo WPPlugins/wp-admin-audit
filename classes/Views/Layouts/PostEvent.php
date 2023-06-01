@@ -39,32 +39,64 @@ class WADA_Layout_PostEvent extends WADA_Layout_EventDetailsBase
                 $postTypeName = __('Post', 'wp-admin-audit');
         }
 
-        switch($this->event->sensor_id){
-            case WADA_Sensor_Base::EVT_POST_CREATE:
-                $title = sprintf(__('%s ID %d was created', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
-                break;
-            case WADA_Sensor_Base::EVT_POST_UPDATE:
-                $title = sprintf(__('%s ID %d was updated', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
-                break;
-            case WADA_Sensor_Base::EVT_POST_DELETE:
-                $title = sprintf(__('%s ID %d was deleted', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
-                break;
-            case WADA_Sensor_Base::EVT_POST_TRASHED:
-                $title = sprintf(__('%s ID %d was trashed', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
-                break;
-            case WADA_Sensor_Base::EVT_POST_PUBLISHED:
-                $title = sprintf(__('%s ID %d was published', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
-                break;
-            case WADA_Sensor_Base::EVT_POST_UNPUBLISHED:
-                $title = sprintf(__('%s ID %d was unpublished', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
-                break;
-            case WADA_Sensor_Base::EVT_POST_CATEGORY_ASSIGN_UPDATE:
-                $title = sprintf(__('%s ID %d category assignments updated', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
-                break;
-            case WADA_Sensor_Base::EVT_POST_TAG_ASSIGN_UPDATE:
-                $title = sprintf(__('%s ID %d tag assignments updated', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
-                break;
+        $postTitle = $this->extractValueFromInfoArray($this->event->infos, 'post_title');
+
+        if($postTitle){
+            switch($this->event->sensor_id){
+                case WADA_Sensor_Base::EVT_POST_CREATE:
+                    $title = sprintf(__('%s "%s" (ID %d) was created', 'wp-admin-audit'), $postTypeName, $postTitle, $this->event->object_id);
+                    break;
+                case WADA_Sensor_Base::EVT_POST_UPDATE:
+                    $title = sprintf(__('%s "%s" (ID %d) was updated', 'wp-admin-audit'), $postTypeName, $postTitle, $this->event->object_id);
+                    break;
+                case WADA_Sensor_Base::EVT_POST_DELETE:
+                    $title = sprintf(__('%s "%s" (ID %d) was deleted', 'wp-admin-audit'), $postTypeName, $postTitle, $this->event->object_id);
+                    break;
+                case WADA_Sensor_Base::EVT_POST_TRASHED:
+                    $title = sprintf(__('%s "%s" (ID %d) was trashed', 'wp-admin-audit'), $postTypeName, $postTitle, $this->event->object_id);
+                    break;
+                case WADA_Sensor_Base::EVT_POST_PUBLISHED:
+                    $title = sprintf(__('%s "%s" (ID %d) was published', 'wp-admin-audit'), $postTypeName, $postTitle, $this->event->object_id);
+                    break;
+                case WADA_Sensor_Base::EVT_POST_UNPUBLISHED:
+                    $title = sprintf(__('%s "%s" (ID %d) was unpublished', 'wp-admin-audit'), $postTypeName, $postTitle, $this->event->object_id);
+                    break;
+                case WADA_Sensor_Base::EVT_POST_CATEGORY_ASSIGN_UPDATE:
+                    $title = sprintf(__('%s "%s" (ID %d) category assignments updated', 'wp-admin-audit'), $postTypeName, $postTitle, $this->event->object_id);
+                    break;
+                case WADA_Sensor_Base::EVT_POST_TAG_ASSIGN_UPDATE:
+                    $title = sprintf(__('%s "%s" (ID %d) tag assignments updated', 'wp-admin-audit'), $postTypeName, $postTitle, $this->event->object_id);
+                    break;
+            }
+        }else{
+            switch($this->event->sensor_id){
+                case WADA_Sensor_Base::EVT_POST_CREATE:
+                    $title = sprintf(__('%s ID %d was created', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
+                    break;
+                case WADA_Sensor_Base::EVT_POST_UPDATE:
+                    $title = sprintf(__('%s ID %d was updated', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
+                    break;
+                case WADA_Sensor_Base::EVT_POST_DELETE:
+                    $title = sprintf(__('%s ID %d was deleted', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
+                    break;
+                case WADA_Sensor_Base::EVT_POST_TRASHED:
+                    $title = sprintf(__('%s ID %d was trashed', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
+                    break;
+                case WADA_Sensor_Base::EVT_POST_PUBLISHED:
+                    $title = sprintf(__('%s ID %d was published', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
+                    break;
+                case WADA_Sensor_Base::EVT_POST_UNPUBLISHED:
+                    $title = sprintf(__('%s ID %d was unpublished', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
+                    break;
+                case WADA_Sensor_Base::EVT_POST_CATEGORY_ASSIGN_UPDATE:
+                    $title = sprintf(__('%s ID %d category assignments updated', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
+                    break;
+                case WADA_Sensor_Base::EVT_POST_TAG_ASSIGN_UPDATE:
+                    $title = sprintf(__('%s ID %d tag assignments updated', 'wp-admin-audit'), $postTypeName, $this->event->object_id);
+                    break;
+            }
         }
+
         return array($title, $subtitle);
     }
 
@@ -156,14 +188,7 @@ class WADA_Layout_PostEvent extends WADA_Layout_EventDetailsBase
                     $additionalParams[] = 'ONLY_SINGLE_VALUE';
             }
 
-            $html = '<h3>'.$title.'</h3><h4>'.$subtitle.'</h4>';
-            $method = $this->getEventInfoTableRenderMethod();
-            if(is_callable(array($this, $method))){
-                $innerHtml = call_user_func(array($this, $method), $specialInfoKeys, $additionalParams);
-            }else{
-                $innerHtml = call_user_func(array($this, 'renderDefaultEventInfosTable'), $specialInfoKeys, $additionalParams);
-            }
-            echo wp_kses_post($html.$innerHtml);
+            $this->renderTitleAndDefaultEventInfos($title, $subtitle, $specialInfoKeys, $additionalParams);
             ?>
         </div>
     <?php

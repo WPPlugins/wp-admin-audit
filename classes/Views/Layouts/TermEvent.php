@@ -71,14 +71,7 @@ class WADA_Layout_TermEvent extends WADA_Layout_EventDetailsBase
                     $additionalParams[] = 'ONLY_SINGLE_VALUE';
             }
 
-            $html = '<h3>'.$title.'</h3><h4>'.$subtitle.'</h4>';
-            $method = $this->getEventInfoTableRenderMethod();
-            if(is_callable(array($this, $method))){
-                $innerHtml = call_user_func(array($this, $method), $specialInfoKeys, $additionalParams);
-            }else{
-                $innerHtml = call_user_func(array($this, 'renderDefaultEventInfosTable'), $specialInfoKeys, $additionalParams);
-            }
-            echo wp_kses_post($html.$innerHtml);
+            $this->renderTitleAndDefaultEventInfos($title, $subtitle, $specialInfoKeys, $additionalParams);
             ?>
         </div>
     <?php
