@@ -30,6 +30,28 @@ class WADA_View_EventDetails extends WADA_View_BaseForm
         }
     }
 
+    public function renderEventDetailsAjaxResponse(){
+        WADA_Log::debug('renderEventDetailsAjaxResponse');
+        check_ajax_referer(self::VIEW_IDENTIFIER);
+        if(array_key_exists('diff', $_REQUEST)){
+            $uiSettingDiff = sanitize_text_field($_REQUEST['diff']);
+            if(in_array($uiSettingDiff, array('diff', 'diff-prior', 'separate-view'))){
+                update_user_option(get_current_user_id(), 'wada_ui_event_details_show_diff', $uiSettingDiff);
+            }
+        }
+        if(array_key_exists('skid', $_REQUEST)){
+            $uiSettingIdentical = sanitize_text_field($_REQUEST['skid']);
+            if(in_array($uiSettingIdentical, array('show-identical', 'hide-identical'))){
+                update_user_option(get_current_user_id(), 'wada_ui_event_details_show_identical', $uiSettingIdentical);
+            }
+        }
+
+        $eventDetailsLayout = WADA_Layout_EventDetailsBase::getEventDetailsLayout($this->item);
+        $content = $eventDetailsLayout->renderDefaultEventInfosTableContent();
+        $response = array('success' => true, 'content' => $content);
+        die( json_encode( $response ) );
+    }
+
     protected function displayForm(){
     ?>
         <div class="wrap">

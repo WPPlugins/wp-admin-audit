@@ -76,6 +76,39 @@ span.bigger-highlight.wada-license-instance-prod{
     float:left;
 }
 
+.wada-event-details-control-bar{
+    float:right;
+    margin-right:-12px;
+    margin-top:-2em;
+}
+
+.wada-event-details-control-bar-icons{
+    list-style-type: none;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: #666666;
+}
+
+.wada-event-details-control-bar-icons li{
+    float: left;
+    margin:0;
+}
+
+.wada-event-details-control-bar-icons li span{
+    display: block;
+    color: white;
+    text-align: center;
+    padding: 5px 10px;
+    font-size:20px;
+    border-right: 1px solid #999999;
+}
+
+.wada-event-details-control-bar-icons li span:hover{
+    cursor:pointer;
+    background-color: #333333;
+}
+
 .postbox .wada-user-details-events-column{
     width:48%;
     padding: 0 2% 0 0;

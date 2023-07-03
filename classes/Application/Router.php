@@ -20,6 +20,7 @@ class WADA_Router
         add_action( 'wp_ajax__wada_ajax_extensions_list', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_activate_key', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_deactivate_key', array( 'WADA_Router', 'doAjaxRouting' ) );
+        add_action( 'wp_ajax__wada_ajax_reload_event_details_table', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_check_key_status', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_notification_log_list', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_notification_queue_list', array( 'WADA_Router', 'doAjaxRouting' ) );
@@ -82,6 +83,11 @@ class WADA_Router
             case '_wada_ajax_deactivate_key':
                 $view = new WADA_View_Settings();
                 $view->keyDeactivateAjaxResponse();
+                break;
+            case '_wada_ajax_reload_event_details_table':
+                $eventId = array_key_exists('id', $_REQUEST) ? intval($_REQUEST['id']) : null;
+                $view = new WADA_View_EventDetails($eventId);
+                $view->renderEventDetailsAjaxResponse();
                 break;
             case '_wada_ajax_check_key_status':
                 $view = new WADA_View_Settings();

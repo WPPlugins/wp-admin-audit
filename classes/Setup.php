@@ -412,9 +412,9 @@ class WADA_Setup
     }
 
     protected function getCurrentDatabaseVersion(){
-        $currentVersion = '1.2.5';
+        $currentVersion = '1.2.6';
         $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
-        return ($currentVersion.'.'.intval('110')); // attach build version as 4th level
+        return ($currentVersion.'.'.intval('115')); // attach build version as 4th level
     }
 
     public function isDatabaseUpdateNeeded(){

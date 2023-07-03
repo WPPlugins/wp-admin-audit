@@ -17,6 +17,7 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
         if($event){
             $this->event = $event;
         }
+        add_action('admin_footer', array($this, 'loadJavascriptActions'));
     }
 
     protected function extractEventInfoFromArray($infos, $key, $default=null){
@@ -59,11 +60,53 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
         return $innerHtml;
     }
 
+    protected function isDifferenceRenderingActive(){
+        $uiSettingDiff = get_user_option('wada_ui_event_details_show_diff');
+        if(empty($uiSettingDiff)){
+            $uiSettingDiff = 'separate-view'; //  default = normal rendering
+            update_user_option(get_current_user_id(), 'wada_ui_event_details_show_diff', $uiSettingDiff);
+        }
+        if($uiSettingDiff === 'diff' || $uiSettingDiff === 'diff-prior'){
+            return true; // render differences
+        }
+        return false;
+    }
+
+    protected function isInDifferingRenderingPriorValueNeeded(){
+        $uiSettingDiff = get_user_option('wada_ui_event_details_show_diff');
+        if($uiSettingDiff === 'diff-prior'){
+            return true;
+        }
+        return false;
+    }
+
+    protected function isSkipEventInfoRowIfIdentical(){
+        $uiSettingIdentical = get_user_option('wada_ui_event_details_show_identical');
+        if(empty($uiSettingIdentical)){
+            $uiSettingIdentical = 'show-identical'; //  default = normal rendering
+            update_user_option(get_current_user_id(), 'wada_ui_event_details_show_identical', $uiSettingIdentical);
+        }
+        if($uiSettingIdentical === 'hide-identical'){
+            return true; // skip/hide identical values
+        }
+        return false;
+    }
+
     protected function renderDefaultEventInfosRow($field, $infoValue, $priorValue,
                                                   $cssClassCurrent = '', $cssClassPrior = '',
                                                   $titleCurrent = '', $titlePrior = '',
                                                   $styleLabel = '', $styleCurrent = '', $stylePrior = ''
     ){
+        $isIdentical = ((is_null($infoValue) && is_null($priorValue)) || ($infoValue === $priorValue));
+        $skipIdentical = $this->isSkipEventInfoRowIfIdentical();
+        if($isIdentical && $skipIdentical){
+            return '';
+        }
+        $isDiffRenderingActive = $this->isDifferenceRenderingActive();
+        if($isDiffRenderingActive){
+            $showPriorValue = $this->isInDifferingRenderingPriorValueNeeded();
+            return $this->renderFileContentDiff($field, $infoValue, $priorValue, $showPriorValue);
+        }
         $innerHtml = '<tr>';
         $innerHtml .= $this->renderDefaultEventInfosRowCells($field, $infoValue, $priorValue, $cssClassCurrent, $cssClassPrior, $titleCurrent, $titlePrior, $styleLabel, $styleCurrent, $stylePrior);
         $innerHtml .= '</tr>';
@@ -135,6 +178,32 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
         return $this->renderDefaultEventInfosRow($field, $infoValue, $priorValue, '', '', $currTitle, $priorTitle);
     }
 
+    public function renderFileContentDiff($field, $infoValue, $priorValue, $showPriorValue = false){
+        $pluginBaseName = basename(realpath(__DIR__.'/../../../'));
+        $pathToFineDiffLib = '/'.$pluginBaseName.'/classes/Lib/PHP-FineDiff-multibyte/GorHill/FineDiff/';
+        require_once(WP_PLUGIN_DIR . $pathToFineDiffLib . 'FineDiff.php');
+        require_once(WP_PLUGIN_DIR . $pathToFineDiffLib . 'FineDiffOp.php');
+        require_once(WP_PLUGIN_DIR . $pathToFineDiffLib . 'FineDiffOps.php');
+        require_once(WP_PLUGIN_DIR . $pathToFineDiffLib . 'FineDiffInsertOp.php');
+        require_once(WP_PLUGIN_DIR . $pathToFineDiffLib . 'FineDiffCopyOp.php');
+        require_once(WP_PLUGIN_DIR . $pathToFineDiffLib . 'FineDiffDeleteOp.php');
+        require_once(WP_PLUGIN_DIR . $pathToFineDiffLib . 'FineDiffReplaceOp.php');
+        require_once(WP_PLUGIN_DIR . $pathToFineDiffLib . 'FineDiffHTML.php');
+
+        $opcodes = GorHill\FineDiff\FineDiff::getDiffOpcodes($priorValue, $infoValue, GorHill\FineDiff\FineDiff::$sentenceGranularity);
+        $renderedDiff = GorHill\FineDiff\FineDiffHTML::renderDiffToHTMLFromOpcodes($priorValue, $opcodes);
+
+        $innerHtml = '<tr class="show-text-diff">';
+        $innerHtml .= '<td class="label" style="">' . esc_html($field) . '</td>';
+        $innerHtml .= '<td class="value curr-value" title="" style="">' . '<pre>' . $renderedDiff . '</pre>' . '</td>';
+
+        if($showPriorValue){
+            $innerHtml .= '<td class="value prior-value" title="" style="">' . '<pre>' . esc_html($priorValue) . '</pre>' . '</td>';
+        }
+        $innerHtml .= '</tr>';
+        return $innerHtml;
+    }
+
     protected function renderTitleAndDefaultEventInfos($title, $subtitle, $specialInfoKeys = array(), $additionalParams = array()){
         $html = '<h3>'.$title.'</h3><h4>'.$subtitle.'</h4>';
 
@@ -148,6 +217,11 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
                 $innerHtml = call_user_func(array($this, 'renderDefaultEventInfosTable'), $specialInfoKeys, $additionalParams);
             }
         }
+
+        add_filter( 'safe_style_css', function( $styles ) {
+            $styles[] = 'display'; // allow since we need it for display:none for the icon control bar
+            return $styles;
+        } );
 
         echo wp_kses_post($html.$innerHtml);
     }
@@ -168,64 +242,90 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
         $innerHtml = '';
 
         if($this->event && $this->event->infos){
-            $onlySingleValue = in_array('ONLY_SINGLE_VALUE', $additionalParams);
-            $commonCellStyle = array_key_exists('COMMON_CELL_STYLE', $additionalParams) ? $additionalParams['COMMON_CELL_STYLE'] : false;
+            $showSeparateViewLabel = esc_attr(__('Show current and prior values separately', 'wp-admin-audit'));
+            $showDiffViewLabel = esc_attr(__('Highlight the differences', 'wp-admin-audit'));
+            $showIdenticalValuesLabel = esc_attr(__('Show identical values', 'wp-admin-audit'));
+            $hideIdenticalValuesLabel = esc_attr(__('Hide identical values', 'wp-admin-audit'));
 
-            $labelStyle = $currStyle = $priorStyle = '';
-            if($commonCellStyle){
-                $labelStyle = $commonCellStyle;
-                $currStyle = $commonCellStyle;
-                $priorStyle = $commonCellStyle;
-            }
+            $innerHtml = '<div class="wada-event-details-control-bar">';
+            $innerHtml .= '<ul class="wada-event-details-control-bar-icons" style="display: none;">';
 
-            $innerHtml = '<table class="data wada-detail-table">';
-            $innerHtml .= '<tbody>';
-            $innerHtml .= '<tr>';
-            $innerHtml .= '<th class="label">' . esc_html(__('Field', 'wp-admin-audit')) . '</th>';
-            if($onlySingleValue){
-                $innerHtml .= '<th class="label">' . esc_html(__('Value', 'wp-admin-audit')) . '</th>';
-            }else {
-                $innerHtml .= '<th class="label">' . esc_html(__('New value', 'wp-admin-audit')) . '</th>';
-                $innerHtml .= '<th class="label">' . esc_html(__('Prior value', 'wp-admin-audit')) . '</th>';
-            }
-            $innerHtml .= '</tr>';
-            foreach ($this->event->infos as $info) {
-                $renderedInfo = false;
-                foreach($specialInfoKeys AS $specialInfoKey){
-                    $sensorIdMatch = (!array_key_exists('sensor_id', $specialInfoKey) || ($specialInfoKey['sensor_id'] === $this->event->sensor_id));
-                    $infoKeyMatch = (array_key_exists('info_key', $specialInfoKey) && $specialInfoKey['info_key'] === $info->info_key);
-                    $infoKeyPrefixMatch = (array_key_exists('info_key_prefix', $specialInfoKey) && (strpos($info->info_key , $specialInfoKey['info_key_prefix']) === 0));
+            $innerHtml .=  '<li id="show-separate-view" title="'.$showSeparateViewLabel.'"><span class="dashicons dashicons-leftright"></span></li>';
+            $innerHtml .=  '<li id="show-diff-view" title="'.$showDiffViewLabel.'"><span class="dashicons dashicons-slides"></span></li>';
 
-                    if($sensorIdMatch && ($infoKeyMatch || $infoKeyPrefixMatch)){
-
-                        if($infoKeyMatch){
-                            $info->info_key = (array_key_exists('info_key_label', $specialInfoKey)) ? $specialInfoKey['info_key_label'] : $info->info_key;
-                        }
-
-                        if(array_key_exists('callback', $specialInfoKey) && is_callable($specialInfoKey['callback'])){
-                            WADA_Log::debug('going to execute: '.print_r($specialInfoKey['callback'], true));
-                            $innerHtml .= call_user_func($specialInfoKey['callback'], $info->info_key, $info->info_value, $info->prior_value);
-                            $renderedInfo = true; // make sure we do not execute the default method below
-                            break; // no need to search on
-                        }
-                    }
-                }
-                if(!$renderedInfo) {
-                    if($onlySingleValue){
-                        $innerHtml .= $this->renderDefaultEventInfosRowWithSingleValue($info->info_key, $info->info_value,
-                            '', '',
-                            $labelStyle, $currStyle);
-                    }else{
-                        $innerHtml .= $this->renderDefaultEventInfosRow($info->info_key, $info->info_value, $info->prior_value,
-                            '', '',
-                            '', '',
-                            $labelStyle, $currStyle, $priorStyle);
-                    }
-                }
-            }
-            $innerHtml .= '</tbody>';
-            $innerHtml .= '</table>';
+            $innerHtml .=  '<li id="show-identical" title="'.$showIdenticalValuesLabel.'"><span class="dashicons dashicons-visibility"></span></li>';
+            $innerHtml .=  '<li id="hide-identical" title="'.$hideIdenticalValuesLabel.'"><span class="dashicons dashicons-hidden"></span></li>';
+            $innerHtml .= '</ul>';
+            $innerHtml .= '</div>';
+            $innerHtml .= $this->renderDefaultEventInfosTableContent($specialInfoKeys, $additionalParams);
         }
+        return $innerHtml;
+    }
+
+    public function renderDefaultEventInfosTableContent($specialInfoKeys = array(), $additionalParams = array()){
+        $innerHtml = '';
+        $onlySingleValue = in_array('ONLY_SINGLE_VALUE', $additionalParams);
+        $commonCellStyle = array_key_exists('COMMON_CELL_STYLE', $additionalParams) ? $additionalParams['COMMON_CELL_STYLE'] : false;
+
+        $labelStyle = $currStyle = $priorStyle = '';
+        if($commonCellStyle){
+            $labelStyle = $commonCellStyle;
+            $currStyle = $commonCellStyle;
+            $priorStyle = $commonCellStyle;
+        }
+
+        $innerHtml .= '<div id="wada-detail-table-container">';
+        $innerHtml .= '<span class="spinner event-details-table-spinner ajax-progress-spinner" style="display: none;"></span>';
+        $innerHtml .= '<table class="data wada-detail-table">';
+        $innerHtml .= '<tbody>';
+        $innerHtml .= '<tr>';
+        $innerHtml .= '<th class="label">' . esc_html(__('Field', 'wp-admin-audit')) . '</th>';
+        $isDiffRenderingActive = $this->isDifferenceRenderingActive();
+        $showPriorValue = $this->isInDifferingRenderingPriorValueNeeded();
+        if($onlySingleValue || ($isDiffRenderingActive && !$showPriorValue)){
+            $innerHtml .= '<th class="label">' . esc_html(__('Value', 'wp-admin-audit')) . '</th>';
+        }else {
+            $innerHtml .= '<th class="label">' . esc_html(__('New value', 'wp-admin-audit')) . '</th>';
+            $innerHtml .= '<th class="label">' . esc_html(__('Prior value', 'wp-admin-audit')) . '</th>';
+        }
+        $innerHtml .= '</tr>';
+        foreach ($this->event->infos as $info) {
+            $renderedInfo = false;
+            foreach($specialInfoKeys AS $specialInfoKey){
+                $sensorIdMatch = (!array_key_exists('sensor_id', $specialInfoKey) || ($specialInfoKey['sensor_id'] === $this->event->sensor_id));
+                $infoKeyMatch = (array_key_exists('info_key', $specialInfoKey) && $specialInfoKey['info_key'] === $info->info_key);
+                $infoKeyPrefixMatch = (array_key_exists('info_key_prefix', $specialInfoKey) && (strpos($info->info_key , $specialInfoKey['info_key_prefix']) === 0));
+
+                if($sensorIdMatch && ($infoKeyMatch || $infoKeyPrefixMatch)){
+
+                    if($infoKeyMatch){
+                        $info->info_key = (array_key_exists('info_key_label', $specialInfoKey)) ? $specialInfoKey['info_key_label'] : $info->info_key;
+                    }
+
+                    if(array_key_exists('callback', $specialInfoKey) && is_callable($specialInfoKey['callback'])){
+                        WADA_Log::debug('going to execute: '.print_r($specialInfoKey['callback'], true));
+                        $innerHtml .= call_user_func($specialInfoKey['callback'], $info->info_key, $info->info_value, $info->prior_value);
+                        $renderedInfo = true; // make sure we do not execute the default method below
+                        break; // no need to search on
+                    }
+                }
+            }
+            if(!$renderedInfo) {
+                if($onlySingleValue){
+                    $innerHtml .= $this->renderDefaultEventInfosRowWithSingleValue($info->info_key, $info->info_value,
+                        '', '',
+                        $labelStyle, $currStyle);
+                }else{
+                    $innerHtml .= $this->renderDefaultEventInfosRow($info->info_key, $info->info_value, $info->prior_value,
+                        '', '',
+                        '', '',
+                        $labelStyle, $currStyle, $priorStyle);
+                }
+            }
+        }
+        $innerHtml .= '</tbody>';
+        $innerHtml .= '</table>';
+        $innerHtml .= '</div>';
         return $innerHtml;
     }
 
@@ -350,6 +450,110 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
                 }
         }
         return $objectTypeDesc;
+    }
+
+    function loadJavascriptActions(){ // override with extending functionality
+        $renderDiff = $this->isDifferenceRenderingActive();
+        $uiSettingDiff = ($renderDiff ? 'diff' : 'separate-view');
+        $hideIdentical = $this->isSkipEventInfoRowIfIdentical();
+        $uiSettingIdentical = ($hideIdentical ? 'hide-identical' : 'show-identical');
+        ?>
+        <input id="ui-setting-diff" name="ui-setting-diff" type="hidden" value="<?php echo esc_attr($uiSettingDiff) ?>" />
+        <input id="ui-setting-identical" name="ui-setting-identical" type="hidden" value="<?php echo esc_attr($uiSettingIdentical) ?>" />
+        <script type="text/javascript">
+            jQuery(document).ready(function() {
+                jQuery('#show-separate-view').on('click', function(e){
+                    jQuery('#ui-setting-diff').val('separate-view');
+                    updateUserInterface();
+                    updateEventTable();
+                });
+                jQuery('#show-diff-view').on('click', function(e){
+                    jQuery('#ui-setting-diff').val('diff');
+                    updateUserInterface();
+                    updateEventTable();
+                });
+                jQuery('#show-identical').on('click', function(e){
+                    jQuery('#ui-setting-identical').val('show-identical');
+                    updateUserInterface();
+                    updateEventTable();
+                });
+                jQuery('#hide-identical').on('click', function(e){
+                    jQuery('#ui-setting-identical').val('hide-identical');
+                    updateUserInterface();
+                    updateEventTable();
+                });
+
+                function updateEventTable(){
+                    jQuery('.wada-event-details-control-bar-icons').hide();
+                    jQuery('.event-details-table-spinner').addClass('is-active').show();
+                    let data = {};
+                    jQuery.ajax({
+                        url: ajaxurl,
+                        data: jQuery.extend({
+                            _wpnonce: jQuery('#_wpnonce').val(),
+                            action: '_wada_ajax_reload_event_details_table',
+                            id: <?php echo $this->event->id; ?>,
+                            diff: jQuery('#ui-setting-diff').val(),
+                            skid: jQuery('#ui-setting-identical').val()
+                        }, data),
+                        success: function (response) {
+                            jQuery('.event-details-table-spinner').hide().removeClass('is-active');
+                            jQuery('.wada-event-details-control-bar-icons').show();
+                            let resp = jQuery.parseJSON(response);
+                            if(resp && resp.success){
+                                jQuery('#wada-detail-table-container').html(resp.content);
+                            }else{
+                                console.log(response);
+                                console.log(resp);
+                            }
+                        },
+                        error: function(jqXHR, textStatus, errorThrown) {
+                            jQuery('.event-details-table-spinner').hide().removeClass('is-active');
+                            jQuery('.wada-event-details-control-bar-icons').show();
+                            console.log(textStatus);
+                            console.log(errorThrown);
+                        }
+                    });
+                }
+
+                function updateUserInterface(){
+                    if(isSeparateView()){
+                        jQuery('#show-diff-view').show();
+                        jQuery('#show-separate-view').hide();
+                    }else{
+                        jQuery('#show-separate-view').show();
+                        jQuery('#show-diff-view').hide();
+                    }
+                    if(isHideIdentical()){
+                        jQuery('#show-identical').show();
+                        jQuery('#hide-identical').hide();
+                    }else{
+                        jQuery('#hide-identical').show();
+                        jQuery('#show-identical').hide();
+                    }
+                }
+
+                function isSeparateView(){
+                    let uiSettingDiff = jQuery('#ui-setting-diff').val();
+                    if(uiSettingDiff === 'separate-view'){
+                        return true;
+                    }
+                    return false; // diff view
+                }
+
+                function isHideIdentical(){
+                    let uiSettingIdentical = jQuery('#ui-setting-identical').val();
+                    if(uiSettingIdentical === 'hide-identical'){
+                        return true;
+                    }
+                    return false; // show identical
+                }
+
+                jQuery('.wada-event-details-control-bar-icons').show(); // init
+                updateUserInterface(); // init
+            });
+        </script>
+        <?php
     }
 
     /**

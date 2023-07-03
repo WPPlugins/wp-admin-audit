@@ -59,6 +59,13 @@ class WADA_Sensor_Post extends WADA_Sensor_Base
         $this->priorPostMeta = get_post_meta($postId);
         $this->priorPermalink = get_permalink($postId);
         $this->priorTemplateSlug = get_page_template_slug($postId);
+        WADA_Log::debug('onPostAboutToUpdate postId '.$postId
+            .', data: '.print_r($data, true)
+            .', priorPost: '.print_r($this->priorPost, true)
+            .', priorPostMeta: '.print_r($this->priorPostMeta, true)
+            .', priorPermalink: '.print_r($this->priorPermalink, true)
+            .', priorTemplateSlug: '.print_r($this->priorTemplateSlug, true)
+        );
     }
 
     /**
@@ -70,7 +77,12 @@ class WADA_Sensor_Post extends WADA_Sensor_Base
     public function onPostMetaAboutToUpdate($metaId, $postId, $metaKey, $metaValue){
         $priorMetaValue = get_post_meta($postId, $metaKey);
         $this->priorPostMeta[$metaKey] = $priorMetaValue;
-        WADA_Log::debug('onPostMetaAboutToUpdate metaId: '.$metaId.', postId: '.$postId.', metaKey: '.$metaKey.', metaValue: '.print_r($metaValue, true).', priorValue: '.print_r($priorMetaValue, true));
+        WADA_Log::debug('onPostMetaAboutToUpdate metaId: '.$metaId
+            .', postId: '.$postId
+            .', metaKey: '.$metaKey
+            .', metaValue: '.print_r($metaValue, true)
+            .', priorValue: '.print_r($priorMetaValue, true)
+        );
     }
 
     /**

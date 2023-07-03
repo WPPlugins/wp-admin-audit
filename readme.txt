@@ -2,7 +2,7 @@
 Contributors: brandtoss
 Tags: activity log, admin activity report, audit log, audit trail, security audit log, security event log, security incident log, siem, wordpress admin tracking, wordpress admin monitoring
 Tested up to: 6.2
-Stable tag: 1.2.5
+Stable tag: 1.2.6
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,6 +45,7 @@ The longer answer: WP Admin Audit has sensors that monitor the changes in your W
 * **Media:** Media file and data creations, updates, and deletions
 * **Menu:** Creation, updates, and, deletions of menus
 * **Comment:** Comment creations, updates, deletions, and status changes (approved, unapproved, spammed, etc.)
+* **File:** File changes via the  plugin file editor and theme file editor
 
 See the complete list of sensors, i.e. [the event types that are stored in the WordPress activity log](https://wpadminaudit.com/documentation/wp-admin-audit/sensors/event-types/?utm_source=wordpress.org&utm_medium=referral&utm_campaign=WADA&utm_content=plugin+repo+description).
 
@@ -110,6 +111,13 @@ Based on your site language, required .mo and .po translation files will be down
 11. Filter the event log by the type of event / sensor
 
 == Changelog ==
+
+= 1.2.6 =
+*Release Date - July 3rd, 2023*
+
+*   UI improvement: in the event details, non-changed attributes can be hidden
+*   UI improvement: in the event details, changes can be highlighted (diff of content changes)
+*   Fix: showing plugin/theme file edits works
 
 = 1.2.5 =
 *Release Date - June 1st, 2023*
@@ -212,6 +220,8 @@ Based on your site language, required .mo and .po translation files will be down
 
 
 == Upgrade Notice ==
+= 1.2.6 =
+UI improvements for event details view to highlight changes, showing plugin/theme file edits works
 = 1.2.5 =
 Two new sensors (theme/plugin file edit), fix localized date/timestamps, avoid PHP warnings
 
@@ -220,6 +230,3 @@ New widget for login attempts, avoid database error on install, avoid PHP warnin
 
 = 1.2.3 =
 Add new extension, compatible with WordPress 6.2, fix extensions available check, avoid PHP warnings
-
-= 1.2.2 =
-Four new sensors (for options), improvements for login audit view, fix database collation issue, password resets are recorded, enforce password change only when enabled
