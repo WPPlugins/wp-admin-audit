@@ -17,8 +17,8 @@ require_once 'Application/Version.php';
 class WADA_Setup
 {
     public $schedules = array(
-        array('scheduleName' => 'wp_admin_audit_maintenance',           'recurrence' => 'twicedaily', 'nextRunDelta' => 300),
-        array('scheduleName' => 'wp_admin_audit_queue_work',    'recurrence' => '1min', 'nextRunDelta' => 60)
+        array('scheduleName' => 'wp_admin_audit_maintenance',   'recurrence' => 'twicedaily',   'nextRunDelta' => 300),
+        array('scheduleName' => 'wp_admin_audit_queue_work',    'recurrence' => '1min',         'nextRunDelta' => 60)
     );
 
     protected static function logDuringSetup($message, $loggingLevel = 'INFO'){
@@ -412,9 +412,9 @@ class WADA_Setup
     }
 
     protected function getCurrentDatabaseVersion(){
-        $currentVersion = '1.2.6';
+        $currentVersion = '1.2.7';
         $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
-        return ($currentVersion.'.'.intval('115')); // attach build version as 4th level
+        return ($currentVersion.'.'.intval('116')); // attach build version as 4th level
     }
 
     public function isDatabaseUpdateNeeded(){

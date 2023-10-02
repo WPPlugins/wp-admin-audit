@@ -10,7 +10,7 @@ if(!defined('ABSPATH')){
 
 class WADA_Replicator_Logtail extends WADA_Replicator_Base
 {
-    protected $apiUrl = 'https://in.logtail.com';
+    protected $apiUrl = 'https://in.logs.betterstack.com';
     protected $token = null;
 
     protected function setup(){

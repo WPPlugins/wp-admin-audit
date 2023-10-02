@@ -1,8 +1,8 @@
 === WP Admin Audit ===
 Contributors: brandtoss
 Tags: activity log, admin activity report, audit log, audit trail, security audit log, security event log, security incident log, siem, wordpress admin tracking, wordpress admin monitoring
-Tested up to: 6.2
-Stable tag: 1.2.6
+Tested up to: 6.3
+Stable tag: 1.2.7
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -112,6 +112,13 @@ Based on your site language, required .mo and .po translation files will be down
 
 == Changelog ==
 
+= 1.2.7 =
+*Release Date - October 2nd, 2023*
+
+*   Fix: Better Stack (replication, formerly known as Logtail) API endpoint updated
+*   Updated PUC library
+*   Tested with WP v6.3
+
 = 1.2.6 =
 *Release Date - July 3rd, 2023*
 
@@ -220,13 +227,13 @@ Based on your site language, required .mo and .po translation files will be down
 
 
 == Upgrade Notice ==
+= 1.2.7 =
+Fix API endpoint for BetterStack, Updated PUC library, Tested with WP v6.3
+
 = 1.2.6 =
 UI improvements for event details view to highlight changes, showing plugin/theme file edits works
+
 = 1.2.5 =
 Two new sensors (theme/plugin file edit), fix localized date/timestamps, avoid PHP warnings
 
-= 1.2.4 =
-New widget for login attempts, avoid database error on install, avoid PHP warnings
 
-= 1.2.3 =
-Add new extension, compatible with WordPress 6.2, fix extensions available check, avoid PHP warnings
