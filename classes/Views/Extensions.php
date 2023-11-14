@@ -148,7 +148,7 @@ class WADA_View_Extensions extends WADA_View_BaseListNonDB
         $isWpVersionIssue = array_key_exists('wpVersionIssue', $item) && $item['wpVersionIssue'];
 
         if($isWadaVersionIssue || $isPhpVersionIssue || $isWpVersionIssue){
-            // no action
+            $buttons = array(); // no action
         }elseif($item['isUpdate']){
             if($item['isTargetInstalled'] && $item['isTargetActive']) {
                 $primaryTaken = true;

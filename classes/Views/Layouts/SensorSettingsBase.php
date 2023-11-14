@@ -28,7 +28,7 @@ class WADA_Layout_SensorSettingsBase implements WADA_Layout_SettingLayoutInterfa
     }
 
     protected function renderDefaultSettingsAsRows(){
-        // nothing as default
+        return ''; // nothing as default
     }
 
     public function getSettingIds(){

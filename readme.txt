@@ -1,8 +1,8 @@
 === WP Admin Audit ===
 Contributors: brandtoss
 Tags: activity log, admin activity report, audit log, audit trail, security audit log, security event log, security incident log, siem, wordpress admin tracking, wordpress admin monitoring
-Tested up to: 6.3
-Stable tag: 1.2.7
+Tested up to: 6.4
+Stable tag: 1.2.8
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -111,6 +111,13 @@ Based on your site language, required .mo and .po translation files will be down
 11. Filter the event log by the type of event / sensor
 
 == Changelog ==
+
+= 1.2.8 =
+*Release Date - November 14th, 2023*
+
+*   Updated PUC library
+*   Avoid PHP warnings
+*   Tested with WP v6.4
 
 = 1.2.7 =
 *Release Date - October 2nd, 2023*
