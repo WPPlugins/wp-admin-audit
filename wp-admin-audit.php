@@ -3,7 +3,7 @@
  * Plugin Name: WP Admin Audit
  * Plugin URI: https://wpadminaudit.com/
  * Description: Monitor the security relevant activities on your site and get notified when something out of the usual is happening. Browse the event log to find out who did what at which time.
- * Version: 1.2.8
+ * Version: 1.2.9
  * Author: brandtoss
  * Author URI: https://wpadminaudit.com/
  * License: GPL2
@@ -35,7 +35,7 @@
 if ( ! class_exists( 'WpAdminAudit' ) ) {
     class WpAdminAudit
     {
-        public $version = '1.2.8';
+        public $version = '1.2.9';
         protected $eventListener;
 
         public function __construct()
@@ -54,7 +54,10 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
 
         protected static function errorLog($msg){
             if(self::isHeartbeatRequest()) return;
-            //$requestId = sprintf("%08x", abs(crc32($_SERVER['REMOTE_ADDR'] . $_SERVER['REQUEST_TIME'] . $_SERVER['REMOTE_PORT'])));
+            //$remoteAddress = array_key_exists('REMOTE_ADDR', $_SERVER) ? $_SERVER['REMOTE_ADDR'] : '';
+            //$remotePort = array_key_exists('REMOTE_PORT', $_SERVER) ? $_SERVER['REMOTE_PORT'] : '';
+            //$reqTime = array_key_exists('REQUEST_TIME', $_SERVER) ? $_SERVER['REQUEST_TIME'] : '';
+            //$requestId = sprintf("%08x", abs(crc32($remoteAddress . $reqTime . $remotePort)));
             //error_log($requestId."\t".$msg);
         }
 

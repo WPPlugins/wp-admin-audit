@@ -2,7 +2,7 @@
 Contributors: brandtoss
 Tags: activity log, admin activity report, audit log, audit trail, security audit log, security event log, security incident log, siem, wordpress admin tracking, wordpress admin monitoring
 Tested up to: 6.4
-Stable tag: 1.2.8
+Stable tag: 1.2.9
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -111,6 +111,13 @@ Based on your site language, required .mo and .po translation files will be down
 11. Filter the event log by the type of event / sensor
 
 == Changelog ==
+
+= 1.2.9 =
+*Release Date - February 20th, 2024*
+
+*   Fix issue when handling special posts being saved, causing e.g. incompatibility with CM Tooltip Glossary Ecommerce plugin
+*   Fix "undefined array key" warnings
+*   Add log preview functionality
 
 = 1.2.8 =
 *Release Date - November 14th, 2023*
@@ -234,13 +241,16 @@ Based on your site language, required .mo and .po translation files will be down
 
 
 == Upgrade Notice ==
+= 1.2.9 =
+Fix issues saving certain posts, Fix "undefined array key" warnings, Add log preview
+
+= 1.2.8 =
+Avoid PHP warnings, Updated PUC library, Tested with WP v6.4
+
 = 1.2.7 =
 Fix API endpoint for BetterStack, Updated PUC library, Tested with WP v6.3
 
 = 1.2.6 =
 UI improvements for event details view to highlight changes, showing plugin/theme file edits works
-
-= 1.2.5 =
-Two new sensors (theme/plugin file edit), fix localized date/timestamps, avoid PHP warnings
 
 

@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2024 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -33,10 +33,11 @@ class WADA_PHPUtils
      * Does sorting for one-dimensional arrays.
      * Only cares for array-keys for multi-dimensional arrays (when they are associative).
      * @param $arrayVal
+     * @param array $objectFlattenHelpers
      * @param string $separator
      * @return string
      */
-    public static function flattenArray($arrayVal, $separator=', '){
+    public static function flattenArray($arrayVal, $objectFlattenHelpers = array(), $separator=', '){
         $returnVal = $arrayVal;
         if(is_array($arrayVal)){
             $depth = self::array_depth($arrayVal);
@@ -45,7 +46,7 @@ class WADA_PHPUtils
                 $returnVal = implode($separator, $arrayVal);
             }else{
                 $isAssoc = self::isAssoc($arrayVal);
-                $returnVal = self::recursive_implode($arrayVal, $separator, $isAssoc);
+                $returnVal = self::recursive_implode($arrayVal, $separator, $isAssoc, true, $objectFlattenHelpers);
             }
         }
         return strval($returnVal);
@@ -87,21 +88,54 @@ class WADA_PHPUtils
      * @param   bool    $trim_all      trim ALL whitespace from string
      * @return  string  imploded array
      */
-    public static function recursive_implode(array $array, $glue = ',', $include_keys = false, $trim_all = true) {
+    public static function recursive_implode($array, $glue = ',', $include_keys = false, $trim_all = true, $objectFlattenHelpers = array()) {
         $glued_string = '';
 
+        $array = (array) $array;
         // Recursively iterates array and adds key/value to glued string
-        array_walk_recursive($array, function($value, $key) use ($glue, $include_keys, &$glued_string)
+        array_walk_recursive($array, function($value, $key) use ($glue, $include_keys, $objectFlattenHelpers, &$glued_string)
         {
-            $include_keys and $glued_string .= $key.$glue;
+            if($include_keys){
+                $glued_string .= $key.$glue;
+            }
+            if(is_object($value)){
+                $flatterFound = false;
+                foreach($objectFlattenHelpers as $className => $flattenCallable){
+                    if($value instanceof $className){
+                        if(is_callable($flattenCallable)){
+                            $flatterFound = true;
+                            try {
+                                $value = call_user_func($flattenCallable, $value);
+                            } catch (Exception $e) {
+                                WADA_Log::error('recursive_implode Error in callable for class ' . $className . ': ' . $e->getMessage());
+                                $flatterFound = false;
+                            }
+                            break;
+                        }else{
+                            WADA_Log::error('recursive_implode Callable for class ' . $className . ' is not callable');
+                        }
+                    }
+                }
+                if(!$flatterFound){
+                    if(method_exists($value, '__toString')){
+                        $value = (string) $value;
+                    }else{
+                        $value = serialize($value);
+                    }
+                }
+            }
             $glued_string .= $value.$glue;
         });
 
         // Removes last $glue from string
-        strlen($glue) > 0 and $glued_string = substr($glued_string, 0, -strlen($glue));
+        if(strlen($glue) > 0){
+            $glued_string = substr($glued_string, 0, -strlen($glue));
+        }
 
         // Trim ALL whitespace
-        $trim_all and $glued_string = preg_replace("/(\s)/ixsm", '', $glued_string);
+        if($trim_all){
+            $glued_string = preg_replace("/(\s)/ixsm", '', $glued_string);
+        }
 
         return (string) $glued_string;
     }

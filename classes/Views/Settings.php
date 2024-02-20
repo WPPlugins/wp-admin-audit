@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2024 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -181,7 +181,6 @@ class WADA_View_Settings extends WADA_View_BaseForm
         $retentionPeriodUnit = WADA_Settings::getRetentionPeriodUnit();
         $retentionPeriodInDays = WADA_Settings::getRetentionPeriodInDays();
         $maxRetention = WADA_Version::getFtSetting(WADA_Version::FT_ID_RET);
-        WADA_Log::debug('num: '.$retentionPeriodNum.' unit: '.$retentionPeriodUnit.' = '.$retentionPeriodInDays.' days '.' in context of '.$maxRetention);
         $norm = false;
         $lt = ($maxRetention < 100000);
         $ltSubMonth = ($maxRetention <= 31);
@@ -218,7 +217,10 @@ class WADA_View_Settings extends WADA_View_BaseForm
                         <table class="form-table wada-settings-table">
                             <tbody>
                                 <tr>
-                                    <th scope="row"><label><?php echo esc_html($periodNumMeta->label); echo ($lt ? ' <br/><em class="wada-greyed-out" title="'.esc_attr__('You need to upgrade your WP Admin Audit product edition to get a higher or unlimited retention period', 'wp-admin-audit').'">'.sprintf(__('Maximum', 'wp-admin-audit').': '.__('%d days', 'wp-admin-audit'), intval($maxRetention)).'</em>' : ''); ?></label></th>
+                                    <th scope="row"><label><?php
+                                            $ltInfo = ' <br/><em class="wada-greyed-out" title="'.esc_attr__('You need to upgrade your WP Admin Audit product edition to get a higher or unlimited retention period', 'wp-admin-audit').'">'.sprintf(__('Maximum', 'wp-admin-audit').': '.__('%d days', 'wp-admin-audit'), intval($maxRetention)).'</em>'
+                                            .'<br/><span class="available-in-pro-edition"><a href="https://wpadminaudit.com/pricing?utm_source=wada-plg&utm_medium=referral&utm_campaign=available-pro&utm_content=retention" target="_blank">'.esc_html( 'Update to increase the retention period', 'wp-admin-audit' ).'</a></span>';
+                                            echo esc_html($periodNumMeta->label); echo ($lt ? $ltInfo : ''); ?></label></th>
                                     <td><fieldset><?php
                                             WADA_HtmlUtils::boolToggleField('unlimited_retention', __('Keep event log indefinitely', 'wp-admin-audit'), $retentionPeriodNum == 0, ($lt ? array('input_class' => 'wada-hidden', 'label_class' => 'wada-hidden') : array()));
                                             ?></fieldset><fieldset class="limited_retention"><label class="inline-nomargin-middle" style="padding-right:5px"><?php _e('Keep events for:', 'wp-admin-audit'); ?></label><?php

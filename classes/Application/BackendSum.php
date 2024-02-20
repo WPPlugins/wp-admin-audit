@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2024 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -39,7 +39,7 @@ class WADA_BackendSum
             'key'       => $key,
             'd'         => self::getDomain(),
             'p'         => self::$productUniqueId,
-            'v'         => '1.2.8',
+            'v'         => '1.2.9',
             'php'       => phpversion(),
             'wp'        => $wp_version
         );

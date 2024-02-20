@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2024 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -51,7 +51,10 @@ class WADA_Log
                 $msg = serialize($msg);
             }
 
-            $requestId = sprintf("%08x", abs(crc32($_SERVER['REMOTE_ADDR'] . $_SERVER['REQUEST_TIME'] . $_SERVER['REMOTE_PORT'])));
+            $remoteAddress = array_key_exists('REMOTE_ADDR', $_SERVER) ? $_SERVER['REMOTE_ADDR'] : '';
+            $remotePort = array_key_exists('REMOTE_PORT', $_SERVER) ? $_SERVER['REMOTE_PORT'] : '';
+            $reqTime = array_key_exists('REQUEST_TIME', $_SERVER) ? $_SERVER['REQUEST_TIME'] : '';
+            $requestId = sprintf("%08x", abs(crc32($remoteAddress . $reqTime . $remotePort)));
 
             $loggingPossible = self::loggingPossible();
 
@@ -205,6 +208,44 @@ class WADA_Log
         }
 
         return self::isFileWritable($logFileName, $logPath, $takeFileNameAsPath);
+    }
+
+    public static function tailFromFile($numOfLines=100, $logFileName = 'wada.log.php') {
+        $logFile = self::getLogFile($logFileName);
+        $handle = fopen($logFile, 'rb');
+        if (!$handle) {
+            return null;
+        }
+
+        // Move to the end of the file
+        fseek($handle, 0, SEEK_END);
+
+        $lines = [];
+        $line = '';
+        $bytes = -1;
+
+        // Read backwards character by character
+        while (count($lines) < $numOfLines && fseek($handle, $bytes--, SEEK_END) !== -1) {
+            $char = fgetc($handle);
+            // Check for the start of a new line
+            if ($char === "\n") {
+                // Skip empty lines if the line variable is empty
+                if (strlen($line) > 0) {
+                    array_unshift($lines, $line); // Prepend the line to the lines array
+                    $line = ''; // Reset the line variable
+                }
+            } else {
+                $line = $char . $line; // Prepend the character to the current line
+            }
+        }
+
+        // Add the last line if it's not empty
+        if (strlen($line) > 0) {
+            array_unshift($lines, $line);
+        }
+
+        fclose($handle);
+        return $lines;
     }
 
     public static function isLoggingForced(){

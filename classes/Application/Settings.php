@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2024 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -57,7 +57,7 @@ class WADA_Settings
             ),
             'setting'.self::DB_VERSION => (object) array(
                 'settingId' => self::DB_VERSION,
-                'defaultVal' => '1.2.8',
+                'defaultVal' => '1.2.9',
                 'getMethod' => 'getDatabaseVersion',
                 'setMethod' => 'setDatabaseVersion',
                 'externalType' => 'string',
@@ -638,7 +638,7 @@ class WADA_Settings
     public static function setRetentionPeriodUnit($retentionPeriodUnit) {
         $retentionPeriodUnit = strtolower($retentionPeriodUnit);
         $allowedValues = array('d', 'm', 'y');
-        if(!in_array($retentionPeriodUnit, $allowedValues) || (absint(WADA_Version::getFtSetting(WADA_Version::FT_ID_RET)) < 100000)){
+        if(!in_array($retentionPeriodUnit, $allowedValues)){
             $retentionPeriodUnit = 'd';
         }
         return self::setSetting(self::EVENT_LOG_RETENTION_PERIOD_UNIT, $retentionPeriodUnit);

@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2024 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -22,6 +22,10 @@ class WADA_PostUtils
         $currentKeys = array_keys($currentMeta);
         $priorKeys = array_keys($priorMeta);
         $allMetaKeys = array_unique(array_merge($currentKeys, $priorKeys));
+
+        $flattenHelpers = array(
+            'WP_Post' => array( WADA_PostUtils::class, 'flattenPost' )
+        );
 
         foreach($allMetaKeys AS $metaKey){
             if(in_array($metaKey, $ignoreMetaKeys)){
@@ -103,6 +107,30 @@ class WADA_PostUtils
         }
 
         return $changedTermIdsObjArr;
+    }
+
+    /**
+     * @param WP_Post $wpPost
+     * @return string
+     */
+    public static function flattenPost($wpPost){
+        $attributesToRecord = array(
+            'ID', 'post_author', 'post_date', 'post_date_gmt', 'post_content', 'post_title', 'post_excerpt',
+            'post_status', 'comment_status', 'ping_status', 'post_password', 'post_name',
+            'to_ping', 'pinged',
+            'post_modified', 'post_modified_gmt', 'post_content_filtered', 'post_parent', 'guid', 'menu_order',
+            'post_type', 'post_mime_type', 'comment_count', 'filter');
+
+        $arrResult = array();
+        if($wpPost && is_object($wpPost)){
+            foreach($attributesToRecord as $attribute){
+                if(isset($currentPost->$attribute)) {
+                    $arrResult[$attribute] = $currentPost->$attribute;
+                }
+            }
+        }
+
+        return WADA_PHPUtils::flattenArray($arrResult);
     }
 
 }

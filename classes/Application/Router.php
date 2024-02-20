@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2024 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -12,6 +12,7 @@ class WADA_Router
 {
     public static function setupAjaxHooks(){
         add_action( 'wp_ajax__wada_ajax_delete_log', array( 'WADA_Router', 'doAjaxRouting' ) );
+        add_action( 'wp_ajax__wada_ajax_preview_log', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_download_log', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_discover_install_sensors', array( 'WADA_Router', 'doAjaxRouting' ) );
         add_action( 'wp_ajax__wada_ajax_events_list', array( 'WADA_Router', 'doAjaxRouting' ) );
@@ -130,6 +131,10 @@ class WADA_Router
             case '_wada_ajax_download_log':
                 $view = new WADA_View_Diagnosis();
                 $view->downloadLogAjaxRespsonse(); // will exit execution w/ die()
+                break;
+            case '_wada_ajax_preview_log':
+                $view = new WADA_View_Diagnosis();
+                $view->previewLogAjaxRespsonse(); // will exit execution w/ die()
                 break;
             case '_wada_ajax_process_queue':
                 WADA_Notification_Queue::processNotificationsOfNextEvent();

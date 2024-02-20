@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2023 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2024 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -113,13 +113,16 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                         <th><?php _e('Log file', 'wp-admin-audit'); ?></th>
                         <td><?php echo WADA_Log::getLogFile() .'<br/>'.WADA_FileUtils::getFileSizeOfFile(WADA_Log::getLogFile()); ?><br/><?php
                             $dwlLogNonce = wp_create_nonce('wada_dwl_log');
+                            $preLogNonce = wp_create_nonce('wada_pre_log');
                             $delLogNonce = wp_create_nonce('wada_del_log');
                             $discoverInstNonce = wp_create_nonce('wada_sensor_discover_install');
                             ?>
                             <div style="margin-top:10px;"><span id="downloadLog" class="wada-link"><?php _e( 'Download log', 'wp-admin-audit' );?></span></div>
                             <input type="hidden" id="wada-dwl-nonce" value="<?php echo $dwlLogNonce; ?>" />
+                            <input type="hidden" id="wada-pre-nonce" value="<?php echo $preLogNonce; ?>" />
                             <input type="hidden" id="wada-del-nonce" value="<?php echo $delLogNonce; ?>" />
                             <input type="hidden" id="wada-discover-install-nonce" value="<?php echo $discoverInstNonce; ?>" />
+                            <div style="margin-top:10px;"><span id="previewLog" class="wada-link"><?php _e( 'Preview log file', 'wp-admin-audit' );?></span></div>
                             <div style="margin-top:10px;"><span id="deleteLog" class="wada-link"><?php _e( 'Delete log file', 'wp-admin-audit' );?></span></div>
                         </td>
                     </tr>
@@ -290,6 +293,24 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                                 console.log(response);
                                 console.log(resp);
                             }
+                        }
+                    });
+                });
+
+                $('#previewLog').on('click', function (e) {
+                    e.preventDefault();
+                    let data = {};
+                    jQuery.ajax({
+                        url: ajaxurl,
+                        data: jQuery.extend({
+                            _wpnonce: jQuery('#wada-pre-nonce').val(),
+                            action: '_wada_ajax_preview_log',
+                            nr_lines: 100
+                        }, data),
+                        success: function (response) {
+                            console.log(response);
+                            var resp = jQuery.parseJSON(response);
+                            console.log(resp);
                         }
                     });
                 });
@@ -545,6 +566,24 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
         $out = fopen( 'php://output', 'w' );
         readfile( $filePath, false, $out );
         die();
+    }
+
+    function previewLogAjaxRespsonse(){
+        if(!check_admin_referer('wada_pre_log')){
+            die('Not allowed to preview log');
+        }
+        $res = false;
+        $nrLines = array_key_exists('nr_lines', $_GET) ? absint($_GET['nr_lines']) : 100;
+        if($nrLines > 10000){
+            $nrLines = 10000;
+        }
+        $lastLines = WADA_Log::tailFromFile($nrLines);
+        if($lastLines){
+            $res = true;
+        }
+
+        $response = array('success' => $res, 'lines' => $lastLines);
+        die( json_encode( $response ) );
     }
 
     function debugActionResponse(){
