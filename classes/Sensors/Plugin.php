@@ -32,23 +32,35 @@ class WADA_Sensor_Plugin extends WADA_Sensor_Base
 
     public function onAdminInit(){
         $isInstall = self::matchEvent(array('action' => 'install'), $_REQUEST);
-        $isUpdate = self::matchEvent(array('action' => 'update'), $_REQUEST);
+        $isUpdate = self::matchEvent(array('action' => 'update'), $_REQUEST) || self::matchEvent(array('action' => 'update-selected'), $_REQUEST);
         $isUploadPlugin = self::matchEvent(array('action' => 'upload-plugin'), $_REQUEST);
         $isUpdatePlugin = self::matchEvent(array('action' => 'update-plugin'), $_REQUEST);
         $isDelete = self::matchEvent(array('action' => 'delete'), $_REQUEST) || self::matchEvent(array('action' => 'delete-selected'), $_REQUEST);
+
         if(!$isInstall && !$isUpdate && !$isUploadPlugin && !$isUpdatePlugin && !$isDelete) return false; // skip, this was not a plugin install etc
 
         $allPlugins = get_plugins();
         foreach($allPlugins AS $pluginFile => $plugin){
-            $pluginBefore = new stdClass();
+            $pluginBefore = (object)($this->extractPluginData($plugin, array('Version', 'Name', 'Title', 'PluginURI', 'Author')));
             $pluginBefore->basename = $pluginFile;
-            $pluginBefore->Name = array_key_exists('Name', $plugin) ? $plugin['Name'] : null;
-            $pluginBefore->Version = array_key_exists('Version', $plugin) ? $plugin['Version'] : null;
             $pluginDirPath = wp_normalize_path(plugin_dir_path(WP_PLUGIN_DIR . '/' .$pluginFile));
             $this->pluginsBefore[$pluginFile] = $pluginBefore;
             $this->pluginsBefore[$pluginDirPath] = $pluginBefore; // twice is a charm
         }
         return true;
+    }
+
+    /**
+     * @param array $plgData
+     * @param array $keys
+     * @return array
+     */
+    protected function extractPluginData($plgData, $keys) {
+        $result = array();
+        foreach($keys as $key){
+            $result[$key] = array_key_exists($key, $plgData) ? $plgData[$key] : null;
+        }
+        return $result;
     }
 
     /**
@@ -72,9 +84,9 @@ class WADA_Sensor_Plugin extends WADA_Sensor_Base
         if($res->overwrite === 'update-plugin' || $res->overwrite === 'downgrade-plugin'){ // we went into it as an installation, but it turns out the plugin already exists -> go for plugin update event instead
             $eventType = self::EVT_PLUGIN_UPDATE;
             $pluginPathForSearch = wp_normalize_path($res->upgradeDestination);
-            WADA_Log::debug('onPluginUpdate overwrite active: '.$res->overwrite);
-            WADA_Log::debug('onPluginUpdate pluginPathForSearch: '.$pluginPathForSearch);
-            WADA_Log::debug('onPluginUpdate pluginsBefore: '.print_r($this->pluginsBefore, true));
+            WADA_Log::debug('onPluginInstall -> is update -> overwrite active: '.$res->overwrite);
+            WADA_Log::debug('onPluginInstall -> is update -> pluginPathForSearch: '.$pluginPathForSearch);
+            WADA_Log::debug('onPluginInstall -> is update -> pluginsBefore: '.print_r($this->pluginsBefore, true));
             $pastVersion = array_key_exists($pluginPathForSearch, $this->pluginsBefore) ? $this->pluginsBefore[$pluginPathForSearch]->Version : null;
         }
         $res->infos[] = self::getEventInfoElement('OP_SUCCESS', $res->updateSuccessful ? 1 : 0);
@@ -103,25 +115,37 @@ class WADA_Sensor_Plugin extends WADA_Sensor_Base
         if(!$this->isActiveSensor(self::EVT_PLUGIN_UPDATE)) return $this->skipEvent(self::EVT_PLUGIN_UPDATE);
         WADA_Log::debug('onPluginUpdate upgrader: '.print_r($upgrader, true).', hookExtract: '.print_r($hookExtract, true));
 
-        $currentVersion = null;
+        $storeRes = false;
         /** @var Plugin_Upgrader $upgrader */
-        $res = WADA_UpgraderUtils::getPluginUpgradeDigest($upgrader);
+        $res = WADA_UpgraderUtils::getGeneralDigest($upgrader);
         if(is_null($res->updateSuccessful)){
             WADA_Log::warning('onPluginUpdate Unclear if update was successful (consider it failed)! upgrader: '.print_r($upgrader, true).', hookExtract: '.print_r($hookExtract, true));
             $res->updateSuccessful = false;
         }
-        $res->infos[] = self::getEventInfoElement('OP_SUCCESS', $res->updateSuccessful ? 1 : 0);
         if(array_key_exists('plugins', $hookExtract)) {
             foreach ($hookExtract['plugins'] AS $plg){
+                if(count($hookExtract['plugins']) > 1){
+                    $res->infos = array(); // reset to not risk to have anything unrelated in it
+                }
+                $res->infos[] = self::getEventInfoElement('OP_SUCCESS', $res->updateSuccessful ? 1 : 0);
                 $res->infos[] = self::getEventInfoElement('PLUGIN_SLUG', $plg);
                 $plgData = $this->getPluginData(WP_PLUGIN_DIR . '/' . $plg);
-                if($plgData) {
-                    $currentVersion = array_key_exists('Version', $plgData) ? $plgData['Version'] : null;
-                }
-                $res->infos[] = self::getEventInfoElement('PLUGIN_VERSION', $currentVersion, $res->priorVersion);
+                $plgDataBefore = array_key_exists($plg, $this->pluginsBefore) ? ((array)$this->pluginsBefore[$plg]) : null;
+
+                $keys = array('Version', 'Name', 'Title', 'PluginURI', 'Author');
+                $plgDataCurrent = $plgData ? $this->extractPluginData($plgData, $keys) : array_fill_keys($keys, null);
+                $plgDataBefore = $plgDataBefore ? $this->extractPluginData($plgDataBefore, $keys) : array_fill_keys($keys, null);
+
+                $res->infos[] = self::getEventInfoElement('PLUGIN_VERSION', $plgDataCurrent['Version'], $plgDataBefore['Version']);
+                $res->infos[] = self::getEventInfoElement('Name', $plgDataCurrent['Name'], $plgDataBefore['Name']);  // always record name even if unchanged
+                $res->infos[] = self::getEventInfoElementIfChanged('PLUGIN_TITLE', $plgDataCurrent['Title'], $plgDataBefore['Title']);
+                $res->infos[] = self::getEventInfoElementIfChanged('PLUGIN_URL', $plgDataCurrent['PluginURI'], $plgDataBefore['PluginURI']);
+                $res->infos[] = self::getEventInfoElementIfChanged('PLUGIN_AUTHOR', $plgDataCurrent['Author'], $plgDataBefore['Author']);
+
+                $storeRes = $this->storePluginEvent(self::EVT_PLUGIN_UPDATE, array('infos' => $res->infos)); // trigger one event per plugin
             }
         }
-        return $this->storePluginEvent(self::EVT_PLUGIN_UPDATE, array('infos' => $res->infos));
+        return $storeRes;
     }
 
     /**

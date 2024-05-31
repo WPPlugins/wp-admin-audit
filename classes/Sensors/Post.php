@@ -59,7 +59,7 @@ class WADA_Sensor_Post extends WADA_Sensor_Base
         $this->priorPostMeta = get_post_meta($postId);
         $this->priorPermalink = get_permalink($postId);
         $this->priorTemplateSlug = get_page_template_slug($postId);
-        WADA_Log::debug('onPostAboutToUpdate postId '.$postId
+        WADA_Log::debug('Post/onPostAboutToUpdate postId '.$postId
             .', data: '.print_r($data, true)
             .', priorPost: '.print_r($this->priorPost, true)
             .', priorPostMeta: '.print_r($this->priorPostMeta, true)
@@ -168,11 +168,11 @@ class WADA_Sensor_Post extends WADA_Sensor_Base
      * @param null|WP_Post $postBefore Null for new posts, the WP_Post object prior to the update for updated posts
      */
     public function onAfterPostInsert($postId, $post, $update, $postBefore=null){
-        WADA_Log::debug('onAfterPostInsert');
         if(!$this->isActiveSensor(self::EVT_POST_CREATE)
             && !$this->isActiveSensor(self::EVT_POST_UPDATE)) return $this->skipEvent(self::EVT_POST_UPDATE);
 
         if($this->isPostEventToBeIgnored($post)) return $this->skipEvent(self::EVT_POST_UPDATE, false);
+        WADA_Log::debug('Post/onAfterPostInsert');
 
         WADA_Log::debug('onAfterPostInsert Looking back: '.print_r($this->eventTracker, true));
         WADA_Log::debug('onAfterPostInsert for postId '.$postId.' (update: '.($update?'yes':'no').'), post: '.print_r($post, true).', postBefore: '.print_r($postBefore, true));

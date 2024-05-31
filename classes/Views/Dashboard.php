@@ -17,7 +17,8 @@ class WADA_View_Dashboard extends WADA_View_BaseForm
         $options = array(
             'general_events', 'first_event', 'general_sensors',
             'general_notifications', 'inactive_admins',
-            'login_attempts'
+            'login_attempts',
+            'possible_extensions'
         );
         $statsModel = new WADA_Model_Stats($options);
         $this->_stats = $statsModel->_data;
@@ -97,6 +98,46 @@ class WADA_View_Dashboard extends WADA_View_BaseForm
                             <ul>
                                 <li class="wada-db-stat-line-item"><?php echo $sensorsLink.' ('. sprintf(__('%d active', 'wp-admin-audit'), $this->_stats['general_sensors']->bySensorStatus->active).')'; ?></li>
                             </ul>
+                            <?php
+                            $nrPossibleExtensions = count($this->_stats['possible_extensions']);
+
+                            /* @@REMOVE_START_WADA_enterprise@@ */
+                            /* @@REMOVE_START_WADA_business@@ */
+                            /* @@REMOVE_START_WADA_startup@@ */
+
+                            if($nrPossibleExtensions):
+                                $extensionText = '';
+                                $upgradeEdition = WADA_Version::getMinV4Ft(WADA_Version::FT_ID_EXT);
+                                $targetPlg = $this->_stats['possible_extensions'][0]->target_plugin;
+                                if($nrPossibleExtensions == 1){
+                                    $extensionText = sprintf(__('Upgrade to <strong>%1$s</strong> to capture <strong>%2$s</strong> events', 'wp-admin-audit'), $upgradeEdition, $targetPlg);
+                                }elseif($nrPossibleExtensions == 2){
+                                    $extensionText = sprintf(__('Upgrade to <strong>%1$s</strong> to capture <strong>%2$s</strong> events (and in at least one more plugin)', 'wp-admin-audit'), $upgradeEdition, $targetPlg);
+                                }elseif($nrPossibleExtensions > 2){
+                                    $extensionText = sprintf(__('Upgrade to <strong>%1$s</strong> to capture <strong>%2$s</strong> events (and in at least %d other plugins)', 'wp-admin-audit'), $upgradeEdition, $targetPlg, ($nrPossibleExtensions-1));
+                                }
+                                ?>
+                                <h3><?php _e('Extensions', 'wp-admin-audit'); ?></h3>
+                                <?php
+                                $extLink = sprintf(
+                                '<a class="wada-ui-button button button-primary" href="' . admin_url('admin.php?page=wp-admin-audit-settings&tab=tab-extensi') . '">%s</a>',
+                                __('Show plugin extensions', 'wp-admin-audit')
+                                );
+                                ?>
+                                <p><?php echo $extensionText; ?></p>
+                                <p><?php echo $extLink; ?></p>
+                            <?php
+
+                            endif;
+
+
+                            /* @@REMOVE_END_WADA_startup@@ */
+                            /* @@REMOVE_END_WADA_business@@ */
+                            /* @@REMOVE_END_WADA_enterprise@@ */
+
+
+                            /*  */
+                            ?>
                             <?php if(WADA_Version::getFtSetting(WADA_Version::FT_ID_NOTI)): ?>
                             <h3><?php _e('Notifications', 'wp-admin-audit');
                                 $notificationsLink = sprintf(

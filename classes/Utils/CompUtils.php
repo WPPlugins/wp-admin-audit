@@ -61,7 +61,7 @@ class WADA_CompUtils
      * @param array $attributes2Check
      * @return array
      */
-	public static function getChangedAttributes($previousObj, $currentObject, $attributes2Check, $returnAsEventInfoObj = true){
+	public static function getChangedAttributes($previousObj, $currentObject, $attributes2Check, $returnAsEventInfoObj = true, $autoConvertArrays = true){
         $changedAttributes = array();
 
         foreach($attributes2Check AS $attribute2Check){
@@ -70,6 +70,12 @@ class WADA_CompUtils
             }
             $priorValue = isset($previousObj->$attribute2Check) ? $previousObj->$attribute2Check : null;
             $currentValue = isset($currentObject->$attribute2Check) ? $currentObject->$attribute2Check : null;
+
+            if($autoConvertArrays){
+                $currentValue = is_array($currentValue) ? self::getArrayAsStr($currentValue) : $currentValue;
+                $priorValue = is_array($priorValue) ? self::getArrayAsStr($priorValue) : $priorValue;
+            }
+
             WADA_Log::debug('getChangedAttributes '.$attribute2Check.': '.$priorValue.' -> '.$currentValue);
 
             if($priorValue != $currentValue){
@@ -140,23 +146,31 @@ class WADA_CompUtils
         return $changedAttributes;
     }
 
-    public static function getArrayAsStr($arr, $separator = ', '){
-        $str = '';
-        if(is_array($arr) && count($arr) > 0){
-            if(is_scalar($arr[0])){
-                sort($arr);
-                $str = implode($separator, $arr);
-            }else{
-                $str = 'array< (n='.count($arr).') >';
-            }
-        }elseif(is_scalar($arr)){
-            $str = $arr;
-        }elseif(is_object($arr)){
-            if(method_exists($arr, '__toString')){
-                $str = $arr->__toString();
-            }
+    public static function getArrayAsStr($arr, $maxLevel = 5, $currLevel = 0) {
+        $currLevel++;
+        if (is_scalar($arr) || is_null($arr)) {
+            return json_encode($arr);
         }
-        return $str;
+        if (is_resource($arr)) {
+            return '"[Resource]"';
+        }
+        if ($arr instanceof Closure) {
+            return '"[Closure]"';
+        }
+
+        if ($currLevel >= $maxLevel) {
+            return json_encode('Array depth limited at level ' . $currLevel);
+        }
+
+        if (is_array($arr) || is_object($arr)) {
+            $elements = [];
+            foreach ($arr as $key => $value) {
+                $elements[] = json_encode($key) . ': ' . self::getArrayAsStr($value, $maxLevel, $currLevel);
+            }
+            return '{' . implode(', ', $elements) . '}';
+        }
+
+        return '"[Unknown Type]"';
     }
 
 }

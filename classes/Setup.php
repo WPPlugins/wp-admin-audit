@@ -94,6 +94,7 @@ class WADA_Setup
                       extension_id INT NOT NULL DEFAULT 0,
                       severity INT NULL,
                       active TINYINT(1) NOT NULL DEFAULT 1,
+                      active_before TINYINT(1) NOT NULL DEFAULT 1,
                       name VARCHAR(45) NOT NULL,
                       description TEXT NOT NULL,
                       event_group VARCHAR(45) NULL,
@@ -352,11 +353,16 @@ class WADA_Setup
 
     public function setupStandardSettingsIfNeeded(){
         $settingsMetadata = WADA_Settings::getMetadataForAllSettings();
-        //self::infoLogDuringSetup('setupStandardSettingsIfNeeded (all): '.print_r($settingsMetadata, true));
+        self::infoLogDuringSetup('setupStandardSettingsIfNeeded');
+        // self::infoLogDuringSetup('setupStandardSettingsIfNeeded (all): '.print_r($settingsMetadata, true));
         foreach ($settingsMetadata as $settingProperty => $metadata) {
-            //self::infoLogDuringSetup('setupStandardSettingsIfNeeded (settingProperty ' . $settingProperty . '): '.print_r($metadata, true));
             if(!WADA_Settings::doesSettingExist($metadata->settingId)){
+                self::infoLogDuringSetup('setupStandardSettingsIfNeeded Setting not existing, add: settingProperty ' . $settingProperty . ': '.print_r($metadata, true));
                 call_user_func(array('WADA_Settings', $metadata->setMethod), $metadata->defaultVal);
+            }
+            if(property_exists($metadata, 'onUpdateMethod') && method_exists('WADA_Settings', $metadata->onUpdateMethod)){
+                self::infoLogDuringSetup('setupStandardSettingsIfNeeded Setting ' . $settingProperty . '  has onUpdateMethod -> call '. $metadata->onUpdateMethod);
+                call_user_func(array('WADA_Settings', $metadata->onUpdateMethod));
             }
         }
     }
@@ -412,9 +418,9 @@ class WADA_Setup
     }
 
     protected function getCurrentDatabaseVersion(){
-        $currentVersion = '1.2.9';
+        $currentVersion = '1.2.10';
         $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
-        return ($currentVersion.'.'.intval('127')); // attach build version as 4th level
+        return ($currentVersion.'.'.intval('130')); // attach build version as 4th level
     }
 
     public function isDatabaseUpdateNeeded(){

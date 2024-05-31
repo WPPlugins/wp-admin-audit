@@ -143,7 +143,17 @@ class WADA_Model_Event extends WADA_Model_Base
         if($eventId > 0 && is_array($eventInfos) && count($eventInfos)>0){
             WADA_Log::debug('Event->storeEventInfos for event '.$eventId.', infos: '.print_r($eventInfos, true));
             foreach($eventInfos AS $eventInfoArr) {
+                if(is_null($eventInfoArr)){
+                    WADA_Log::warning('storeEventInfos skip empty entry for eventId '.$eventId.' eventInfos (all) are: '.print_r($eventInfos, true));
+                    continue; // skip empty
+                }
+
                 $infoObj = (object)$eventInfoArr;
+
+                if(is_null($infoObj) || !property_exists($infoObj, 'info_key')){
+                    WADA_Log::warning('storeEventInfos skip empty entry for eventId '.$eventId.' eventInfos (all) are: '.print_r($eventInfos, true));
+                    continue; // skip empty
+                }
 
                 if(is_object($infoObj->info_value)){
                     $infoObj->info_value = json_encode($infoObj->info_value);

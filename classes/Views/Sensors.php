@@ -218,7 +218,7 @@ class WADA_View_Sensors extends WADA_View_BaseList
     protected function getEventGroupOptions(){
         $eventGroupNames = WADA_Model_Sensor::getEventGroupNames();
         $eventGroupOptions = array();
-        $eventGroupOptions[''] = __('All event groups', 'wp-admin-audit');
+        $eventGroupOptions[''] = ' --- '.__('All event groups', 'wp-admin-audit') . ' --- ';
         $eventGroupOptions = array_merge($eventGroupOptions, $eventGroupNames);
 
         global $wpdb;

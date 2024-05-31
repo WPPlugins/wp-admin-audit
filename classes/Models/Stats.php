@@ -37,6 +37,9 @@ class WADA_Model_Stats extends WADA_Model_BaseReadOnly
             $res['login_attempts_30d'] = $this->getLoginAttempts('30d');
             $res['login_attempts_90d'] = $this->getLoginAttempts('90d');
         }
+        if(array_search('possible_extensions', $options) !== false){
+            $res['possible_extensions'] = $this->getPossibleExtensions();
+        }
         $this->_data = $res;
     }
 
@@ -179,9 +182,6 @@ class WADA_Model_Stats extends WADA_Model_BaseReadOnly
         return $result;
     }
 
-
-
-
     public function getNotificationCounts(){
         global $wpdb;
 
@@ -214,4 +214,92 @@ class WADA_Model_Stats extends WADA_Model_BaseReadOnly
 
         return $result;
     }
+
+    protected function getPopularExtensions(){
+        return array(
+            array(
+                'extension_name' => 'WP Admin Audit for WooCommerce',
+                'extension_slug' => 'wp-admin-audit-for-woocommerce/wada-woocommerce.php',
+                'extension_url' => 'https://www.wpadminaudit.com/extensions/wc',
+                'target_plugin' => 'WooCommerce',
+                'target_slugs' => array(
+                    'woocommerce/woocommerce.php'
+                )
+            ),
+            array(
+                'extension_name' => 'WP Admin Audit for Advanced Custom Fields',
+                'extension_slug' => 'wp-admin-audit-for-advanced-custom-fields/wada-advanced-custom-fields.php',
+                'extension_url' => 'https://www.wpadminaudit.com/extensions/acf',
+                'target_plugin' => 'Advanced Custom Fields',
+                'target_slugs' => array(
+                    'advanced-custom-fields/acf.php',
+                    'advanced-custom-fields-pro/acf.php'
+                )
+            ),
+            array(
+                'extension_name' => 'WP Admin Audit for Contact Form 7',
+                'extension_slug' => 'wp-admin-audit-for-contact-form-7/wada-contact-form-7.php',
+                'extension_url' => 'https://www.wpadminaudit.com/extensions/cf7',
+                'target_plugin' => 'Contact Form 7',
+                'target_slugs' => array(
+                    'contact-form-7/wp-contact-form-7.php'
+                )
+            ),
+            array(
+                'extension_name' => 'WP Admin Audit for WPForms',
+                'extension_slug' => 'wp-admin-audit-for-wpforms/wada-wpforms.php',
+                'extension_url' => 'https://www.wpadminaudit.com/extensions/wpf',
+                'target_plugin' => 'WPForms',
+                'target_slugs' => array(
+                    'wpforms/wpforms.php'
+                )
+            ),
+            array(
+                'extension_name' => 'WP Admin Audit for Redirection',
+                'extension_slug' => 'wp-admin-audit-for-redirection/wada-redirection.php',
+                'extension_url' => 'https://www.wpadminaudit.com/extensions/rdn',
+                'target_plugin' => 'Redirection',
+                'target_slugs' => array(
+                    'redirection/redirection.php'
+                )
+            ),
+            array(
+                'extension_name' => 'WP Admin Audit for Loco Translate',
+                'extension_slug' => 'wp-admin-audit-for-loco-translate/wada-loco-translate.php',
+                'extension_url' => 'https://www.wpadminaudit.com/extensions/locot',
+                'target_plugin' => 'Loco Translate',
+                'target_slugs' => array(
+                    'loco-translate/loco.php'
+                )
+            )
+        );
+    }
+    public function getPossibleExtensions($extensions = null){
+        $possibleExtensions = array();
+        if(is_null($extensions)){
+            $extensions = $this->getPopularExtensions();
+        }
+
+        foreach($extensions AS $extension){
+            $ext = (object)$extension;
+            foreach($ext->target_slugs AS $slug){
+                $targetPlgInstalled = WADA_PluginUtils::isPluginInstalled($slug);
+                if($targetPlgInstalled){
+                    WADA_Log::debug('getPossibleExtensions target plugin '.$slug.' installed: '.$targetPlgInstalled);
+                    $targetPlgActive = WADA_PluginUtils::isPluginActive($slug);
+                    $extInstalled = WADA_PluginUtils::isPluginInstalled($ext->extension_slug);
+                    if($targetPlgActive && !$extInstalled){
+                        $possibleExtensions[] = $ext;
+                        break;
+                    }else{
+                        WADA_Log::debug('getPossibleExtensions target plugin '.$slug.' active: '.$targetPlgActive);
+                        WADA_Log::debug('getPossibleExtensions ext for '.$slug.' installed: '.$extInstalled);
+                    }
+                }
+            }
+        }
+        WADA_Log::debug('getPossibleExtensions possibleExtensions: '.print_r($possibleExtensions, true));
+        return $possibleExtensions;
+    }
+
 }

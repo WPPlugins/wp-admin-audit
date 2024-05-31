@@ -29,23 +29,51 @@ class WADA_Sensor_Theme extends WADA_Sensor_Base
 
     public function onAdminInit(){
         $isInstall = self::matchEvent(array('action' => 'install'), $_REQUEST);
-        $isUpdate = self::matchEvent(array('action' => 'update'), $_REQUEST);
+        $isUpdate = self::matchEvent(array('action' => 'update'), $_REQUEST) || self::matchEvent(array('action' => 'update-selected-themes'), $_REQUEST);
         $isUploadTheme = self::matchEvent(array('action' => 'upload-theme'), $_REQUEST);
         $isUpdateTheme = self::matchEvent(array('action' => 'update-theme'), $_REQUEST);
         $isDelete = self::matchEvent(array('action' => 'delete'), $_REQUEST) || self::matchEvent(array('action' => 'delete-selected'), $_REQUEST);
+
         if(!$isInstall && !$isUpdate && !$isUploadTheme && !$isUpdateTheme && !$isDelete) return false; // skip, this was not a theme install etc
 
         $allThemes = wp_get_themes();
         foreach($allThemes AS $key => $theme){
-            $themeBefore = new stdClass();
-            $themeBefore->stylesheet = $theme->get_stylesheet();
-            $themeBefore->Name = $theme->display('Name', false);
-            $themeBefore->Version = $theme->display('Version', false);
+            $themeBefore = (object)$this->extractThemeData($theme);
             $this->themesBefore[$themeBefore->stylesheet] = $themeBefore;
             $this->themesBefore[$themeBefore->Name] = $themeBefore; // twice is a charm
         }
     }
 
+    /**
+     * @param WP_Theme $theme
+     * @return array
+     */
+    protected function extractThemeData($theme) {
+        $keys = array(
+            'Name' => 'Name',
+            'Description' => 'Description',
+            'Author' => 'Author',
+            'Version' => 'Version',
+            'ThemeURI' => 'ThemeURI',
+            'AuthorURI' => 'AuthorURI',
+            'Status' => 'Status',
+            'stylesheet' => 'stylesheet'
+        );
+
+        $themeArray = array_fill_keys(array_keys($keys), null);
+
+        if($theme instanceof WP_Theme){
+            foreach($keys as $key => $header){
+                if($header === 'stylesheet'){
+                    $themeArray[$key] = $theme->get_stylesheet();
+                }else{
+                    $themeArray[$key] = $theme->get($header);
+                }
+            }
+        }
+
+        return $themeArray;
+    }
 
     protected function getWP_ThemeAttributesToRecord(){
         return array(
@@ -108,23 +136,35 @@ class WADA_Sensor_Theme extends WADA_Sensor_Base
         if(!$this->isActiveSensor(self::EVT_THEME_UPDATE)) return $this->skipEvent(self::EVT_THEME_UPDATE);
         WADA_Log::debug('onThemeUpdate upgrader: '.print_r($upgrader, true).', hookExtract: '.print_r($hookExtract, true));
 
-        $currentVersion = null;
+        $storeRes = false;
         /** @var Theme_Upgrader $upgrader */
-        $res = WADA_UpgraderUtils::getThemeUpgradeDigest($upgrader);
+        $res = WADA_UpgraderUtils::getGeneralDigest($upgrader);
         if(is_null($res->updateSuccessful)){
             WADA_Log::warning('onThemeUpdate Unclear if update was successful (consider it failed)! upgrader: '.print_r($upgrader, true).', hookExtract: '.print_r($hookExtract, true));
             $res->updateSuccessful = false;
         }
-        $res->infos[] = self::getEventInfoElement('OP_SUCCESS', $res->updateSuccessful ? 1 : 0);
         if(array_key_exists('themes', $hookExtract)) {
             foreach ($hookExtract['themes'] AS $theme){
+                if(count($hookExtract['themes']) > 1){
+                    $res->infos = array(); // reset to not risk to have anything unrelated in it
+                }
+                $res->infos[] = self::getEventInfoElement('OP_SUCCESS', $res->updateSuccessful ? 1 : 0);
                 $res->infos[] = self::getEventInfoElement('THEME_SLUG', $theme);
                 $themeInfo = wp_get_theme($theme);
-                $currentVersion = $themeInfo ? $themeInfo->display('Version', false) : null;
-                $res->infos[] = self::getEventInfoElement('THEME_VERSION', $currentVersion, $res->priorVersion);
+                $themeCurrent = $this->extractThemeData($themeInfo);
+                $keys = array('Name', 'Description', 'Author', 'Version', 'ThemeURI', 'AuthorURI', 'Status');
+                $themeBefore = array_key_exists($theme, $this->themesBefore) ? ((array)$this->themesBefore[$theme]) : array_fill_keys($keys, null);
+                WADA_Log::debug('onThemeUpdate theme '.$theme.', themeBefore: '.print_r($themeBefore, true).', themeCurrent: '.print_r($themeCurrent, true));
+
+                foreach ($keys as $key) {
+                    $res->infos[] = self::getEventInfoElementIfChanged('THEME_' . strtoupper($key), $themeCurrent[$key], $themeBefore[$key]);
+                }
+
+                $res->infos[] = self::getEventInfoElement('Name', $themeCurrent['Name'], $themeBefore['Name']); // always record name even if unchanged
+                $storeRes = $this->storeThemeEvent(self::EVT_THEME_UPDATE, array('infos' => $res->infos)); // trigger one event per theme
             }
         }
-        return $this->storeThemeEvent(self::EVT_THEME_UPDATE, array('infos' => $res->infos));
+        return $storeRes;
     }
 
     /**

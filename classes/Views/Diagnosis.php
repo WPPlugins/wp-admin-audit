@@ -216,17 +216,17 @@ class WADA_View_Diagnosis extends WADA_View_BaseForm
                         <td>
                             <table>
                                 <tr>
-                                    <th><?php _e('ID', 'wp-admin-audit'); ?></th>
                                     <th><?php _e('Name', 'wp-admin-audit'); ?></th>
                                     <th><?php _e('Active', 'wp-admin-audit'); ?></th>
                                     <th><?php _e('Folder', 'wp-admin-audit'); ?></th>
+                                    <th><?php _e('ID', 'wp-admin-audit'); ?></th>
                                 </tr>
                                 <?php foreach($extensions AS $extension){ ?>
                                 <tr>
-                                    <td><?php echo esc_html($extension->id); ?></td>
                                     <td><?php echo esc_html($extension->name); ?></td>
                                     <td><?php echo esc_html($extension->active); ?></td>
                                     <td><?php echo esc_html($extension->plugin_folder); ?></td>
+                                    <td><?php echo esc_html($extension->id); ?></td>
                                 </tr><?php
                                 }?>
                             </table>

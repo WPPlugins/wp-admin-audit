@@ -41,6 +41,8 @@ class WADA_Settings
     const INTEG_LOGSNAG_PROJECT = 29;
     const DATE_FORMAT_DATE_ONLY = 30;
     const DATE_FORMAT_DATE_TIME = 31;
+    const INSTALLED_FIRST_ON_OR_BEFORE = 32;
+    const INSTALLED_UPDATE_ON = 33;
 
     public static function getMetadataForAllSettings(){
         $metaDataArray = array(
@@ -57,7 +59,7 @@ class WADA_Settings
             ),
             'setting'.self::DB_VERSION => (object) array(
                 'settingId' => self::DB_VERSION,
-                'defaultVal' => '1.2.9',
+                'defaultVal' => '1.2.10',
                 'getMethod' => 'getDatabaseVersion',
                 'setMethod' => 'setDatabaseVersion',
                 'externalType' => 'string',
@@ -449,6 +451,25 @@ class WADA_Settings
                 'selectOptions' => array('WADA_Settings', 'getDateFormatForDatetimeSelectOptions'),
                 'label' => __('Datetime format', 'wp-admin-audit'),
                 'title' => __('The date/time format used within WP Admin Audit', 'wp-admin-audit')
+            ),
+            'setting'.self::INSTALLED_FIRST_ON_OR_BEFORE => (object) array(
+                'settingId' => self::INSTALLED_FIRST_ON_OR_BEFORE,
+                'defaultVal' =>  '',
+                'getMethod' => 'getInstalledFirstOnOrBefore',
+                'setMethod' => 'setInstalledFirstOnOrBefore',
+                'externalType' => 'int',
+                'storageType' => 'int',
+                'field' => 'none'
+            ),
+            'setting'.self::INSTALLED_UPDATE_ON => (object) array(
+                'settingId' => self::INSTALLED_UPDATE_ON,
+                'defaultVal' =>  '',
+                'getMethod' => 'getInstalledUpdateOn',
+                'setMethod' => 'setInstalledUpdateOn',
+                'onUpdateMethod' => 'onUpdateSetInstalledUpdateOn',
+                'externalType' => 'int',
+                'storageType' => 'int',
+                'field' => 'none'
             )
         );
         return (object) $metaDataArray;
@@ -544,12 +565,12 @@ class WADA_Settings
             $settingId = intval(substr($settingId, strlen('setting')));
         }
         global $wpdb;
-        $query = 'SELECT setting_value FROM '.WADA_Database::tbl_settings().' WHERE id = %d';
-        $settingValue = $wpdb->get_var($wpdb->prepare($query, $settingId));
-        if(is_null($settingValue)){
-            return false;
+        $query = 'SELECT COUNT(*) FROM '.WADA_Database::tbl_settings().' WHERE id = %d';
+        $count = $wpdb->get_var($wpdb->prepare($query, $settingId));
+        if($count > 0){
+            return true;
         }
-        return true;
+        return false;
     }
 
     public static function isDeleteDatabaseDataOnUninstall($default=false){
@@ -969,6 +990,30 @@ class WADA_Settings
             $dateFormat = 'short/short';
         }
         return self::setSetting(self::DATE_FORMAT_DATE_TIME, $dateFormat);
+    }
+
+    public static function getInstalledFirstOnOrBefore($default=null){
+        $default = (is_null($default) || intval($default) <= 0) ? (time()) : (intval($default));
+        return self::getSetting(self::INSTALLED_FIRST_ON_OR_BEFORE, $default);
+    }
+
+    public static function setInstalledFirstOnOrBefore($installedFirstOnOrBefore) {
+        $installedFirstOnOrBefore = (is_null($installedFirstOnOrBefore) || intval($installedFirstOnOrBefore) <= 0) ? (time()) : (intval($installedFirstOnOrBefore));
+        return self::setSetting(self::INSTALLED_FIRST_ON_OR_BEFORE, $installedFirstOnOrBefore);
+    }
+
+    public static function getInstalledUpdateOn($default=null){
+        $default = (is_null($default) || intval($default) <= 0) ? (time()) : (intval($default));
+        return self::getSetting(self::INSTALLED_UPDATE_ON, $default);
+    }
+
+    public static function setInstalledUpdateOn($installedUpdateOn){
+        $installedUpdateOn = (is_null($installedUpdateOn) || intval($installedUpdateOn) <= 0) ? (time()) : (intval($installedUpdateOn));
+        return self::setSetting(self::INSTALLED_UPDATE_ON, $installedUpdateOn);
+    }
+
+    public static function onUpdateSetInstalledUpdateOn(){
+        return self::setInstalledUpdateOn(time());
     }
 
     public static function getLicenseKey($default=null){

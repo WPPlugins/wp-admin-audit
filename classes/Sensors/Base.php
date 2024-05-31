@@ -97,6 +97,50 @@ abstract class WADA_Sensor_Base
     const EVT_PLG_RDN_REDIRECT_ENABLE = 85; // wada-rdn extension
     const EVT_PLG_RDN_REDIRECT_DISABLE = 86; // wada-rdn extension
     const EVT_PLG_RDN_SETTINGS_UPDATED = 87; // wada-rdn extension
+    const EVT_PLG_LOCOT_TRANSLATION_CREATE = 88; // wada-locot extension
+    const EVT_PLG_LOCOT_TRANSLATION_UPDATE = 89; // wada-locot extension
+    const EVT_PLG_LOCOT_TRANSLATION_DELETE = 90; // wada-locot extension
+    const EVT_PLG_LOCOT_SETTINGS_UPDATE = 91; // wada-locot extension
+    const EVT_PLG_ACF_FIELD_GROUP_CREATE = 92; // wada-acf extension
+    const EVT_PLG_ACF_FIELD_GROUP_UPDATE = 93; // wada-acf extension
+    const EVT_PLG_ACF_FIELD_GROUP_PUBLISHED = 94; // wada-acf extension
+    const EVT_PLG_ACF_FIELD_GROUP_UNPUBLISHED = 95; // wada-acf extension
+    const EVT_PLG_ACF_FIELD_GROUP_TRASHED = 96; // wada-acf extension
+    const EVT_PLG_ACF_FIELD_GROUP_DELETED = 97; // wada-acf extension
+    const EVT_PLG_ACF_FIELD_CREATE = 98; // wada-acf extension
+    const EVT_PLG_ACF_FIELD_UPDATE = 99; // wada-acf extension
+    const EVT_PLG_ACF_FIELD_PUBLISHED = 100; // wada-acf extension
+    const EVT_PLG_ACF_FIELD_UNPUBLISHED = 101; // wada-acf extension
+    const EVT_PLG_ACF_FIELD_TRASHED = 102; // wada-acf extension
+    const EVT_PLG_ACF_FIELD_DELETED = 103; // wada-acf extension
+    const EVT_PLG_ACF_POST_TYPE_CREATE = 104; // wada-acf extension
+    const EVT_PLG_ACF_POST_TYPE_UPDATE = 105; // wada-acf extension
+    const EVT_PLG_ACF_POST_TYPE_PUBLISHED = 106; // wada-acf extension
+    const EVT_PLG_ACF_POST_TYPE_UNPUBLISHED = 107; // wada-acf extension
+    const EVT_PLG_ACF_POST_TYPE_TRASHED = 108; // wada-acf extension
+    const EVT_PLG_ACF_POST_TYPE_DELETED = 109; // wada-acf extension
+    const EVT_PLG_ACF_TAXONOMY_CREATE = 110; // wada-acf extension
+    const EVT_PLG_ACF_TAXONOMY_UPDATE = 111; // wada-acf extension
+    const EVT_PLG_ACF_TAXONOMY_PUBLISHED = 112; // wada-acf extension
+    const EVT_PLG_ACF_TAXONOMY_UNPUBLISHED = 113; // wada-acf extension
+    const EVT_PLG_ACF_TAXONOMY_TRASHED = 114; // wada-acf extension
+    const EVT_PLG_ACF_TAXONOMY_DELETED = 115; // wada-acf extension
+    const EVT_PLG_ACF_OPTIONS_PAGE_CREATE = 116; // wada-acf extension
+    const EVT_PLG_ACF_OPTIONS_PAGE_UPDATE = 117; // wada-acf extension
+    const EVT_PLG_ACF_OPTIONS_PAGE_PUBLISHED = 118; // wada-acf extension
+    const EVT_PLG_ACF_OPTIONS_PAGE_UNPUBLISHED = 119; // wada-acf extension
+    const EVT_PLG_ACF_OPTIONS_PAGE_TRASHED = 120; // wada-acf extension
+    const EVT_PLG_ACF_OPTIONS_PAGE_DELETED = 121; // wada-acf extension
+    const EVT_PLG_ACF_TOOLS_JSON_EXPORT = 122; // wada-acf extension
+    const EVT_PLG_ACF_TOOLS_PHP_EXPORT = 123; // wada-acf extension
+    const EVT_PLG_ACF_TOOLS_JSON_IMPORT = 124; // wada-acf extension
+    const EVT_PLG_ACF_OPTIONS_PAGE_SETTINGS_UPDATE = 125; // wada-acf extension
+    const EVT_PLG_ACF_CPT_POST_CREATE = 126; // wada-acf extension
+    const EVT_PLG_ACF_CPT_POST_UPDATE = 127; // wada-acf extension
+    const EVT_PLG_ACF_CPT_POST_PUBLISHED = 128; // wada-acf extension
+    const EVT_PLG_ACF_CPT_POST_UNPUBLISHED = 129; // wada-acf extension
+    const EVT_PLG_ACF_CPT_POST_TRASHED = 130; // wada-acf extension
+    const EVT_PLG_ACF_CPT_POST_DELETED = 131; // wada-acf extension
 
 
     const OBJ_TYPE_CORE_USER = 'WPU';
@@ -109,9 +153,16 @@ abstract class WADA_Sensor_Base
     const OBJ_TYPE_PLG_WADA_NOTIFICATION = 'PLG_WADA_N';
 
     // for reference purposes only, need to be established (identical) in extension sensor classes extending that Base!
-    const OBJ_TYPE_PLG_WC_PRODUCT = 'PLG_WC_P';
-    const OBJ_TYPE_PLG_WPF_FORM = 'PLG_WPF_F';
-    const OBJ_TYPE_PLG_CF7_FORM = 'PLG_CF7_F';
+    const OBJ_TYPE_PLG_WC_PRODUCT = 'PLG_WC_P'; // wada-wc extension
+    const OBJ_TYPE_PLG_WPF_FORM = 'PLG_WPF_F'; // wada-wpf extension
+    const OBJ_TYPE_PLG_CF7_FORM = 'PLG_CF7_F'; // wada-cf7 extension
+    const OBJ_TYPE_PLG_RDN_REDIRECT = 'PLG_RDN_R'; // wada-rdn extension
+    const OBJ_TYPE_PLG_ACF_FIELD = 'PLG_ACF_F'; // wada-acf extension
+    const OBJ_TYPE_PLG_ACF_FIELD_GROUP = 'PLG_ACF_FG'; // wada-acf extension
+    const OBJ_TYPE_PLG_ACF_POST_TYPE = 'PLG_ACF_PT'; // wada-acf extension
+    const OBJ_TYPE_PLG_ACF_TAXONOMY = 'PLG_ACF_TX'; // wada-acf extension
+    const OBJ_TYPE_PLG_ACF_OPTIONS_PAGE = 'PLG_ACF_OP'; // wada-acf extension
+    const OBJ_TYPE_PLG_ACF_CPT = 'PLG_ACF_CPT'; // wada-acf extension
 
 
     const GRP_CORE = 'Core';
@@ -175,6 +226,14 @@ abstract class WADA_Sensor_Base
         return null;
     }
 
+    public static function getEventInfoElementIfChanged($key, $value, $prior = null, $onlyIfValueIsNotNull = true){
+        if((is_null($value) && is_null($prior))
+            || (((string) $value) === ((string)$prior))){
+            return null; // if not changes, then ignore it, thus return null
+        }
+        return self::getEventInfoElement($key, $value, $prior, $onlyIfValueIsNotNull);;
+    }
+
     protected static function cleanupEventInfoArray($infos){
         $cleanedInfos = array();
         WADA_Log::debug('cleanupEventInfoArray infos: '.print_r($infos, true));
@@ -210,13 +269,19 @@ abstract class WADA_Sensor_Base
      * @return bool
      */
     protected function storeEvent($sensorId, $event){
-        $event->sensor_id = $sensorId;
-        $event->infos = (property_exists($event, 'infos') ? self::cleanupEventInfoArray($event->infos) : array());
-        $event->check_value_head = WADA_Model_Event::getHeaderCheckValue($event);
-        $eventModel = new WADA_Model_Event();
-        if($eventModel->store($event)){ // part of storing the eventModel's _data variable is updated
-            do_action('wp_admin_audit_new_event', $eventModel->_id, $eventModel->_data);
-            return true;
+        if(class_exists('WADA_Model_Event')){
+            $event->sensor_id = $sensorId;
+            $event->infos = (property_exists($event, 'infos') ? self::cleanupEventInfoArray($event->infos) : array());
+            $event->check_value_head = WADA_Model_Event::getHeaderCheckValue($event);
+            $eventModel = new WADA_Model_Event();
+            if($eventModel->store($event)){ // part of storing the eventModel's _data variable is updated
+                do_action('wp_admin_audit_new_event', $eventModel->_id, $eventModel->_data);
+                return true;
+            }
+        }else{
+            if(class_exists('WADA_Log')){
+                WADA_Log::error('storeEvent [sensorId: '.$sensorId.']: '.print_r($event, true));
+            }
         }
         return false;
     }
