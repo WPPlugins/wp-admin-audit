@@ -112,9 +112,9 @@ class WADA_View_Dashboard extends WADA_View_BaseForm
                                 if($nrPossibleExtensions == 1){
                                     $extensionText = sprintf(__('Upgrade to <strong>%1$s</strong> to capture <strong>%2$s</strong> events', 'wp-admin-audit'), $upgradeEdition, $targetPlg);
                                 }elseif($nrPossibleExtensions == 2){
-                                    $extensionText = sprintf(__('Upgrade to <strong>%1$s</strong> to capture <strong>%2$s</strong> events (and in at least one more plugin)', 'wp-admin-audit'), $upgradeEdition, $targetPlg);
+                                    $extensionText = sprintf(__('Upgrade to <strong>%1$s</strong> to capture <strong>%2$s</strong> events (and for at least one more plugin)', 'wp-admin-audit'), $upgradeEdition, $targetPlg);
                                 }elseif($nrPossibleExtensions > 2){
-                                    $extensionText = sprintf(__('Upgrade to <strong>%1$s</strong> to capture <strong>%2$s</strong> events (and in at least %d other plugins)', 'wp-admin-audit'), $upgradeEdition, $targetPlg, ($nrPossibleExtensions-1));
+                                    $extensionText = sprintf(__('Upgrade to <strong>%1$s</strong> to capture <strong>%2$s</strong> events (and for at least %d other plugins)', 'wp-admin-audit'), $upgradeEdition, $targetPlg, ($nrPossibleExtensions-1));
                                 }
                                 ?>
                                 <h3><?php _e('Extensions', 'wp-admin-audit'); ?></h3>

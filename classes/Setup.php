@@ -95,7 +95,7 @@ class WADA_Setup
                       severity INT NULL,
                       active TINYINT(1) NOT NULL DEFAULT 1,
                       active_before TINYINT(1) NOT NULL DEFAULT 1,
-                      name VARCHAR(45) NOT NULL,
+                      name VARCHAR(255) NOT NULL,
                       description TEXT NOT NULL,
                       event_group VARCHAR(45) NULL,
                       event_category VARCHAR(45) NULL,
@@ -418,9 +418,9 @@ class WADA_Setup
     }
 
     protected function getCurrentDatabaseVersion(){
-        $currentVersion = '1.2.10';
+        $currentVersion = '1.2.11';
         $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
-        return ($currentVersion.'.'.intval('130')); // attach build version as 4th level
+        return ($currentVersion.'.'.intval('135')); // attach build version as 4th level
     }
 
     public function isDatabaseUpdateNeeded(){

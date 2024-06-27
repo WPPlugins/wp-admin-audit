@@ -2193,7 +2193,7 @@ msgid "Is an event critical to you missing?"
 msgstr "Fehlt ein für dich kritisches Ereignis?"
 
 #: classes/Views/Sensors.php:244
-msgid "Woocommerce Product"
+msgid "WooCommerce Product"
 msgstr "WooCommerce Artikel"
 
 #: classes/Views/Sensors.php:220

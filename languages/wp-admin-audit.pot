@@ -3698,7 +3698,7 @@ msgid "All event groups"
 msgstr ""
 
 #: classes/Views/Sensors.php:245
-msgid "Woocommerce Product"
+msgid "WooCommerce Product"
 msgstr ""
 
 #: classes/Views/Sensors.php:275

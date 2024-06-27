@@ -1,8 +1,8 @@
 === WP Admin Audit ===
 Contributors: brandtoss
-Tags: activity log, admin activity report, audit log, audit trail, security audit log, security event log, security incident log, siem, wordpress admin tracking, wordpress admin monitoring
+Tags: activity log, audit log, audit trail, security audit log, user log
 Tested up to: 6.5
-Stable tag: 1.2.10
+Stable tag: 1.2.11
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -111,6 +111,12 @@ Based on your site language, required .mo and .po translation files will be down
 11. Filter the event log by the type of event / sensor
 
 == Changelog ==
+
+= 1.2.11 =
+*Release Date - June 27th, 2024*
+
+*   Fix: on dashboard (when login attempts widget is enabled) do not show column selector under the screen options
+*   Improvement: dashboard loading time optimized
 
 = 1.2.10 =
 *Release Date - June 1st, 2024*
@@ -250,6 +256,9 @@ Based on your site language, required .mo and .po translation files will be down
 
 
 == Upgrade Notice ==
+= 1.2.11 =
+Fix to not show column selector in screen options, dashboard performance optimization
+
 = 1.2.10 =
 Fix recording of bulk updates (of plugins and themes), UI improvements, Avoid PHP warnings, Updated PUC library, Tested with WP v6.5
 
@@ -258,8 +267,5 @@ Fix issues saving certain posts, Fix "undefined array key" warnings, Add log pre
 
 = 1.2.8 =
 Avoid PHP warnings, Updated PUC library, Tested with WP v6.4
-
-= 1.2.7 =
-Fix API endpoint for BetterStack, Updated PUC library, Tested with WP v6.3
 
 

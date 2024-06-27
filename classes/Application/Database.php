@@ -205,13 +205,22 @@ class WADA_Database
         $colExists = false;
         global $wpdb;
         $result = $wpdb->query(
-            $wpdb->prepare( "SELECT * FROM information_schema.COLUMNS WHERE TABLE_NAME = %s AND COLUMN_NAME = %s", $tblName, $col )
+            $wpdb->prepare( "SELECT * FROM information_schema.COLUMNS WHERE TABLE_NAME = %s AND COLUMN_NAME = %s AND TABLE_SCHEMA = DATABASE()", $tblName, $col )
         );
         WADA_Log::debug('isColExisting tbl: '.$tblName.', col: '.$col.', res: '.print_r($result, true));
         if($result !== false && $result !== 0) {
             $colExists = true;
         }
         return $colExists;
+    }
+
+    public static function getColMaxLength($tblName, $col){
+        global $wpdb;
+        $maxLength = $wpdb->get_var(
+            $wpdb->prepare( "SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS WHERE TABLE_NAME = %s AND COLUMN_NAME = %s AND TABLE_SCHEMA = DATABASE()", $tblName, $col )
+        );
+        WADA_Log::debug('getColMaxLength tbl: '.$tblName.', col: '.$col.', $maxLength: '.$maxLength);
+        return $maxLength;
     }
 
     public static function isTableExisting($tblName, $addPrefix=true){

@@ -141,6 +141,11 @@ abstract class WADA_Sensor_Base
     const EVT_PLG_ACF_CPT_POST_UNPUBLISHED = 129; // wada-acf extension
     const EVT_PLG_ACF_CPT_POST_TRASHED = 130; // wada-acf extension
     const EVT_PLG_ACF_CPT_POST_DELETED = 131; // wada-acf extension
+    const EVT_PLG_RMSEO_GENERAL_SETTINGS_UPDATE = 132; // wada-rank-math-seo extension
+    const EVT_PLG_RMSEO_TITLES_META_SETTINGS_UPDATE = 133; // wada-rank-math-seo extension
+    const EVT_PLG_RMSEO_SITEMAP_SETTINGS_UPDATE = 134; // wada-rank-math-seo extension
+    const EVT_PLG_RMSEO_INSTANT_INDEXING_SETTINGS_UPDATE = 135; // wada-rank-math-seo extension
+    const EVT_PLG_RMSEO_ROLE_CAPABILITIES_UPDATE = 136; // wada-rank-math-seo extension
 
 
     const OBJ_TYPE_CORE_USER = 'WPU';

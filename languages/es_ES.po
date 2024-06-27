@@ -1501,7 +1501,7 @@ msgid "When"
 msgstr "Cuándo"
 
 #: classes/Views/Sensors.php:244
-msgid "Woocommerce Product"
+msgid "WooCommerce Product"
 msgstr "Producto Woocommerce"
 
 #: classes/Views/Layouts/SettingEvent.php:50

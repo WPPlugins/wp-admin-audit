@@ -33,9 +33,9 @@ class WADA_Model_Stats extends WADA_Model_BaseReadOnly
             $res['inactive_admins'] = $this->getInactiveAdminCounts();
         }
         if(array_search('login_attempts', $options) !== false){
-            $res['login_attempts_7d'] = $this->getLoginAttempts('7d');
-            $res['login_attempts_30d'] = $this->getLoginAttempts('30d');
-            $res['login_attempts_90d'] = $this->getLoginAttempts('90d');
+            $res['login_attempts_7d'] = $this->getLoginAttempts('7');
+            $res['login_attempts_30d'] = $this->getLoginAttempts('30');
+            $res['login_attempts_90d'] = $this->getLoginAttempts('90');
         }
         if(array_search('possible_extensions', $options) !== false){
             $res['possible_extensions'] = $this->getPossibleExtensions();
@@ -120,12 +120,15 @@ class WADA_Model_Stats extends WADA_Model_BaseReadOnly
         return $wpdb->get_var($sql);
     }
 
-    public function getLoginAttempts($timeFrame = '7d'){
-        $loginsView = new WADA_View_Logins();
-        $_REQUEST['timef'] = $timeFrame; // for filtering of login attempts
-        $nrIpAddresses = $loginsView->getNrOfItems();
-        WADA_Log::debug('getLoginAttempts: '.print_r($nrIpAddresses, true));
-        return $nrIpAddresses;
+    public function getLoginAttempts($timeFrameInDays = '7'){
+        global $wpdb;
+        $sql= "SELECT COUNT(*) as nr_installs"
+            ." FROM ("
+            ." SELECT DISTINCT ip_address"
+            ." FROM ".WADA_Database::tbl_logins()
+            ." where (login_date >= DATE(NOW() - INTERVAL ".intval($timeFrameInDays)." DAY))"
+            ." ) offenders";
+        return $wpdb->get_var($sql);
     }
 
     protected function getInactiveUsersCountFor($inactiveSinceDays, $userIdsInScope, $currUtc){
@@ -270,6 +273,16 @@ class WADA_Model_Stats extends WADA_Model_BaseReadOnly
                 'target_plugin' => 'Loco Translate',
                 'target_slugs' => array(
                     'loco-translate/loco.php'
+                )
+            ),
+            array(
+                'extension_name' => 'WP Admin Audit for Rank Math SEO',
+                'extension_slug' => 'wp-admin-audit-for-rank-math-seo/wada-rank-math-seo.php',
+                'extension_url' => 'https://www.wpadminaudit.com/extensions/rmseo',
+                'target_plugin' => 'Rank Math SEO',
+                'target_slugs' => array(
+                    'seo-by-rank-math/rank-math.php',
+                    'seo-by-rank-math-pro/rank-math-pro.php'
                 )
             )
         );
