@@ -44,8 +44,8 @@ class WADA_CompUtils
     public static function getChangedAttributesForAllAttributes($previousObj, $currentObject, $returnAsEventInfoObj = true){
         //WADA_Log::debug('computils prevObj: '.print_r($previousObj, true));
         //WADA_Log::debug('computils currObj: '.print_r($currentObject, true));
-        $priorAttributes = array_keys(get_object_vars($previousObj));
-        $currentAttributes = array_keys(get_object_vars($currentObject));
+        $priorAttributes = $previousObj ? array_keys(get_object_vars($previousObj)) : array();
+        $currentAttributes = $currentObject ? array_keys(get_object_vars($currentObject)) : array();
         //WADA_Log::debug('computils prevObj attr: '.print_r($priorAttributes, true));
         //WADA_Log::debug('computils currObj attr: '.print_r($currentAttributes, true));
         $attributes2Check = array_merge($priorAttributes, $currentAttributes);

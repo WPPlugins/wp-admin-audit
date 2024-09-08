@@ -1,8 +1,8 @@
 === WP Admin Audit ===
 Contributors: brandtoss
 Tags: activity log, audit log, audit trail, security audit log, user log
-Tested up to: 6.5
-Stable tag: 1.2.11
+Tested up to: 6.6
+Stable tag: 1.2.12
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -111,6 +111,13 @@ Based on your site language, required .mo and .po translation files will be down
 11. Filter the event log by the type of event / sensor
 
 == Changelog ==
+
+= 1.2.12 =
+*Release Date - September 8th, 2024*
+
+*   Improvement: compatibility with WP Admin Audit extensions (for capturing events in 3rd party plugin)
+*   Improvement: logging optimization
+*   Tested with WP v6.6
 
 = 1.2.11 =
 *Release Date - June 27th, 2024*
@@ -256,6 +263,9 @@ Based on your site language, required .mo and .po translation files will be down
 
 
 == Upgrade Notice ==
+= 1.2.12 =
+Improved compatibility with WP Admin Audit extensions, logging optimizations, Tested with WP v6.6
+
 = 1.2.11 =
 Fix to not show column selector in screen options, dashboard performance optimization
 
@@ -264,8 +274,4 @@ Fix recording of bulk updates (of plugins and themes), UI improvements, Avoid PH
 
 = 1.2.9 =
 Fix issues saving certain posts, Fix "undefined array key" warnings, Add log preview
-
-= 1.2.8 =
-Avoid PHP warnings, Updated PUC library, Tested with WP v6.4
-
 

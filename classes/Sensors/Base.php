@@ -146,6 +146,13 @@ abstract class WADA_Sensor_Base
     const EVT_PLG_RMSEO_SITEMAP_SETTINGS_UPDATE = 134; // wada-rank-math-seo extension
     const EVT_PLG_RMSEO_INSTANT_INDEXING_SETTINGS_UPDATE = 135; // wada-rank-math-seo extension
     const EVT_PLG_RMSEO_ROLE_CAPABILITIES_UPDATE = 136; // wada-rank-math-seo extension
+    const EVT_PLG_WPCRON_CRON_EVENT_CREATE = 137; // wada-wp-crontrol extension
+    const EVT_PLG_WPCRON_CRON_EVENT_UPDATE = 138; // wada-wp-crontrol extension
+    const EVT_PLG_WPCRON_CRON_EVENT_DELETE = 139; // wada-wp-crontrol extension
+    const EVT_PLG_WPCRON_CRON_EVENT_PAUSE = 140; // wada-wp-crontrol extension
+    const EVT_PLG_WPCRON_CRON_EVENT_RESUME = 141; // wada-wp-crontrol extension
+    const EVT_PLG_WPCRON_SCHEDULE_CREATE = 142; // wada-wp-crontrol extension
+    const EVT_PLG_WPCRON_SCHEDULE_DELETE = 143; // wada-wp-crontrol extension
 
 
     const OBJ_TYPE_CORE_USER = 'WPU';

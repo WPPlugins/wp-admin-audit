@@ -50,6 +50,19 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
         return ($currValue ? $currValue : ($priorValue ? $priorValue : $default));
     }
 
+    protected function extractCurrentOrPriorValueFromOneInfoArrayValue($infos, $keyOptions, $default=null){
+        $val = $default;
+        foreach($keyOptions AS $key){
+            $currValue = $this->extractValueFromInfoArray($infos, $key);
+            $priorValue = $this->extractPriorValueFromInfoArray($infos, $key);
+            $val = $currValue ? $currValue : $priorValue;
+            if($val){
+                break;
+            }
+        }
+        return ($val ? $val : $default);
+    }
+
     protected function renderDefaultEventInfosRowCells($field, $infoValue, $priorValue,
                                                        $cssClassCurrent = '', $cssClassPrior = '',
                                                        $titleCurrent = '', $titlePrior = '',

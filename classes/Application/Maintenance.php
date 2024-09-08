@@ -11,7 +11,7 @@ if(!defined('ABSPATH')){
 class WADA_Maintenance
 {
     public static function scheduledRun(){
-        WADA_Log::info('Maintenance->scheduledRun');
+        WADA_Log::debug('Maintenance->scheduledRun');
         self::doUserAccountAutoAdjustments();
         self::sendUserPasswordChangeReminders();
         self::cleanupEventLog();

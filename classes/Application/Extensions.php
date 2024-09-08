@@ -121,6 +121,32 @@ class WADA_Extensions
         $messages[] = __('Records when the instant indexing settings were updated in Rank Math SEO.', 'wp-admin-audit');
         $messages[] = __('Role capabilities settings updated (Rank Math SEO)', 'wp-admin-audit');
         $messages[] = __('Records when the role capabilities settings were updated in Rank Math SEO.', 'wp-admin-audit');
+        $messages[] = __('Cron event creation (WP Crontrol)', 'wp-admin-audit');
+        $messages[] = __('Records when a new cron event was created in WP Crontrol.', 'wp-admin-audit');
+        $messages[] = __('Cron event update (WP Crontrol)', 'wp-admin-audit');
+        $messages[] = __('Records when a cron event was updated in WP Crontrol.', 'wp-admin-audit');
+        $messages[] = __('Cron event deletion (WP Crontrol)', 'wp-admin-audit');
+        $messages[] = __('Records when a cron event was deleted in WP Crontrol.', 'wp-admin-audit');
+        $messages[] = __('Cron event paused (WP Crontrol)', 'wp-admin-audit');
+        $messages[] = __('Records when a cron event hook was paused in WP Crontrol.', 'wp-admin-audit');
+        $messages[] = __('Cron event resumed (WP Crontrol)', 'wp-admin-audit');
+        $messages[] = __('Records when a cron event hook was resumed in WP Crontrol.', 'wp-admin-audit');
+        $messages[] = __('Cron schedule creation (WP Crontrol)', 'wp-admin-audit');
+        $messages[] = __('Records when a new cron schedule was created in WP Crontrol.', 'wp-admin-audit');
+        $messages[] = __('Cron schedule deletion (WP Crontrol)', 'wp-admin-audit');
+        $messages[] = __('Records when a cron schedule was deleted in WP Crontrol.', 'wp-admin-audit');
+        $messages[] = __('Cron event', 'wp-admin-audit');
+        $messages[] = __('Cron schedule', 'wp-admin-audit');
+        $messages[] = __('Item', 'wp-admin-audit');
+        $messages[] = __('%s (%s) was created', 'wp-admin-audit');
+        $messages[] = __('%s (%s) was updated', 'wp-admin-audit');
+        $messages[] = __('%s (%s) was deleted', 'wp-admin-audit');
+        $messages[] = __('%s (%s) was trashed', 'wp-admin-audit');
+        $messages[] = __('%s (%s) was restored', 'wp-admin-audit');
+        $messages[] = __('%s (%s) was published', 'wp-admin-audit');
+        $messages[] = __('%s (%s) was unpublished', 'wp-admin-audit');
+        $messages[] = __('%s (%s) was paused', 'wp-admin-audit');
+        $messages[] = __('%s (%s) was resumed', 'wp-admin-audit');
         return $messages;
     }
 

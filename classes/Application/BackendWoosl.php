@@ -58,7 +58,7 @@ class WADA_BackendWoosl
             'domain'                => self::getDomain()
         );
         if($inclVersion){
-            $args['version'] = '1.2.11';
+            $args['version'] = '1.2.12';
         }
         return $args;
     }
