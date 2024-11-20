@@ -11,13 +11,13 @@ if(!defined('ABSPATH')){
 class WADA_Version
 {
     const PT_NAME = 'WP Admin Audit';
-    const PT_DATE = 'September 2024';
+    const PT_DATE = 'November 2024';
 
     const PT_TOP = '1';
     const PT_SUB = '2';
-    const PT_FIX = '12';
+    const PT_FIX = '13';
     const PT_BET = '-';
-    const PT_BLD = '138';
+    const PT_BLD = '139';
 
     const FT_RET_OCT        = '36';
     const FT_CSV_EXP        = 'yeah';

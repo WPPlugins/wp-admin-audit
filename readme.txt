@@ -1,8 +1,8 @@
 === WP Admin Audit ===
 Contributors: brandtoss
 Tags: activity log, audit log, audit trail, security audit log, user log
-Tested up to: 6.6
-Stable tag: 1.2.12
+Tested up to: 6.7
+Stable tag: 1.2.13
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -96,6 +96,10 @@ WP Admin Audit focuses on actions done by administrators and actions done by use
 Yes, WP Admin Audit has full translation and localization support via the wp-admin-audit textdomain.
 Based on your site language, required .mo and .po translation files will be downloaded and placed into the default WordPress languages directory.
 
+= How can I report security bugs? =
+You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/wp-admin-audit)
+
+
 == Screenshots ==
 
 1. The dashboard provides an overview of the overall status (number of events and sensors)
@@ -111,6 +115,13 @@ Based on your site language, required .mo and .po translation files will be down
 11. Filter the event log by the type of event / sensor
 
 == Changelog ==
+
+= 1.2.13 =
+*Release Date - November 20th, 2024*
+
+*   WP Admin Audit joined the Patchstack VDP (Vulnerability Disclosure Program)
+*   Updated PUC library
+*   Tested with WP v6.7
 
 = 1.2.12 =
 *Release Date - September 8th, 2024*
@@ -263,6 +274,9 @@ Based on your site language, required .mo and .po translation files will be down
 
 
 == Upgrade Notice ==
+= 1.2.13 =
+WP Admin Audit joins Patchstack VDP, Updated PUC library, Tested with WP v6.7
+
 = 1.2.12 =
 Improved compatibility with WP Admin Audit extensions, logging optimizations, Tested with WP v6.6
 
@@ -271,7 +285,4 @@ Fix to not show column selector in screen options, dashboard performance optimiz
 
 = 1.2.10 =
 Fix recording of bulk updates (of plugins and themes), UI improvements, Avoid PHP warnings, Updated PUC library, Tested with WP v6.5
-
-= 1.2.9 =
-Fix issues saving certain posts, Fix "undefined array key" warnings, Add log preview
 

@@ -39,7 +39,7 @@ class WADA_BackendSum
             'key'       => $key,
             'd'         => self::getDomain(),
             'p'         => self::$productUniqueId,
-            'v'         => '1.2.12',
+            'v'         => '1.2.13',
             'php'       => phpversion(),
             'wp'        => $wp_version
         );
