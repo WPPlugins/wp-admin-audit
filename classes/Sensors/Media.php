@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2024 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -66,7 +66,7 @@ class WADA_Sensor_Media extends WADA_Sensor_Post
      * @param int $postId
      * @param WP_Post $post
      */
-    public function onDeleteMedia($postId, $post){
+    public function onDeleteMedia($postId, $post=null){
         if(!$this->isActiveSensor(self::EVT_MEDIA_DELETE)) return $this->skipEvent(self::EVT_MEDIA_DELETE);
         WADA_Log::debug('onDeleteMedia postId: '.$postId.', post: '.print_r($post, true));
         $infos = $this->getPostEventDetails($post);

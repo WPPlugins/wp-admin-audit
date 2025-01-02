@@ -2,7 +2,7 @@
 Contributors: brandtoss
 Tags: activity log, audit log, audit trail, security audit log, user log
 Tested up to: 6.7
-Stable tag: 1.2.13
+Stable tag: 1.2.14
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,13 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 11. Filter the event log by the type of event / sensor
 
 == Changelog ==
+
+= 1.2.14 =
+*Release Date - January 2nd, 2025*
+
+*   Fix Sensitive data exposure vulnerability (log file)
+*   Fix PHP error for old WP installs (< 5.5)
+*   Fix Displaying number of available extensions
 
 = 1.2.13 =
 *Release Date - November 20th, 2024*
@@ -274,6 +281,9 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 
 == Upgrade Notice ==
+= 1.2.14 =
+Fix Sensitive data exposure vulnerability, Fix PHP error
+
 = 1.2.13 =
 WP Admin Audit joins Patchstack VDP, Updated PUC library, Tested with WP v6.7
 
@@ -282,7 +292,4 @@ Improved compatibility with WP Admin Audit extensions, logging optimizations, Te
 
 = 1.2.11 =
 Fix to not show column selector in screen options, dashboard performance optimization
-
-= 1.2.10 =
-Fix recording of bulk updates (of plugins and themes), UI improvements, Avoid PHP warnings, Updated PUC library, Tested with WP v6.5
 

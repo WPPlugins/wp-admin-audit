@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2024 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -57,8 +57,9 @@ class WADA_Log
             $requestId = sprintf("%08x", abs(crc32($remoteAddress . $reqTime . $remotePort)));
 
             $loggingPossible = self::loggingPossible();
+            $logFileName = self::getLogFile();
 
-            if(!$loggingPossible) {
+            if(!file_exists($logFileName)) {
                 try {
                     self::initFile();
                 } catch (RuntimeException $e) {
@@ -74,7 +75,6 @@ class WADA_Log
             }
 
             if( $loggingPossible || $loggingForced ){
-                $logFileName = self::getLogFile();
                 $logFile = fopen($logFileName, "a");
                 if($logFile){
                     $msg = date("Y-m-d H:i:s") . ' ' . $requestId . ' ' . $level . ' ' . $msg;

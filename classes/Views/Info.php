@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2024 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -150,14 +150,14 @@ class WADA_View_Info extends WADA_View_BaseForm
             <div class="nav-tab-content<?php echo ( $tab === 'tab-info' ? ' nav-tab-content-active' : '' ); ?>" id="nav-tab-content-tab-info">
                 <div>
                     <div style="float:left;width:50%;margin:0;">
-                        <h3><?php echo 'WP Admin Audit'; ?> <?php echo '1.2.13'; ?></h3>
+                        <h3><?php echo 'WP Admin Audit'; ?> <?php echo '1.2.14'; ?></h3>
                         <h4><?php _e('System diagnosis', 'wp-admim-audit'); ?></h4>
                         <div>
                             <a href="?page=wp-admin-audit-info&subpage=diagnosis"><strong><?php _e('Open the system diagnosis', 'wp-admin-audit'); ?></strong></a>
                         </div>
                         <div style="margin-top:50px;">
                             <ul>
-                                <li>Copyright (C) 2021 - 2024 Holger Brandt IT Solutions</li>
+                                <li>Copyright (C) 2021 - 2025 Holger Brandt IT Solutions</li>
                                 <li>License GPL2</li>
                             </ul>
                         </div>

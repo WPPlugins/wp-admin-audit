@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2024 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -418,9 +418,9 @@ class WADA_Setup
     }
 
     protected function getCurrentDatabaseVersion(){
-        $currentVersion = '1.2.13';
+        $currentVersion = '1.2.14';
         $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
-        return ($currentVersion.'.'.intval('139')); // attach build version as 4th level
+        return ($currentVersion.'.'.intval('141')); // attach build version as 4th level
     }
 
     public function isDatabaseUpdateNeeded(){

@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2024 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -58,7 +58,7 @@ class WADA_BackendWoosl
             'domain'                => self::getDomain()
         );
         if($inclVersion){
-            $args['version'] = '1.2.13';
+            $args['version'] = '1.2.14';
         }
         return $args;
     }

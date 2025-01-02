@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2024 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -114,7 +114,7 @@ class WADA_View_Dashboard extends WADA_View_BaseForm
                                 }elseif($nrPossibleExtensions == 2){
                                     $extensionText = sprintf(__('Upgrade to <strong>%1$s</strong> to capture <strong>%2$s</strong> events (and for at least one more plugin)', 'wp-admin-audit'), $upgradeEdition, $targetPlg);
                                 }elseif($nrPossibleExtensions > 2){
-                                    $extensionText = sprintf(__('Upgrade to <strong>%1$s</strong> to capture <strong>%2$s</strong> events (and for at least %d other plugins)', 'wp-admin-audit'), $upgradeEdition, $targetPlg, ($nrPossibleExtensions-1));
+                                    $extensionText = sprintf(__('Upgrade to <strong>%1$s</strong> to capture <strong>%2$s</strong> events (and for at least %3$d other plugins)', 'wp-admin-audit'), $upgradeEdition, $targetPlg, ($nrPossibleExtensions-1));
                                 }
                                 ?>
                                 <h3><?php _e('Extensions', 'wp-admin-audit'); ?></h3>
