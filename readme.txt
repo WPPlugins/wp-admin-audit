@@ -1,8 +1,8 @@
 === WP Admin Audit ===
 Contributors: brandtoss
 Tags: activity log, audit log, audit trail, security audit log, user log
-Tested up to: 6.7
-Stable tag: 1.2.14
+Tested up to: 6.8
+Stable tag: 1.2.15
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -115,6 +115,12 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 11. Filter the event log by the type of event / sensor
 
 == Changelog ==
+
+= 1.2.15 =
+*Release Date - April 15th, 2025*
+
+*   Fix for PHP notice "Function _load_textdomain_just_in_time was called incorrectly"
+*   WordPress 6.8 compatibility
 
 = 1.2.14 =
 *Release Date - January 2nd, 2025*
@@ -281,6 +287,9 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 
 == Upgrade Notice ==
+= 1.2.15 =
+Fix for PHP notice _load_textdomain_just_in_time, Tested with WP v6.8
+
 = 1.2.14 =
 Fix Sensitive data exposure vulnerability, Fix PHP error
 
@@ -289,7 +298,4 @@ WP Admin Audit joins Patchstack VDP, Updated PUC library, Tested with WP v6.7
 
 = 1.2.12 =
 Improved compatibility with WP Admin Audit extensions, logging optimizations, Tested with WP v6.6
-
-= 1.2.11 =
-Fix to not show column selector in screen options, dashboard performance optimization
 

@@ -59,7 +59,7 @@ class WADA_Settings
             ),
             'setting'.self::DB_VERSION => (object) array(
                 'settingId' => self::DB_VERSION,
-                'defaultVal' => '1.2.14',
+                'defaultVal' => '1.2.15',
                 'getMethod' => 'getDatabaseVersion',
                 'setMethod' => 'setDatabaseVersion',
                 'externalType' => 'string',
@@ -582,7 +582,7 @@ class WADA_Settings
     }
 
     public static function getDatabaseVersion($default=null, $storeInDbIfNotExists=false){
-        return self::getSetting(self::DB_VERSION, $default ?: '1.0', $storeInDbIfNotExists);
+        return self::getSetting(self::DB_VERSION, $default ?: '1.0', $storeInDbIfNotExists, false);
     }
 
     public static function setDatabaseVersion($dbVersion){
@@ -590,7 +590,8 @@ class WADA_Settings
     }
 
     public static function getLoggingLevel($default=WADA_Constants::LOG_LEVEL_INFO) {
-        return self::getSetting(self::LOGGING_LEVEL, $default);
+        $level = self::getSetting(self::LOGGING_LEVEL, $default, false, false);
+        return intval($level);
     }
 
     public static function setLoggingLevel($loggingLevel) {
@@ -606,7 +607,8 @@ class WADA_Settings
     }
 
     public static function isLoggingForced($default=0) {
-        return self::getSetting(self::LOGGING_FORCED, $default);
+        $isForced = self::getSetting(self::LOGGING_FORCED, $default, false, false);
+        return (intval($isForced) > 0);
     }
 
     public static function setIsLoggingForced($isLoggingForced) {
@@ -1106,7 +1108,7 @@ class WADA_Settings
         return $niceValue;
     }
 
-    protected static function getSetting($settingId, $default=null, $storeInDbIfNotExists=false){
+    protected static function getSetting($settingId, $default=null, $storeInDbIfNotExists=false, $prepareDatatypeAccordingtoMetadata=true){
         if((strlen($settingId) > 7) && substr($settingId, 0, strlen('setting')) === 'setting'){
             $settingId = substr($settingId, strlen('setting'));
         }
@@ -1125,16 +1127,18 @@ class WADA_Settings
             }
             return $default;
         }
-        $metaData = self::getMetadataForSetting($settingId);
-        if($metaData){
-            if($metaData->externalType == 'bool' && $metaData->storageType == 'int'){
-                $settingValue = (intval($settingValue) > 0);
-            }elseif($metaData->externalType == 'array' && $metaData->storageType == 'string'){
-                $settingValue = explode(',', $settingValue);
-            }elseif($metaData->externalType == 'object' && $metaData->storageType == 'json'){
-                $settingValue = json_decode($settingValue);
-            }elseif($metaData->externalType == 'int'){
-                $settingValue = intval($settingValue);
+        if($prepareDatatypeAccordingtoMetadata){
+            $metaData = self::getMetadataForSetting($settingId);
+            if($metaData){
+                if($metaData->externalType == 'bool' && $metaData->storageType == 'int'){
+                    $settingValue = (intval($settingValue) > 0);
+                }elseif($metaData->externalType == 'array' && $metaData->storageType == 'string'){
+                    $settingValue = explode(',', $settingValue);
+                }elseif($metaData->externalType == 'object' && $metaData->storageType == 'json'){
+                    $settingValue = json_decode($settingValue);
+                }elseif($metaData->externalType == 'int'){
+                    $settingValue = intval($settingValue);
+                }
             }
         }
         return $settingValue;

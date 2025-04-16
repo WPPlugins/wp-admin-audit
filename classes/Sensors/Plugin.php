@@ -154,7 +154,7 @@ class WADA_Sensor_Plugin extends WADA_Sensor_Base
      * @param bool $translate
      * @return array
      */
-    protected function getPluginData($pluginFilePath, $markup = false, $translate = true){
+    protected function getPluginData($pluginFilePath, $markup = false, $translate = false){
         WADA_Log::debug('getPluginData for '.$pluginFilePath);
         if(!function_exists( 'get_plugin_data')){
             require_once( ABSPATH . 'wp-admin/includes/plugin.php' );
