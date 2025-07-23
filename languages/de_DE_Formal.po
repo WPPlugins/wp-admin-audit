@@ -650,7 +650,7 @@ msgid "switch on / off notifications for certain sensors and/or certain admins"
 msgstr "Benachrichtigungen für bestimmte Sensoren und/oder bestimmte Administratoren aktivieren/deaktivieren"
 
 #: classes/Views/Notifications.php:225
-msgid "get immediately notified about security relevant activities"
+msgid "get immediately notified about security-relevant activities"
 msgstr "sofort über sicherheitsrelevante Aktivitäten informiert werden"
 
 #: classes/Views/Notifications.php:223
@@ -3457,7 +3457,7 @@ msgid "brandtoss"
 msgstr "brandtoss"
 
 #. Description of the plugin
-msgid "Monitor the security relevant activities on your site and get notified when something out of the usual is happening. Browse the event log to find out who did what at which time."
+msgid "Monitor the security-relevant activities on your site and get notified when something out of the ordinary happens. Browse the event log to find out who did what at which time."
 msgstr "Überwachen Sie die sicherheitsrelevanten Aktivitäten auf Ihrer Website und lassen Sie sich benachrichtigen, wenn etwas Ungewöhnliches passiert. Durchsuchen Sie das Ereignisprotokoll, um herauszufinden, wer zu welchem Zeitpunkt was getan hat."
 
 #. Plugin URI of the plugin

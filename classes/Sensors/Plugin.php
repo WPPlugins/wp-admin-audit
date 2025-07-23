@@ -83,11 +83,13 @@ class WADA_Sensor_Plugin extends WADA_Sensor_Base
         $pastVersion = null;
         if($res->overwrite === 'update-plugin' || $res->overwrite === 'downgrade-plugin'){ // we went into it as an installation, but it turns out the plugin already exists -> go for plugin update event instead
             $eventType = self::EVT_PLUGIN_UPDATE;
-            $pluginPathForSearch = wp_normalize_path($res->upgradeDestination);
             WADA_Log::debug('onPluginInstall -> is update -> overwrite active: '.$res->overwrite);
-            WADA_Log::debug('onPluginInstall -> is update -> pluginPathForSearch: '.$pluginPathForSearch);
-            WADA_Log::debug('onPluginInstall -> is update -> pluginsBefore: '.print_r($this->pluginsBefore, true));
-            $pastVersion = array_key_exists($pluginPathForSearch, $this->pluginsBefore) ? $this->pluginsBefore[$pluginPathForSearch]->Version : null;
+            if($res->upgradeDestination){
+                $pluginPathForSearch = wp_normalize_path($res->upgradeDestination);
+                WADA_Log::debug('onPluginInstall -> is update -> pluginPathForSearch: '.$pluginPathForSearch);
+                WADA_Log::debug('onPluginInstall -> is update -> pluginsBefore: '.print_r($this->pluginsBefore, true));
+                $pastVersion = array_key_exists($pluginPathForSearch, $this->pluginsBefore) ? $this->pluginsBefore[$pluginPathForSearch]->Version : null;
+            }
         }
         $res->infos[] = self::getEventInfoElement('OP_SUCCESS', $res->updateSuccessful ? 1 : 0);
         $res->infos[] = self::getEventInfoElement('PLUGIN_VERSION', $res->futureVersion, $pastVersion);

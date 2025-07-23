@@ -225,7 +225,7 @@ class WADA_View_Notifications extends WADA_View_BaseList
                             <span class="available-in-pro-edition"><?php echo ' &mdash; '.'<a href="https://wpadminaudit.com/pricing?utm_source=wada-plg&utm_medium=referral&utm_campaign=available-pro&utm_content=noti" target="_blank">'.sprintf(__('Available in %s', 'wp-admin-audit'), WADA_Version::getMinV4Ft(WADA_Version::FT_ID_NOTI)).'</a>'; ?></span>
                         </h3>
                         <ul class="wada-ul">
-                            <li><?php _e('get immediately notified about security relevant activities', 'wp-admin-audit'); ?></li>
+                            <li><?php _e('get immediately notified about security-relevant activities', 'wp-admin-audit'); ?></li>
                             <li><?php _e('switch on / off notifications for certain sensors and/or certain admins', 'wp-admin-audit'); ?></li>
                             <li><?php _e('choose your preferred channel between email & text messages', 'wp-admin-audit'); ?></li>
                         </ul>

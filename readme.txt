@@ -2,11 +2,11 @@
 Contributors: brandtoss
 Tags: activity log, audit log, audit trail, security audit log, user log
 Tested up to: 6.8
-Stable tag: 1.2.15
+Stable tag: 1.2.16
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
-WP Admin Audit monitors the security relevant activities on your site, keeps an event log and tells you when something out of the usual is happening.
+WP Admin Audit monitors the security-relevant activities on your site, keeps an event log and tells you when something out of the ordinary happens.
 
 == Description ==
 
@@ -17,17 +17,17 @@ Site owners and administrators can sleep better at night knowing the plugin keep
 
 Ever wondered
 
-* who unpublished that blog post?
-* when the new media files were uploaded?
-* how that weird user account was created?
+* who unpublished a post?
+* when a plugin was deactivated?
+* how that strange new admin account appeared?
 
-The WordPress activity log in WP Admin Audit answers this questions.
+The WordPress activity log in WP Admin Audit answers these questions.
 
 Keep track of everything that happens on your WordPress sites to:
 
-* Have a modern log of the changes done
+* Have a log of every change that’s made
 * Know about security-relevant activities
-* Find out who did what and at which time
+* Find out who did what and when they did it
 * Analyze the steps that led to a technical problem
 * Identify and mitigate automated login attempts by bots
 
@@ -43,7 +43,7 @@ The longer answer: WP Admin Audit has sensors that monitor the changes in your W
 * **Plugin:** Installation, activation, updates, deactivation, and deletion of plugins
 * **Theme:** Installation, activation (theme switch), update, and deletion of themes
 * **Media:** Media file and data creations, updates, and deletions
-* **Menu:** Creation, updates, and, deletions of menus
+* **Menu:** Creation, updates, and deletions of menus
 * **Comment:** Comment creations, updates, deletions, and status changes (approved, unapproved, spammed, etc.)
 * **File:** File changes via the  plugin file editor and theme file editor
 
@@ -55,7 +55,7 @@ For every event WP Admin Audit records:
 * Date and time
 * IP address (the action/event originated from)
 * Acting user (the user who did the change)
-* Subject (the item e.g. a post the action is done with/to)
+* Subject (the item affected e.g. a post the action is done with/to)
 
 ### Features (free)
 Besides the WordPress event log, WP Admin Audit also features:
@@ -93,11 +93,24 @@ No, and we do not have any intention to add that kind of functionality.
 WP Admin Audit focuses on actions done by administrators and actions done by users which could be security relevant (e.g. user account creation, user role changes, ...).
 
 = Is WP Admin Audit translation ready? =
-Yes, WP Admin Audit has full translation and localization support via the wp-admin-audit textdomain.
+Yes, WP Admin Audit has full translation and localization support via the "wp-admin-audit" text domain.
 Based on your site language, required .mo and .po translation files will be downloaded and placed into the default WordPress languages directory.
 
 = How can I report security bugs? =
 You can report security bugs through the Patchstack Vulnerability Disclosure Program. The Patchstack team help validate, triage and handle any security vulnerabilities. [Report a security vulnerability.](https://patchstack.com/database/vdp/wp-admin-audit)
+
+
+== Installation ==
+
+= Automatic installation =
+To do an automatic installation of WP Admin Audit, log in to your WordPress dashboard, navigate to the Plugins menu, and click "Add New".
+In the search field type "WP Admin Audit", then click "Search Plugins". Once you have located WP Admin Audit, you can install it. Click "Install Now" and WordPress will proceed with the installation. After the installation, make sure to activate the plugin as well.
+
+= Manual installation =
+Manual installation requires downloading the WP Admin Audit plugin (from this listing) and uploading it to WordPress. The WordPress documentation has [a tutorial for that]https://wordpress.org/documentation/article/manage-plugins/#upload-via-wordpress-admin).
+
+= Updating =
+WP Admin Audit supports automatic updates.
 
 
 == Screenshots ==
@@ -115,6 +128,14 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 11. Filter the event log by the type of event / sensor
 
 == Changelog ==
+
+= 1.2.16 =
+*Release Date - July 24th, 2025*
+
+*   Fix error when duplicating posts/pages: Uncaught TypeError: array_keys(): Argument #1 ($array) must be of type array
+*   New minimum PHP version changed from 5.6 to 7.0
+*   Prevent PHP warnings
+*   WordPress 6.8 compatibility
 
 = 1.2.15 =
 *Release Date - April 15th, 2025*
@@ -287,6 +308,9 @@ You can report security bugs through the Patchstack Vulnerability Disclosure Pro
 
 
 == Upgrade Notice ==
+= 1.2.16 =
+Fix for Fix Uncaught TypeError: array_keys(), New PHP minimum version 7.0, Prevent PHP warnings
+
 = 1.2.15 =
 Fix for PHP notice _load_textdomain_just_in_time, Tested with WP v6.8
 
@@ -295,7 +319,4 @@ Fix Sensitive data exposure vulnerability, Fix PHP error
 
 = 1.2.13 =
 WP Admin Audit joins Patchstack VDP, Updated PUC library, Tested with WP v6.7
-
-= 1.2.12 =
-Improved compatibility with WP Admin Audit extensions, logging optimizations, Tested with WP v6.6
 

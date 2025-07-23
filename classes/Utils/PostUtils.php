@@ -19,8 +19,8 @@ class WADA_PostUtils
     public static function getChangedMeta($currentMeta, $priorMeta, $ignoreMetaKeys = array()){
         $changedMeta = array();
 
-        $currentKeys = array_keys($currentMeta);
-        $priorKeys = array_keys($priorMeta);
+        $currentKeys = is_array($currentMeta) ? array_keys($currentMeta) : [];
+        $priorKeys = is_array($priorMeta) ? array_keys($priorMeta) : [];
         $allMetaKeys = array_unique(array_merge($currentKeys, $priorKeys));
 
         $flattenHelpers = array(

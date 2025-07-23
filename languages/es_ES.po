@@ -1557,7 +1557,7 @@ msgid "choose your preferred channel between email & text messages"
 msgstr "escoge tu canal preferido entre correo o mensajes de texto"
 
 #: classes/Views/Notifications.php:225
-msgid "get immediately notified about security relevant activities"
+msgid "get immediately notified about security-relevant activities"
 msgstr "se notificado inmediatamente sobre ciertas actividades relevantes"
 
 #: classes/Views/Logins.php:117 classes/Views/Users.php:140
