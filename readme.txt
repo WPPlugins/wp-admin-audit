@@ -1,8 +1,8 @@
 === WP Admin Audit ===
 Contributors: brandtoss
 Tags: activity log, audit log, audit trail, security audit log, user log
-Tested up to: 6.8
-Stable tag: 1.2.16
+Tested up to: 7.1
+Stable tag: 1.2.17
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -38,7 +38,7 @@ The longer answer: WP Admin Audit has sensors that monitor the changes in your W
 
 * **Content:** Page and Post changes (e.g. post created/updated/published/unpublished/deleted)
 * **Taxonomy:** Changes to Categories and Tags (e.g. tag is created, updated, or deleted)
-* **User:** User registration, user profile updates, password resets, user deletions, login, and logout
+* **User:** User registration, user profile updates, password resets, application password creation/revocation, user deletions, login, and logout
 * **WordPress:** Updates of the WordPress core version, settings updates (general/writing/reading/discussion/media/permalink/privacy settings)
 * **Plugin:** Installation, activation, updates, deactivation, and deletion of plugins
 * **Theme:** Installation, activation (theme switch), update, and deletion of themes
@@ -129,13 +129,19 @@ WP Admin Audit supports automatic updates.
 
 == Changelog ==
 
+= 1.2.17 =
+*Release Date - August 22nd, 2026*
+
+*   Add events for application password creation and revocation
+*   Improve logging and setup error handling
+*   WordPress 7.1 compatibility
+
 = 1.2.16 =
 *Release Date - July 24th, 2025*
 
 *   Fix error when duplicating posts/pages: Uncaught TypeError: array_keys(): Argument #1 ($array) must be of type array
 *   New minimum PHP version changed from 5.6 to 7.0
 *   Prevent PHP warnings
-*   WordPress 6.8 compatibility
 
 = 1.2.15 =
 *Release Date - April 15th, 2025*
@@ -308,6 +314,9 @@ WP Admin Audit supports automatic updates.
 
 
 == Upgrade Notice ==
+= 1.2.17 =
+Adds application password audit events and WordPress 7.1 compatibility.
+
 = 1.2.16 =
 Fix for Fix Uncaught TypeError: array_keys(), New PHP minimum version 7.0, Prevent PHP warnings
 

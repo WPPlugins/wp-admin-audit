@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2026 Holger Brandt IT Solutions
  * @license GPL2
 */
 

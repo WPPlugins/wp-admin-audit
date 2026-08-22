@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2026 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -29,6 +29,8 @@ class WADA_Sensor_User extends WADA_Sensor_Base
         add_filter('wp_authenticate_user', array($this, 'checkForExpiredPasswordDuringLogin'), 10, 2);
         add_action('delete_user', array($this, 'onUserDelete'), 10, 3);
         add_action('password_reset', array($this, 'onUserPasswordReset'), 10, 2); // hook after_password_reset is more applicable, but does not get fired (sometimes?)
+        add_action('wp_create_application_password', array($this, 'onApplicationPasswordCreate'), 10, 2);
+        add_action('wp_delete_application_password', array($this, 'onApplicationPasswordDelete'), 10, 2);
         add_action('wp_admin_audit_loaded_post_sensors', array($this, 'onNewPageLoad'));
         //WADA_Log::debug('Active sensors for group '.$this->sensorGroup.': '.print_r($this->activeSensors, true));
     }
@@ -276,6 +278,53 @@ class WADA_Sensor_User extends WADA_Sensor_Base
         if(!$this->isActiveSensor(self::EVT_USER_PASSWORD_RESET)) return $this->skipEvent(self::EVT_USER_PASSWORD_RESET);
         $loggedInUserId = get_current_user_id();
         return $this->storeUserEvent(self::EVT_USER_PASSWORD_RESET, array(), $loggedInUserId, $user->ID);
+    }
+
+    /**
+     * @param int $userId
+     * @param array $item
+     * @return bool
+     */
+    public function onApplicationPasswordCreate($userId, $item){
+        if(!$this->isActiveSensor(self::EVT_USER_APPLICATION_PASSWORD_CREATE)) return $this->skipEvent(self::EVT_USER_APPLICATION_PASSWORD_CREATE);
+        WADA_Log::debug('onApplicationPasswordCreate for userId '.$userId);
+        $eventData = array('infos' => $this->getApplicationPasswordEventInfos($item));
+        return $this->storeUserEvent(self::EVT_USER_APPLICATION_PASSWORD_CREATE, $eventData, get_current_user_id(), $userId);
+    }
+
+    /**
+     * @param int $userId
+     * @param array $item
+     * @return bool
+     */
+    public function onApplicationPasswordDelete($userId, $item){
+        if(!$this->isActiveSensor(self::EVT_USER_APPLICATION_PASSWORD_DELETE)) return $this->skipEvent(self::EVT_USER_APPLICATION_PASSWORD_DELETE);
+        WADA_Log::debug('onApplicationPasswordDelete for userId '.$userId);
+        $eventData = array('infos' => $this->getApplicationPasswordEventInfos($item));
+        return $this->storeUserEvent(self::EVT_USER_APPLICATION_PASSWORD_DELETE, $eventData, get_current_user_id(), $userId);
+    }
+
+    /**
+     * Returns whitelisted application-password metadata. The password and its hash
+     * are intentionally excluded from the audit event.
+     *
+     * @param array $item
+     * @return array
+     */
+    protected function getApplicationPasswordEventInfos($item){
+        if(!is_array($item)){
+            $item = array();
+        }
+        $createdAt = array_key_exists('created', $item) && $item['created'] ? gmdate('Y-m-d H:i:s', intval($item['created'])) : null;
+        $lastUsedAt = array_key_exists('last_used', $item) && $item['last_used'] ? gmdate('Y-m-d H:i:s', intval($item['last_used'])) : null;
+        return array(
+            self::getEventInfoElement('APPLICATION_PASSWORD_NAME', array_key_exists('name', $item) ? $item['name'] : null),
+            self::getEventInfoElement('APPLICATION_PASSWORD_UUID', array_key_exists('uuid', $item) ? $item['uuid'] : null),
+            self::getEventInfoElement('APPLICATION_ID', array_key_exists('app_id', $item) ? $item['app_id'] : null),
+            self::getEventInfoElement('CREATED_AT_UTC', $createdAt),
+            self::getEventInfoElement('LAST_USED_AT_UTC', $lastUsedAt),
+            self::getEventInfoElement('LAST_USED_IP', array_key_exists('last_ip', $item) ? $item['last_ip'] : null)
+        );
     }
 
     /**

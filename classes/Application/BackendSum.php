@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2026 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -19,8 +19,8 @@ class WADA_BackendSum
 
     public function __construct(){
         $apiHost = 'https://wpadminaudit.com';
-        if('false' === 'true'
-            && 'false' === 'true'){
+        if('FALSE' === 'true'
+            && 'FALSE' === 'true'){
             $apiHost = 'http://wpadminaudit.local';
         }
         $this->apiEndpoint = $apiHost.'/sum/';
@@ -39,7 +39,7 @@ class WADA_BackendSum
             'key'       => $key,
             'd'         => self::getDomain(),
             'p'         => self::$productUniqueId,
-            'v'         => '1.2.16',
+            'v'         => '1.2.17',
             'php'       => phpversion(),
             'wp'        => $wp_version
         );
@@ -209,7 +209,7 @@ class WADA_BackendSum
         curl_setopt($curl, CURLOPT_POSTFIELDS, $jsonData);
         curl_setopt($curl, CURLOPT_RETURNTRANSFER, 1);
         // TODO MAKE SSL VERIFICATION A SETTING THAT CAN BE TURNED ON/OFF
-        if ('false' === 'true'
+        if ('FALSE' === 'true'
             || ($_SERVER['HTTP_HOST'] == 'wordpress4x.local')
             || ($_SERVER['HTTP_HOST'] == 'wordpress5x.local')
             || ($_SERVER['HTTP_HOST'] == 'wordpress6x.local')

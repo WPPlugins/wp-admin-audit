@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2026 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -48,6 +48,12 @@ class WADA_Layout_UserEvent extends WADA_Layout_EventDetailsBase
                 case WADA_Sensor_Base::EVT_USER_PASSWORD_RESET:
                     $title = sprintf(__('Password reset for user %s (ID %d)', 'wp-admin-audit'), $userName, $this->event->object_id);
                     break;
+                case WADA_Sensor_Base::EVT_USER_APPLICATION_PASSWORD_CREATE:
+                    $title = sprintf(__('Application password created for user %s (ID %d)', 'wp-admin-audit'), $userName, $this->event->object_id);
+                    break;
+                case WADA_Sensor_Base::EVT_USER_APPLICATION_PASSWORD_DELETE:
+                    $title = sprintf(__('Application password revoked from user %s (ID %d)', 'wp-admin-audit'), $userName, $this->event->object_id);
+                    break;
                 case WADA_Sensor_Base::EVT_USER_DELETE:
                     $title = sprintf(__('User %s (ID %d) was deleted', 'wp-admin-audit'), $userName, $this->event->object_id);
                     $reassignUserId = $this->extractValueFromInfoArray($this->event->infos, 'REASSIGN_USER_ID');
@@ -79,6 +85,12 @@ class WADA_Layout_UserEvent extends WADA_Layout_EventDetailsBase
                     break;
                 case WADA_Sensor_Base::EVT_USER_PASSWORD_RESET:
                     $title = sprintf(__('Password reset for user ID %d', 'wp-admin-audit'), $this->event->object_id);
+                    break;
+                case WADA_Sensor_Base::EVT_USER_APPLICATION_PASSWORD_CREATE:
+                    $title = sprintf(__('Application password created for user ID %d', 'wp-admin-audit'), $this->event->object_id);
+                    break;
+                case WADA_Sensor_Base::EVT_USER_APPLICATION_PASSWORD_DELETE:
+                    $title = sprintf(__('Application password revoked from user ID %d', 'wp-admin-audit'), $this->event->object_id);
                     break;
                 case WADA_Sensor_Base::EVT_USER_DELETE:
                     $title = sprintf(__('User ID %d was deleted', 'wp-admin-audit'), $this->event->object_id);

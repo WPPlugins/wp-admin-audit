@@ -1,31 +1,46 @@
-#, fuzzy
+# Copyright (C) 2026 brandtoss
+# This file is distributed under the GPL2.
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Admin Audit\n"
-"POT-Creation-Date: 2023-01-18 23:18+0100\n"
-"PO-Revision-Date: 2022-01-27 12:33+0100\n"
-"Last-Translator: \n"
-"Language-Team: \n"
+"Project-Id-Version: WP Admin Audit 1.2.17\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-admin-audit\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=INTEGER; plural=EXPRESSION;\n"
-"X-Generator: Poedit 3.0.1\n"
-"X-Poedit-Basepath: ..\n"
-"X-Poedit-Flags-xgettext: --add-comments=translators:\n"
-"X-Poedit-WPHeader: wp-admin-audit.php\n"
-"X-Poedit-SourceCharset: UTF-8\n"
-"X-Poedit-KeywordsList: __;_e;_n:1,2;_x:1,2c;_ex:1,2c;_nx:4c,1,2;esc_attr__;"
-"esc_attr_e;esc_attr_x:1,2c;esc_html__;esc_html_e;esc_html_x:1,2c;_n_noop:1,2;"
-"_nx_noop:3c,1,2;__ngettext_noop:1,2\n"
-"X-Poedit-SearchPath-0: .\n"
-"X-Poedit-SearchPathExcluded-0: *.min.js\n"
+"POT-Creation-Date: 2026-08-22T20:54:03+02:00\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"X-Generator: WP-CLI 2.12.0\n"
+"X-Domain: wp-admin-audit\n"
+
+#. Plugin Name of the plugin
+#: wp-admin-audit.php
+msgid "WP Admin Audit"
+msgstr ""
+
+#. Plugin URI of the plugin
+#. Author URI of the plugin
+#: wp-admin-audit.php
+msgid "https://wpadminaudit.com/"
+msgstr ""
+
+#. Description of the plugin
+#: wp-admin-audit.php
+msgid "Monitor the security-relevant activities on your site and get notified when something out of the ordinary happens. Browse the event log to find out who did what at which time."
+msgstr ""
+
+#. Author of the plugin
+#: wp-admin-audit.php
+msgid "brandtoss"
+msgstr ""
 
 #: classes/Application/BackendWoosl.php:53
 msgid "Activation failed"
 msgstr ""
 
 #: classes/Application/BackendWoosl.php:83
+#: classes/Views/Extensions.php:276
 msgid "License key invalid or not active for this domain"
 msgstr ""
 
@@ -33,60 +48,610 @@ msgstr ""
 msgid "Deactivation failed"
 msgstr ""
 
-#: classes/Application/BackendWoosl.php:128
+#: classes/Application/BackendWoosl.php:137
 #, php-format
 msgid "in %d days"
 msgstr ""
 
-#: classes/Application/BackendWoosl.php:138
+#: classes/Application/BackendWoosl.php:151
 msgid "License key not valid"
 msgstr ""
 
-#: classes/Application/BackendWoosl.php:215
+#: classes/Application/BackendWoosl.php:228
 msgid "License key is active and valid for your domain"
 msgstr ""
 
-#: classes/Application/Log.php:125 classes/Views/Diagnosis.php:131
+#: classes/Application/Extensions.php:17
+#: classes/Application/Extensions.php:23
+msgid "Form no longer existing"
+msgstr ""
+
+#: classes/Application/Extensions.php:18
+#: classes/Application/Extensions.php:22
+msgid "Product no longer existing"
+msgstr ""
+
+#: classes/Application/Extensions.php:19
+msgid "Redirection no longer existing"
+msgstr ""
+
+#: classes/Application/Extensions.php:20
+#, php-format
+msgid "%s requires WP Admin Audit to be installed and activated"
+msgstr ""
+
+#: classes/Application/Extensions.php:21
+#, php-format
+msgid "%s no longer existing"
+msgstr ""
+
+#: classes/Application/Extensions.php:24
+#, php-format
+msgid "More information about %s"
+msgstr ""
+
+#: classes/Application/Extensions.php:25
+msgid "Check for updates"
+msgstr ""
+
+#: classes/Application/Extensions.php:26
+msgid "Form submission (Contact Form 7)"
+msgstr ""
+
+#: classes/Application/Extensions.php:27
+msgid "Records when a Contact Form 7 form was submitted."
+msgstr ""
+
+#: classes/Application/Extensions.php:28
+msgid "Form creation (Contact Form 7)"
+msgstr ""
+
+#: classes/Application/Extensions.php:29
+msgid "Records when a Contact Form 7 form was created."
+msgstr ""
+
+#: classes/Application/Extensions.php:30
+msgid "Form update (Contact Form 7)"
+msgstr ""
+
+#: classes/Application/Extensions.php:31
+msgid "Records when a Contact Form 7 form was updated."
+msgstr ""
+
+#: classes/Application/Extensions.php:32
+msgid "Form deletion (Contact Form 7)"
+msgstr ""
+
+#: classes/Application/Extensions.php:33
+msgid "Records when a Contact Form 7 form was deleted."
+msgstr ""
+
+#: classes/Application/Extensions.php:34
+#, php-format
+msgid "%s ID %d had a form submission"
+msgstr ""
+
+#: classes/Application/Extensions.php:35
+msgid "WooCommerce Product"
+msgstr ""
+
+#: classes/Application/Extensions.php:36
+msgid "SKU"
+msgstr ""
+
+#: classes/Application/Extensions.php:37
+msgid "Product creation"
+msgstr ""
+
+#: classes/Application/Extensions.php:38
+msgid "Records when a product was created."
+msgstr ""
+
+#: classes/Application/Extensions.php:39
+msgid "Product updated"
+msgstr ""
+
+#: classes/Application/Extensions.php:40
+msgid "Records when a product was updated."
+msgstr ""
+
+#: classes/Application/Extensions.php:41
+msgid "Product published"
+msgstr ""
+
+#: classes/Application/Extensions.php:42
+msgid "Records when a product was published."
+msgstr ""
+
+#: classes/Application/Extensions.php:43
+msgid "Product unpublished"
+msgstr ""
+
+#: classes/Application/Extensions.php:44
+msgid "Records when a product was unpublished."
+msgstr ""
+
+#: classes/Application/Extensions.php:45
+msgid "Product trashed"
+msgstr ""
+
+#: classes/Application/Extensions.php:46
+msgid "Records when a product was moved into trash."
+msgstr ""
+
+#: classes/Application/Extensions.php:47
+msgid "Product deleted"
+msgstr ""
+
+#: classes/Application/Extensions.php:48
+msgid "Records when a product was deleted."
+msgstr ""
+
+#: classes/Application/Extensions.php:49
+msgid "WPForms form"
+msgstr ""
+
+#: classes/Application/Extensions.php:50
+msgid "Form submission (WPForms)"
+msgstr ""
+
+#: classes/Application/Extensions.php:51
+msgid "Records when a WPForms form was submitted."
+msgstr ""
+
+#: classes/Application/Extensions.php:52
+msgid "Form creation (WPForms)"
+msgstr ""
+
+#: classes/Application/Extensions.php:53
+msgid "Records when a WPForms form was created."
+msgstr ""
+
+#: classes/Application/Extensions.php:54
+msgid "Form update (WPForms)"
+msgstr ""
+
+#: classes/Application/Extensions.php:55
+msgid "Records when a WPForms form was updated."
+msgstr ""
+
+#: classes/Application/Extensions.php:56
+msgid "Form deletion (WPForms)"
+msgstr ""
+
+#: classes/Application/Extensions.php:57
+msgid "Records when a WPForms form was deleted."
+msgstr ""
+
+#: classes/Application/Extensions.php:58
+msgid "Form trashed (WPForms)"
+msgstr ""
+
+#: classes/Application/Extensions.php:59
+msgid "Records when a WPForms form was moved to the trash."
+msgstr ""
+
+#: classes/Application/Extensions.php:60
+msgid "Form restored (WPForms)"
+msgstr ""
+
+#: classes/Application/Extensions.php:61
+msgid "Records when a WPForms form was restored from the trash."
+msgstr ""
+
+#: classes/Application/Extensions.php:62
+msgid "Settings updated (WPForms)"
+msgstr ""
+
+#: classes/Application/Extensions.php:63
+msgid "Records when the WPForms settings were updated."
+msgstr ""
+
+#: classes/Application/Extensions.php:64
+msgid "Redirect creation (Redirection)"
+msgstr ""
+
+#: classes/Application/Extensions.php:65
+msgid "Records when a new redirection is setup via the Redirection plugin."
+msgstr ""
+
+#: classes/Application/Extensions.php:66
+msgid "Redirect update (Redirection)"
+msgstr ""
+
+#: classes/Application/Extensions.php:67
+msgid "Records when a redirection is updated via the Redirection plugin."
+msgstr ""
+
+#: classes/Application/Extensions.php:68
+msgid "Redirect deletion (Redirection)"
+msgstr ""
+
+#: classes/Application/Extensions.php:69
+msgid "Records when a redirection is deleted via the Redirection plugin."
+msgstr ""
+
+#: classes/Application/Extensions.php:70
+msgid "Redirect enabled (Redirection)"
+msgstr ""
+
+#: classes/Application/Extensions.php:71
+msgid "Records when a redirection is enabled via the Redirection plugin."
+msgstr ""
+
+#: classes/Application/Extensions.php:72
+msgid "Redirect disabled (Redirection)"
+msgstr ""
+
+#: classes/Application/Extensions.php:73
+msgid "Records when a redirection is disabled via the Redirection plugin."
+msgstr ""
+
+#: classes/Application/Extensions.php:74
+msgid "Settings updated (Redirection)"
+msgstr ""
+
+#: classes/Application/Extensions.php:75
+msgid "Records when the settings of the Redirection plugin were updated."
+msgstr ""
+
+#: classes/Application/Extensions.php:76
+msgid "Redirect"
+msgstr ""
+
+#: classes/Application/Extensions.php:77
+msgid "Url"
+msgstr ""
+
+#: classes/Application/Extensions.php:78
+msgid "Translation creation (Loco Translate)"
+msgstr ""
+
+#: classes/Application/Extensions.php:79
+msgid "Translation update (Loco Translate)"
+msgstr ""
+
+#: classes/Application/Extensions.php:80
+msgid "Translation deletion (Loco Translate)"
+msgstr ""
+
+#: classes/Application/Extensions.php:81
+msgid "Translation event"
+msgstr ""
+
+#: classes/Application/Extensions.php:82
+msgid "Field group updated (ACF)"
+msgstr ""
+
+#: classes/Application/Extensions.php:83
+msgid "Field group published (ACF)"
+msgstr ""
+
+#: classes/Application/Extensions.php:84
+msgid "Field group trashed (ACF)"
+msgstr ""
+
+#: classes/Application/Extensions.php:85
+msgid "Field group deleted (ACF)"
+msgstr ""
+
+#: classes/Application/Extensions.php:86
+msgid "Field published (ACF)"
+msgstr ""
+
+#: classes/Application/Extensions.php:87
+msgid "Field deleted (ACF)"
+msgstr ""
+
+#: classes/Application/Extensions.php:88
+msgid "Post type deleted (ACF)"
+msgstr ""
+
+#: classes/Application/Extensions.php:89
+msgid "Taxonomy published (ACF)"
+msgstr ""
+
+#: classes/Application/Extensions.php:90
+msgid "Taxonomy deleted (ACF)"
+msgstr ""
+
+#: classes/Application/Extensions.php:91
+msgid "Options page published (ACF)"
+msgstr ""
+
+#: classes/Application/Extensions.php:92
+msgid "Export as JSON (ACF)"
+msgstr ""
+
+#: classes/Application/Extensions.php:93
+msgid "Records when ACF (Advanced Custom Fields) items were exported as JSON via the ACF tools section."
+msgstr ""
+
+#: classes/Application/Extensions.php:94
+msgid "Export as PHP (ACF)"
+msgstr ""
+
+#: classes/Application/Extensions.php:95
+msgid "Records when ACF (Advanced Custom Fields) items were exported as PHP code via the ACF tools section."
+msgstr ""
+
+#: classes/Application/Extensions.php:96
+msgid "Import from JSON (ACF)"
+msgstr ""
+
+#: classes/Application/Extensions.php:97
+msgid "Records when ACF (Advanced Custom Fields) items were imported from a JSON file via the ACF tools section."
+msgstr ""
+
+#: classes/Application/Extensions.php:98
+msgid "CPT creation (ACF)"
+msgstr ""
+
+#: classes/Application/Extensions.php:99
+msgid "Records when a CPT (Custom Post Type) post of ACF (Advanced Custom Fields) was created."
+msgstr ""
+
+#: classes/Application/Extensions.php:100
+msgid "CPT updated (ACF)"
+msgstr ""
+
+#: classes/Application/Extensions.php:101
+msgid "Records when a CPT (Custom Post Type) post of ACF (Advanced Custom Fields) was updated."
+msgstr ""
+
+#: classes/Application/Extensions.php:102
+msgid "CPT published (ACF)"
+msgstr ""
+
+#: classes/Application/Extensions.php:103
+msgid "Records when a CPT (Custom Post Type) post of ACF (Advanced Custom Fields) was published."
+msgstr ""
+
+#: classes/Application/Extensions.php:104
+msgid "CPT unpublished (ACF)"
+msgstr ""
+
+#: classes/Application/Extensions.php:105
+msgid "Records when a CPT (Custom Post Type) post of ACF (Advanced Custom Fields) was unpublished."
+msgstr ""
+
+#: classes/Application/Extensions.php:106
+msgid "CPT deleted (ACF)"
+msgstr ""
+
+#: classes/Application/Extensions.php:107
+msgid "Records when a CPT (Custom Post Type) post of ACF (Advanced Custom Fields) was deleted."
+msgstr ""
+
+#: classes/Application/Extensions.php:108
+msgid "Field (Advanced Custom Fields)"
+msgstr ""
+
+#: classes/Application/Extensions.php:109
+msgid "Field group (Advanced Custom Fields)"
+msgstr ""
+
+#: classes/Application/Extensions.php:110
+msgid "Post type (Advanced Custom Fields)"
+msgstr ""
+
+#: classes/Application/Extensions.php:111
+msgid "Taxonomy (Advanced Custom Fields)"
+msgstr ""
+
+#: classes/Application/Extensions.php:112
+msgid "Options page (Advanced Custom Fields)"
+msgstr ""
+
+#: classes/Application/Extensions.php:113
+msgid "Custom post type (Advanced Custom Fields)"
+msgstr ""
+
+#: classes/Application/Extensions.php:114
+msgid "General settings updated (Rank Math SEO)"
+msgstr ""
+
+#: classes/Application/Extensions.php:115
+msgid "Records when the general settings were updated in Rank Math SEO."
+msgstr ""
+
+#: classes/Application/Extensions.php:116
+msgid "Titles & Meta settings updated (Rank Math SEO)"
+msgstr ""
+
+#: classes/Application/Extensions.php:117
+msgid "Records when the titles & meta settings were updated in Rank Math SEO."
+msgstr ""
+
+#: classes/Application/Extensions.php:118
+msgid "Sitemap settings updated (Rank Math SEO)"
+msgstr ""
+
+#: classes/Application/Extensions.php:119
+msgid "Records when the sitemap settings were updated in Rank Math SEO."
+msgstr ""
+
+#: classes/Application/Extensions.php:120
+msgid "Instant Indexing settings updated (Rank Math SEO)"
+msgstr ""
+
+#: classes/Application/Extensions.php:121
+msgid "Records when the instant indexing settings were updated in Rank Math SEO."
+msgstr ""
+
+#: classes/Application/Extensions.php:122
+msgid "Role capabilities settings updated (Rank Math SEO)"
+msgstr ""
+
+#: classes/Application/Extensions.php:123
+msgid "Records when the role capabilities settings were updated in Rank Math SEO."
+msgstr ""
+
+#: classes/Application/Extensions.php:124
+msgid "Cron event creation (WP Crontrol)"
+msgstr ""
+
+#: classes/Application/Extensions.php:125
+msgid "Records when a new cron event was created in WP Crontrol."
+msgstr ""
+
+#: classes/Application/Extensions.php:126
+msgid "Cron event update (WP Crontrol)"
+msgstr ""
+
+#: classes/Application/Extensions.php:127
+msgid "Records when a cron event was updated in WP Crontrol."
+msgstr ""
+
+#: classes/Application/Extensions.php:128
+msgid "Cron event deletion (WP Crontrol)"
+msgstr ""
+
+#: classes/Application/Extensions.php:129
+msgid "Records when a cron event was deleted in WP Crontrol."
+msgstr ""
+
+#: classes/Application/Extensions.php:130
+msgid "Cron event paused (WP Crontrol)"
+msgstr ""
+
+#: classes/Application/Extensions.php:131
+msgid "Records when a cron event hook was paused in WP Crontrol."
+msgstr ""
+
+#: classes/Application/Extensions.php:132
+msgid "Cron event resumed (WP Crontrol)"
+msgstr ""
+
+#: classes/Application/Extensions.php:133
+msgid "Records when a cron event hook was resumed in WP Crontrol."
+msgstr ""
+
+#: classes/Application/Extensions.php:134
+msgid "Cron schedule creation (WP Crontrol)"
+msgstr ""
+
+#: classes/Application/Extensions.php:135
+msgid "Records when a new cron schedule was created in WP Crontrol."
+msgstr ""
+
+#: classes/Application/Extensions.php:136
+msgid "Cron schedule deletion (WP Crontrol)"
+msgstr ""
+
+#: classes/Application/Extensions.php:137
+msgid "Records when a cron schedule was deleted in WP Crontrol."
+msgstr ""
+
+#: classes/Application/Extensions.php:138
+msgid "Cron event"
+msgstr ""
+
+#: classes/Application/Extensions.php:139
+msgid "Cron schedule"
+msgstr ""
+
+#: classes/Application/Extensions.php:140
+msgid "Item"
+msgstr ""
+
+#: classes/Application/Extensions.php:141
+#, php-format
+msgid "%s (%s) was created"
+msgstr ""
+
+#: classes/Application/Extensions.php:142
+#, php-format
+msgid "%s (%s) was updated"
+msgstr ""
+
+#: classes/Application/Extensions.php:143
+#, php-format
+msgid "%s (%s) was deleted"
+msgstr ""
+
+#: classes/Application/Extensions.php:144
+#, php-format
+msgid "%s (%s) was trashed"
+msgstr ""
+
+#: classes/Application/Extensions.php:145
+#, php-format
+msgid "%s (%s) was restored"
+msgstr ""
+
+#: classes/Application/Extensions.php:146
+#, php-format
+msgid "%s (%s) was published"
+msgstr ""
+
+#: classes/Application/Extensions.php:147
+#, php-format
+msgid "%s (%s) was unpublished"
+msgstr ""
+
+#: classes/Application/Extensions.php:148
+#, php-format
+msgid "%s (%s) was paused"
+msgstr ""
+
+#: classes/Application/Extensions.php:149
+#, php-format
+msgid "%s (%s) was resumed"
+msgstr ""
+
+#: classes/Application/Log.php:146
+#: classes/Views/Diagnosis.php:131
 msgid "Error"
 msgstr ""
 
-#: classes/Application/Log.php:127
+#: classes/Application/Log.php:148
 msgid "Warning"
 msgstr ""
 
-#: classes/Application/Log.php:129 classes/Application/Menu.php:110
-#: classes/Application/Menu.php:111 classes/Views/Info.php:144
+#: classes/Application/Log.php:150
+#: classes/Application/Menu.php:110
+#: classes/Application/Menu.php:111
+#: classes/Views/Info.php:144
 #: classes/Views/Info.php:146
 msgid "Info"
 msgstr ""
 
-#: classes/Application/Log.php:131 classes/Models/Sensor.php:37
+#: classes/Application/Log.php:152
+#: classes/Models/Sensor.php:37
+#: classes/Views/Diagnosis.php:213
 msgid "Debug"
 msgstr ""
 
-#: classes/Application/Log.php:139
+#: classes/Application/Log.php:160
 msgid "Installer"
 msgstr ""
 
-#: classes/Application/Log.php:141 classes/Models/Sensor.php:66
-#: classes/Models/Sensor.php:221 classes/Views/Sensors.php:226
+#: classes/Application/Log.php:162
+#: classes/Models/Sensor.php:66
+#: classes/Models/Sensor.php:205
 msgid "Plugin"
 msgstr ""
 
-#: classes/Application/Menu.php:14 classes/Models/Sensor.php:224
-#: classes/Views/Events.php:96 classes/Views/Sensors.php:232
+#: classes/Application/Menu.php:14
+#: classes/Models/Sensor.php:206
+#: classes/Views/Events.php:96
 msgid "WP Admin Audit"
 msgstr ""
 
-#: classes/Application/Menu.php:18 classes/Views/Layouts/UserEvent.php:17
+#: classes/Application/Menu.php:18
+#: classes/Views/Layouts/UserEvent.php:17
 #: classes/Views/NotificationQueue.php:89
 #, php-format
 msgid "User ID %d"
 msgstr ""
 
-#: classes/Application/Menu.php:18 classes/Sensors/Plg_WADA.php:185
-#: classes/Views/Audit.php:32 classes/Views/UserDetails.php:20
-#: classes/Views/Users.php:22 classes/Views/Users.php:26
+#: classes/Application/Menu.php:18
+#: classes/Sensors/Plg_WADA.php:185
+#: classes/Views/Audit.php:32
+#: classes/Views/UserDetails.php:20
+#: classes/Views/Users.php:22
+#: classes/Views/Users.php:26
 msgid "Users"
 msgstr ""
 
@@ -95,8 +660,11 @@ msgstr ""
 msgid "Event ID %d"
 msgstr ""
 
-#: classes/Application/Menu.php:21 classes/Views/Audit.php:26
-#: classes/Views/Dashboard.php:122 classes/Views/Events.php:26
+#: classes/Application/Menu.php:21
+#: classes/Views/Audit.php:26
+#: classes/Views/Dashboard.php:125
+#: classes/Views/Diagnosis.php:164
+#: classes/Views/Events.php:26
 msgid "Events"
 msgstr ""
 
@@ -105,7 +673,8 @@ msgstr ""
 msgid "Login ID %d"
 msgstr ""
 
-#: classes/Application/Menu.php:24 classes/Views/Audit.php:38
+#: classes/Application/Menu.php:24
+#: classes/Views/Audit.php:38
 msgid "Logins"
 msgstr ""
 
@@ -118,399 +687,393 @@ msgstr ""
 msgid "New notification"
 msgstr ""
 
-#: classes/Application/Menu.php:27 classes/Application/Menu.php:92
-#: classes/Application/Menu.php:93 classes/Views/Dashboard.php:157
-#: classes/Views/EventDetails.php:128 classes/Views/NotificationWizard.php:22
-#: classes/Views/Notifications.php:20 classes/Views/Notifications.php:23
+#: classes/Application/Menu.php:27
+#: classes/Application/Menu.php:92
+#: classes/Application/Menu.php:93
+#: classes/Views/Dashboard.php:235
+#: classes/Views/EventDetails.php:150
+#: classes/Views/Notifications.php:20
+#: classes/Views/Notifications.php:23
 #: classes/Views/Notifications.php:218
+#: classes/Views/NotificationWizard.php:22
+#: classes/Views/Settings.php:526
 msgid "Notifications"
 msgstr ""
 
-#: classes/Application/Menu.php:57 classes/Application/Menu.php:58
-#: classes/Views/Dashboard.php:38
+#: classes/Application/Menu.php:57
+#: classes/Application/Menu.php:58
+#: classes/Views/Dashboard.php:39
 msgid "Dashboard"
 msgstr ""
 
-#: classes/Application/Menu.php:65 classes/Application/Menu.php:66
+#: classes/Application/Menu.php:65
+#: classes/Application/Menu.php:66
 msgid "Event log"
 msgstr ""
 
-#: classes/Application/Menu.php:74 classes/Application/Menu.php:75
+#: classes/Application/Menu.php:74
+#: classes/Application/Menu.php:75
 msgid "User audit"
 msgstr ""
 
-#: classes/Application/Menu.php:83 classes/Application/Menu.php:84
+#: classes/Application/Menu.php:83
+#: classes/Application/Menu.php:84
 msgid "Login audit"
 msgstr ""
 
-#: classes/Application/Menu.php:101 classes/Application/Menu.php:102
-#: classes/Views/Diagnosis.php:186 classes/Views/Settings.php:194
+#: classes/Application/Menu.php:101
+#: classes/Application/Menu.php:102
+#: classes/Views/Diagnosis.php:226
+#: classes/Views/Settings.php:200
 msgid "Settings"
 msgstr ""
 
-#: classes/Application/Router.php:124
+#: classes/Application/Router.php:141
 msgid "Processed queue"
 msgstr ""
 
-#: classes/Application/Settings.php:50
+#: classes/Application/Settings.php:57
 msgid "Delete data when uninstalling the plugin"
 msgstr ""
 
-#: classes/Application/Settings.php:51
-msgid ""
-"Checking this option will remove all WP Admin Audit related data, including "
-"your event log, configuration settings etc."
+#: classes/Application/Settings.php:58
+msgid "Checking this option will remove all WP Admin Audit related data, including your event log, configuration settings etc."
 msgstr ""
 
-#: classes/Application/Settings.php:61 classes/Views/Diagnosis.php:77
-#: classes/Views/Info.php:316
+#: classes/Application/Settings.php:68
+#: classes/Views/Diagnosis.php:81
+#: classes/Views/Info.php:324
 msgid "Database version"
 msgstr ""
 
-#: classes/Application/Settings.php:62
+#: classes/Application/Settings.php:69
 msgid "WP Admin Audit database schema version"
 msgstr ""
 
-#: classes/Application/Settings.php:73 classes/Views/BaseList.php:748
-#: classes/Views/Diagnosis.php:108
+#: classes/Application/Settings.php:80
+#: classes/Views/BaseList.php:748
 msgid "Disabled"
 msgstr ""
 
-#: classes/Application/Settings.php:74
+#: classes/Application/Settings.php:81
 msgid "Errors only"
 msgstr ""
 
-#: classes/Application/Settings.php:75
+#: classes/Application/Settings.php:82
 msgid "Normal"
 msgstr ""
 
-#: classes/Application/Settings.php:76
+#: classes/Application/Settings.php:83
 msgid "Max. Logging (Debug)"
 msgstr ""
 
-#: classes/Application/Settings.php:78
+#: classes/Application/Settings.php:85
 msgid "Logging level"
 msgstr ""
 
-#: classes/Application/Settings.php:79
-msgid ""
-"The logging level determines which kind of internal plugin events (e.g. an "
-"error while storing some data) should be written to WP Admin Audit's log "
-"file. Note this is independent from your site's event log tracking your "
-"admin's activities. The purpose of the log file is that you can provide it "
-"to the WP Admin Audit tech support for review in case the plugin is not "
-"working as expected."
+#: classes/Application/Settings.php:86
+msgid "The logging level determines which kind of internal plugin events (e.g. an error while storing some data) should be written to WP Admin Audit's log file. Note this is independent from your site's event log tracking your admin's activities. The purpose of the log file is that you can provide it to the WP Admin Audit tech support for review in case the plugin is not working as expected."
 msgstr ""
 
-#: classes/Application/Settings.php:91
+#: classes/Application/Settings.php:98
 msgid "Log file warning size limit (MB)"
 msgstr ""
 
-#: classes/Application/Settings.php:92
-msgid ""
-"When this size of the log file (in megabyte) is exceeded a warning message "
-"is shown"
+#: classes/Application/Settings.php:99
+msgid "When this size of the log file (in megabyte) is exceeded a warning message is shown"
 msgstr ""
 
-#: classes/Application/Settings.php:102
+#: classes/Application/Settings.php:109
 msgid "Force logging"
 msgstr ""
 
-#: classes/Application/Settings.php:103
-msgid ""
-"Deactivates checks whether log directory is existing and log file is "
-"writable. Use with caution! This can not work e.g. if your log path is "
-"configured wrong."
+#: classes/Application/Settings.php:110
+msgid "Deactivates checks whether log directory is existing and log file is writable. Use with caution! This can not work e.g. if your log path is configured wrong."
 msgstr ""
 
-#: classes/Application/Settings.php:113 classes/Application/Settings.php:129
+#: classes/Application/Settings.php:120
+#: classes/Application/Settings.php:136
 msgid "Retention period"
 msgstr ""
 
-#: classes/Application/Settings.php:114 classes/Application/Settings.php:130
+#: classes/Application/Settings.php:121
+#: classes/Application/Settings.php:137
 msgid "How long events should be kept in the event log before being deleted"
 msgstr ""
 
-#: classes/Application/Settings.php:125
+#: classes/Application/Settings.php:132
 msgid "Days"
 msgstr ""
 
-#: classes/Application/Settings.php:126
+#: classes/Application/Settings.php:133
 msgid "Months"
 msgstr ""
 
-#: classes/Application/Settings.php:127
+#: classes/Application/Settings.php:134
 msgid "Years"
 msgstr ""
 
-#: classes/Application/Settings.php:140
+#: classes/Application/Settings.php:147
 msgid "Anonymize IP Address"
 msgstr ""
 
-#: classes/Application/Settings.php:141
-msgid ""
-"In the context of the data stored in the event log: removes part of the IP "
-"address (for anonymization of the user) to comply with privacy regulations"
+#: classes/Application/Settings.php:148
+msgid "In the context of the data stored in the event log: removes part of the IP address (for anonymization of the user) to comply with privacy regulations"
 msgstr ""
 
-#: classes/Application/Settings.php:151
+#: classes/Application/Settings.php:158
 msgid "Show \"Last Activities\" widget"
 msgstr ""
 
-#: classes/Application/Settings.php:152
+#: classes/Application/Settings.php:159
 msgid "Enable or disable the admin dashboard widget \"Last Activities\""
 msgstr ""
 
-#: classes/Application/Settings.php:162
+#: classes/Application/Settings.php:169
 msgid "\"Last Activities\" widget: show #events"
 msgstr ""
 
-#: classes/Application/Settings.php:163
-msgid ""
-"Determines how many events should be displayed in the \"Last Activities\" "
-"widget"
+#: classes/Application/Settings.php:170
+msgid "Determines how many events should be displayed in the \"Last Activities\" widget"
 msgstr ""
 
-#: classes/Application/Settings.php:174
+#: classes/Application/Settings.php:181
 msgid "Auto-adjust user accounts"
 msgstr ""
 
-#: classes/Application/Settings.php:175
-msgid ""
-"User accounts of specific roles (e.g. administrators) can be auto-adjusted "
-"(through a user role demotion) if they are no longer used"
+#: classes/Application/Settings.php:182
+msgid "User accounts of specific roles (e.g. administrators) can be auto-adjusted (through a user role demotion) if they are no longer used"
 msgstr ""
 
-#: classes/Application/Settings.php:188 classes/Application/Settings.php:248
+#: classes/Application/Settings.php:195
+#: classes/Application/Settings.php:255
 msgid "Roles in scope"
 msgstr ""
 
-#: classes/Application/Settings.php:189
+#: classes/Application/Settings.php:196
 msgid "The specific roles in scope for the automatic adjustment"
 msgstr ""
 
-#: classes/Application/Settings.php:201 classes/Application/Settings.php:202
-#: classes/Application/Settings.php:203 classes/Application/Settings.php:204
-#: classes/Application/Settings.php:205 classes/Application/Settings.php:206
-#: classes/Application/Settings.php:207 classes/Application/Settings.php:275
-#: classes/Application/Settings.php:276 classes/Application/Settings.php:277
-#: classes/Application/Settings.php:278 classes/Application/Settings.php:279
-#: classes/Application/Settings.php:280 classes/Application/Settings.php:281
-#: classes/Views/Logins.php:155 classes/Views/Logins.php:156
-#: classes/Views/Settings.php:217 classes/Views/Users.php:141
-#: classes/Views/Users.php:142 classes/Views/Users.php:143
+#: classes/Application/Settings.php:208
+#: classes/Application/Settings.php:209
+#: classes/Application/Settings.php:210
+#: classes/Application/Settings.php:211
+#: classes/Application/Settings.php:212
+#: classes/Application/Settings.php:213
+#: classes/Application/Settings.php:214
+#: classes/Application/Settings.php:282
+#: classes/Application/Settings.php:283
+#: classes/Application/Settings.php:284
+#: classes/Application/Settings.php:285
+#: classes/Application/Settings.php:286
+#: classes/Application/Settings.php:287
+#: classes/Application/Settings.php:288
+#: classes/Views/Logins.php:158
+#: classes/Views/Logins.php:159
+#: classes/Views/Settings.php:225
+#: classes/Views/Users.php:141
+#: classes/Views/Users.php:142
+#: classes/Views/Users.php:143
 #, php-format
 msgid "%d days"
 msgstr ""
 
-#: classes/Application/Settings.php:209
+#: classes/Application/Settings.php:216
 msgid "Accounts inactive since"
 msgstr ""
 
-#: classes/Application/Settings.php:210
-msgid ""
-"User accounts that are inactive longer than defined will be in scope for "
-"auto-adjustment"
+#: classes/Application/Settings.php:217
+msgid "User accounts that are inactive longer than defined will be in scope for auto-adjustment"
 msgstr ""
 
-#: classes/Application/Settings.php:222
+#: classes/Application/Settings.php:229
 msgid "Adjust identified accounts to"
 msgstr ""
 
-#: classes/Application/Settings.php:223
-msgid ""
-"Users of the roles in scope being inactive for the defined period are "
-"automatically adjusted to the user role defined here"
+#: classes/Application/Settings.php:230
+msgid "Users of the roles in scope being inactive for the defined period are automatically adjusted to the user role defined here"
 msgstr ""
 
-#: classes/Application/Settings.php:234 classes/Views/Settings.php:362
-#: classes/Views/Settings.php:385
+#: classes/Application/Settings.php:241
+#: classes/Views/Settings.php:379
+#: classes/Views/Settings.php:402
 msgid "Enforce periodic password changes"
 msgstr ""
 
-#: classes/Application/Settings.php:235
-msgid ""
-"User accounts of specific roles (e.g. administrators) can be forced to "
-"change their password on a regular basis"
+#: classes/Application/Settings.php:242
+msgid "User accounts of specific roles (e.g. administrators) can be forced to change their password on a regular basis"
 msgstr ""
 
-#: classes/Application/Settings.php:249
+#: classes/Application/Settings.php:256
 msgid "The specific roles in scope for the periodic password change"
 msgstr ""
 
-#: classes/Application/Settings.php:260
+#: classes/Application/Settings.php:267
 msgid "Every X days"
 msgstr ""
 
-#: classes/Application/Settings.php:261
-msgid ""
-"Determines how often a user has to change the password. Enter e.g. 90 to "
-"enforce that a password has to be changed at least every 90 days."
+#: classes/Application/Settings.php:268
+msgid "Determines how often a user has to change the password. Enter e.g. 90 to enforce that a password has to be changed at least every 90 days."
 msgstr ""
 
-#: classes/Application/Settings.php:274
+#: classes/Application/Settings.php:281
 msgid "one day"
 msgstr ""
 
-#: classes/Application/Settings.php:284
+#: classes/Application/Settings.php:291
 msgid "Send notification before expiry"
 msgstr ""
 
-#: classes/Application/Settings.php:285
-msgid ""
-"Send email notification(s) before the password expires so that the user can "
-"change the password before"
+#: classes/Application/Settings.php:292
+msgid "Send email notification(s) before the password expires so that the user can change the password before"
 msgstr ""
 
-#: classes/Application/Settings.php:296 classes/Views/Settings.php:414
-#: classes/Views/Settings.php:445
+#: classes/Application/Settings.php:303
+#: classes/Views/Settings.php:433
+#: classes/Views/Settings.php:467
 msgid "Loggly"
 msgstr ""
 
-#: classes/Application/Settings.php:297
+#: classes/Application/Settings.php:304
 msgid "Activate replication to Loggly (https://www.loggly.com/)"
 msgstr ""
 
-#: classes/Application/Settings.php:309
+#: classes/Application/Settings.php:316
 msgid "Customer Token"
 msgstr ""
 
-#: classes/Application/Settings.php:310
-msgid ""
-"Your customer token for Loggly, see https://documentation.solarwinds.com/en/"
-"success_center/loggly/content/admin/customer-token-authentication-token.htm"
+#: classes/Application/Settings.php:317
+msgid "Your customer token for Loggly, see https://documentation.solarwinds.com/en/success_center/loggly/content/admin/customer-token-authentication-token.htm"
 msgstr ""
 
-#: classes/Application/Settings.php:323
+#: classes/Application/Settings.php:330
 msgid "Tag(s)"
 msgstr ""
 
-#: classes/Application/Settings.php:324
-msgid ""
-"Comma-separated list of tags you can use for segmentation & filtering in "
-"Loggly"
+#: classes/Application/Settings.php:331
+msgid "Comma-separated list of tags you can use for segmentation & filtering in Loggly"
 msgstr ""
 
-#: classes/Application/Settings.php:335 classes/Views/Settings.php:422
-#: classes/Views/Settings.php:453
-msgid "Logtail"
+#: classes/Application/Settings.php:342
+#: classes/Views/Settings.php:441
+#: classes/Views/Settings.php:475
+msgid "Better Stack (formerly: Logtail)"
 msgstr ""
 
-#: classes/Application/Settings.php:336
-msgid "Activate replication to Logtail (https://logtail.com/)"
+#: classes/Application/Settings.php:343
+msgid "Activate replication to Better Stack (https://betterstack.com/logs)"
 msgstr ""
 
-#: classes/Application/Settings.php:348
+#: classes/Application/Settings.php:355
+#: classes/Application/Settings.php:413
 msgid "API Token"
 msgstr ""
 
-#: classes/Application/Settings.php:349
-msgid ""
-"Create a new \"HTTP\" source in Logtail and use the API token (\"Source token"
-"\")."
+#: classes/Application/Settings.php:356
+msgid "Create a new \"HTTP\" source in Better Stack (formerly: Logtail) and use the API token (\"Source token\")."
 msgstr ""
 
-#: classes/Application/Settings.php:362 classes/Views/Diagnosis.php:48
-#: classes/Views/Info.php:293
+#: classes/Application/Settings.php:369
+#: classes/Views/Diagnosis.php:51
+#: classes/Views/Info.php:301
 msgid "License key"
 msgstr ""
 
-#: classes/Application/Settings.php:363
-msgid ""
-"Your WP Admin Audit license key, you can find it at https://wpadminaudit.com/"
-"my-account/"
+#: classes/Application/Settings.php:370
+msgid "Your WP Admin Audit license key, you can find it at https://wpadminaudit.com/my-account/"
 msgstr ""
 
-#: classes/Application/Settings.php:382
-msgid "Ignore options"
+#: classes/Application/Settings.php:389
+msgid "Show \"Login Attempts\" widget"
 msgstr ""
 
-#: classes/Application/Settings.php:383
-msgid ""
-"Comma-seperated list of option names to ignore in option update events. For "
-"any (core or non-core) option defined here, no event will be recorded when "
-"the option is updated."
+#: classes/Application/Settings.php:390
+msgid "Enable or disable the admin dashboard widget \"Login Attempts\""
 msgstr ""
 
-#: classes/Application/Settings.php:659 classes/Views/Users.php:79
+#: classes/Application/Settings.php:400
+#: classes/Views/Settings.php:506
+#: classes/Views/Settings.php:531
+msgid "Logsnag"
+msgstr ""
+
+#: classes/Application/Settings.php:401
+msgid "Activate integration with Logsnag (https://logsnag.com/)"
+msgstr ""
+
+#: classes/Application/Settings.php:414
+msgid "Your API token for Logsnag, see https://app.logsnag.com/dashboard/settings/api"
+msgstr ""
+
+#: classes/Application/Settings.php:427
+msgid "Project"
+msgstr ""
+
+#: classes/Application/Settings.php:428
+msgid "The name of the project in Logsnag into which the WordPress activities and events should be posted"
+msgstr ""
+
+#: classes/Application/Settings.php:440
+msgid "Date format"
+msgstr ""
+
+#: classes/Application/Settings.php:441
+msgid "The date-only format used within WP Admin Audit"
+msgstr ""
+
+#: classes/Application/Settings.php:452
+msgid "Datetime format"
+msgstr ""
+
+#: classes/Application/Settings.php:453
+msgid "The date/time format used within WP Admin Audit"
+msgstr ""
+
+#: classes/Application/Settings.php:756
+#: classes/Views/Users.php:79
 #: classes/Views/Users.php:122
 msgid "No role"
 msgstr ""
 
-#: classes/Application/Settings.php:866 classes/Views/Diagnosis.php:368
-#: classes/Views/Layouts/EventDetailsBase.php:122
-#: classes/Views/Layouts/EventDetailsBase.php:127
+#: classes/Application/Settings.php:1091
+#: classes/Views/Diagnosis.php:456
+#: classes/Views/Layouts/EventDetailsBase.php:184
+#: classes/Views/Layouts/EventDetailsBase.php:189
 #: classes/Views/Layouts/EventNotifications.php:71
 #: classes/Views/Layouts/NotificationOutline.php:45
 #: classes/Views/Layouts/WADANotificationOutline.php:45
-#: classes/Views/Logins.php:76 classes/Views/Settings.php:739
+#: classes/Views/Logins.php:76
+#: classes/Views/Settings.php:819
 msgid "Yes"
 msgstr ""
 
-#: classes/Application/Settings.php:866 classes/Views/Diagnosis.php:365
-#: classes/Views/Layouts/EventDetailsBase.php:120
-#: classes/Views/Layouts/EventDetailsBase.php:125
+#: classes/Application/Settings.php:1091
+#: classes/Views/Diagnosis.php:453
+#: classes/Views/Layouts/EventDetailsBase.php:182
+#: classes/Views/Layouts/EventDetailsBase.php:187
 #: classes/Views/Layouts/EventNotifications.php:71
 #: classes/Views/Layouts/NotificationOutline.php:45
 #: classes/Views/Layouts/WADANotificationOutline.php:45
-#: classes/Views/Logins.php:79 classes/Views/Settings.php:736
+#: classes/Views/Logins.php:79
+#: classes/Views/Settings.php:816
 msgid "No"
 msgstr ""
 
-#: classes/Application/Updater.php:26
+#: classes/Application/Updater.php:27
 #, php-format
 msgid "new version available: %s"
 msgstr ""
 
-#: classes/Application/Updater.php:32
+#: classes/Application/Updater.php:33
 msgid "latest version"
 msgstr ""
 
-#: classes/Lib/plugin-update-checker/Puc/v4p13/Plugin/Ui.php:54
-#: classes/Views/Extensions.php:66
-msgid "View details"
-msgstr ""
-
-#: classes/Lib/plugin-update-checker/Puc/v4p13/Plugin/Ui.php:77
-#: classes/Views/Extensions.php:64
-#, php-format
-msgid "More information about %s"
-msgstr ""
-
-#: classes/Lib/plugin-update-checker/Puc/v4p13/Plugin/Ui.php:128
-msgid "Check for updates"
-msgstr ""
-
-#: classes/Lib/plugin-update-checker/Puc/v4p13/Plugin/Ui.php:214
-#, php-format
-msgctxt "the plugin title"
-msgid "The %s plugin is up to date."
-msgstr ""
-
-#: classes/Lib/plugin-update-checker/Puc/v4p13/Plugin/Ui.php:216
-#, php-format
-msgctxt "the plugin title"
-msgid "A new version of the %s plugin is available."
-msgstr ""
-
-#: classes/Lib/plugin-update-checker/Puc/v4p13/Plugin/Ui.php:218
-#, php-format
-msgctxt "the plugin title"
-msgid "Could not determine if updates are available for %s."
-msgstr ""
-
-#: classes/Lib/plugin-update-checker/Puc/v4p13/Plugin/Ui.php:224
-#, php-format
-msgid "Unknown update checker status \"%s\""
-msgstr ""
-
-#: classes/Lib/plugin-update-checker/Puc/v4p13/Vcs/PluginUpdateChecker.php:100
-msgid "There is no changelog available."
-msgstr ""
-
-#: classes/Models/Event.php:33 classes/Models/EventReplication.php:30
-#: classes/Models/Login.php:30 classes/Models/Notification.php:31
-#: classes/Models/Sensor.php:84 classes/Models/User.php:37
+#: classes/Models/Event.php:33
+#: classes/Models/EventReplication.php:30
+#: classes/Models/Login.php:30
+#: classes/Models/Notification.php:31
+#: classes/Models/Sensor.php:84
+#: classes/Models/User.php:37
 msgid "No data object provided"
 msgstr ""
 
@@ -526,7 +1089,8 @@ msgstr ""
 msgid "No site identifier provided"
 msgstr ""
 
-#: classes/Models/Event.php:256 classes/Views/Events.php:77
+#: classes/Models/Event.php:280
+#: classes/Views/Events.php:77
 #, php-format
 msgid "Sensor ID %d"
 msgstr ""
@@ -555,32 +1119,44 @@ msgstr ""
 msgid "No name provided"
 msgstr ""
 
-#: classes/Models/Notification.php:189 classes/Views/NotificationWizard.php:838
-#: classes/Views/NotificationWizard.php:855
+#: classes/Models/Notification.php:192
+#: classes/Views/NotificationWizard.php:896
+#: classes/Views/NotificationWizard.php:913
 msgid "Severity levels"
 msgstr ""
 
-#: classes/Models/Notification.php:197 classes/Models/Notification.php:212
-#: classes/Models/Notification.php:241 classes/Models/Notification.php:252
-#: classes/Models/Notification.php:263 classes/Views/Diagnosis.php:119
+#: classes/Models/Notification.php:200
+#: classes/Models/Notification.php:215
+#: classes/Models/Notification.php:244
+#: classes/Models/Notification.php:255
+#: classes/Models/Notification.php:266
+#: classes/Models/Notification.php:277
+#: classes/Views/Diagnosis.php:119
 msgid "None"
 msgstr ""
 
-#: classes/Models/Notification.php:202 classes/Views/NotificationWizard.php:844
-#: classes/Views/NotificationWizard.php:858
+#: classes/Models/Notification.php:205
+#: classes/Views/NotificationWizard.php:902
+#: classes/Views/NotificationWizard.php:916
 msgid "Sensor / event types"
 msgstr ""
 
-#: classes/Models/Notification.php:225
+#: classes/Models/Notification.php:228
 msgid "WP roles"
 msgstr ""
 
-#: classes/Models/Notification.php:247
+#: classes/Models/Notification.php:250
 msgid "WP users"
 msgstr ""
 
-#: classes/Models/Notification.php:258
+#: classes/Models/Notification.php:261
 msgid "Email addresses"
+msgstr ""
+
+#: classes/Models/Notification.php:272
+#: classes/Views/NotificationWizard.php:514
+#: classes/Views/Settings.php:207
+msgid "Integrations"
 msgstr ""
 
 #: classes/Models/Sensor.php:38
@@ -603,10 +1179,12 @@ msgstr ""
 msgid "Emergency"
 msgstr ""
 
-#: classes/Models/Sensor.php:57 classes/Models/Sensor.php:76
-#: classes/Notification/NotificationLog.php:33
-#: classes/Notification/NotificationLog.php:128
-#: classes/Views/EventDetails.php:103 classes/Views/Events.php:115
+#: classes/Models/Sensor.php:57
+#: classes/Models/Sensor.php:76
+#: classes/Notifications/Log.php:33
+#: classes/Notifications/Log.php:129
+#: classes/Views/EventDetails.php:125
+#: classes/Views/Events.php:115
 #, php-format
 msgid "Unknown value: %s"
 msgstr ""
@@ -631,69 +1209,161 @@ msgstr ""
 msgid "No sensor severity provided"
 msgstr ""
 
-#: classes/Models/Sensor.php:197 classes/Views/Sensors.php:221
+#: classes/Models/Sensor.php:196
 msgid "Core"
 msgstr ""
 
-#: classes/Models/Sensor.php:200 classes/Views/Sensors.php:223
+#: classes/Models/Sensor.php:197
+#: classes/Views/Layouts/FileEvent.php:17
+#: classes/Views/Layouts/FileEvent.php:19
+msgid "File"
+msgstr ""
+
+#: classes/Models/Sensor.php:198
 msgid "Media"
 msgstr ""
 
-#: classes/Models/Sensor.php:203 classes/Views/Layouts/MediaEvent.php:29
+#: classes/Models/Sensor.php:199
+#: classes/Views/Layouts/MediaEvent.php:29
 #: classes/Views/Layouts/PostEvent.php:30
-#: classes/Views/Layouts/PostEvent.php:39 classes/Views/Sensors.php:227
+#: classes/Views/Layouts/PostEvent.php:39
 msgid "Post"
 msgstr ""
 
-#: classes/Models/Sensor.php:206 classes/Utils/TermUtils.php:16
-#: classes/Views/Layouts/TermOutline.php:89 classes/Views/Sensors.php:229
+#: classes/Models/Sensor.php:200
+#: classes/Utils/TermUtils.php:16
+#: classes/Views/Layouts/TermOutline.php:89
 msgid "Taxonomy"
 msgstr ""
 
-#: classes/Models/Sensor.php:209 classes/Views/Layouts/WADAEvent.php:46
-#: classes/Views/Sensors.php:228
+#: classes/Models/Sensor.php:201
+#: classes/Views/Layouts/WADAEvent.php:46
 msgid "Setting"
 msgstr ""
 
-#: classes/Models/Sensor.php:212 classes/Views/Sensors.php:225
+#: classes/Models/Sensor.php:202
 msgid "Option"
 msgstr ""
 
-#: classes/Models/Sensor.php:215 classes/Views/Sensors.php:230
+#: classes/Models/Sensor.php:203
 msgid "Theme"
 msgstr ""
 
-#: classes/Models/Sensor.php:218
-#: classes/Notification/NotificationEmailSender.php:176
-#: classes/Views/Events.php:42 classes/Views/Layouts/WADAEvent.php:175
-#: classes/Views/Sensors.php:231 classes/Views/Users.php:25
+#: classes/Models/Sensor.php:204
+#: classes/Notifications/SenderEmail.php:181
+#: classes/Views/Events.php:42
+#: classes/Views/Layouts/WADAEvent.php:175
+#: classes/Views/Users.php:25
 msgid "User"
-msgstr ""
-
-#: classes/Models/Sensor.php:227
-msgid "Product (Woocommerce)"
 msgstr ""
 
 #: classes/Models/User.php:43
 msgid "No user ID provided"
 msgstr ""
 
-#: classes/Notification/NotificationEmailSender.php:152
-#: classes/Views/Events.php:25 classes/Views/Layouts/EventsList.php:42
-#: classes/Views/Layouts/EventsList.php:77 classes/Views/NotificationLog.php:67
+#: classes/Notifications/Log.php:38
+msgid "Notifications queued"
+msgstr ""
+
+#: classes/Notifications/Log.php:41
+#: classes/Notifications/Log.php:80
+msgid "Notification sent successfully"
+msgstr ""
+
+#: classes/Notifications/Log.php:44
+msgid "Notification send error"
+msgstr ""
+
+#: classes/Notifications/Log.php:47
+msgid "Notification deleted from queue"
+msgstr ""
+
+#: classes/Notifications/Log.php:50
+msgid "Notifications sending completed"
+msgstr ""
+
+#: classes/Notifications/Log.php:53
+#: classes/Notifications/Log.php:126
+msgid "Notification send attempts exceeded max. allowed attempts"
+msgstr ""
+
+#: classes/Notifications/Log.php:69
+#, php-format
+msgid "%d %s notifications queued"
+msgstr ""
+
+#: classes/Notifications/Log.php:71
+#, php-format
+msgid "%s notification queued"
+msgstr ""
+
+#: classes/Notifications/Log.php:77
+msgid "Email sent successfully"
+msgstr ""
+
+#: classes/Notifications/Log.php:83
+#: classes/Notifications/Log.php:96
+#: classes/Notifications/Log.php:107
+#: classes/Notifications/Log.php:123
+#, php-format
+msgid "Unknown type: %s"
+msgstr ""
+
+#: classes/Notifications/Log.php:90
+#, php-format
+msgid "Error while sending email: %s"
+msgstr ""
+
+#: classes/Notifications/Log.php:93
+msgid "Error while sending notification"
+msgstr ""
+
+#: classes/Notifications/Log.php:104
+#, php-format
+msgid "Queue entry deleted by %s"
+msgstr ""
+
+#: classes/Notifications/Log.php:112
+msgid "All notifications were sent"
+msgstr ""
+
+#: classes/Notifications/Log.php:120
+#, php-format
+msgid "%d of %d (max.) send attempts"
+msgstr ""
+
+#: classes/Notifications/Sender.php:90
+#: classes/Views/Info.php:217
+#: classes/Views/Layouts/UserOutline.php:51
+#: classes/Views/Layouts/UserOverview.php:67
+msgid "Email"
+msgstr ""
+
+#: classes/Notifications/Sender.php:169
+msgid "powered by WP Admin Audit"
+msgstr ""
+
+#: classes/Notifications/SenderEmail.php:157
+#: classes/Views/Events.php:25
+#: classes/Views/Layouts/EventsList.php:42
+#: classes/Views/Layouts/EventsList.php:77
+#: classes/Views/NotificationLog.php:67
 msgid "Event"
 msgstr ""
 
-#: classes/Notification/NotificationEmailSender.php:160
-#: classes/Sensors/Plg_WADA.php:183 classes/Views/Events.php:40
+#: classes/Notifications/SenderEmail.php:165
+#: classes/Sensors/Plg_WADA.php:183
+#: classes/Views/Events.php:40
 #: classes/Views/Layouts/EventOutline.php:64
-#: classes/Views/Layouts/WADAEvent.php:147 classes/Views/Sensor.php:81
+#: classes/Views/Layouts/WADAEvent.php:147
+#: classes/Views/Sensor.php:86
 #: classes/Views/Sensors.php:33
 msgid "Severity"
 msgstr ""
 
-#: classes/Notification/NotificationEmailSender.php:168
-#: classes/Views/Events.php:41 classes/Views/Layouts/CommentOutline.php:52
+#: classes/Notifications/SenderEmail.php:173
+#: classes/Views/Events.php:41
+#: classes/Views/Layouts/CommentOutline.php:52
 #: classes/Views/Layouts/EventOutline.php:40
 #: classes/Views/Layouts/EventsList.php:78
 #: classes/Views/Layouts/PostOutline.php:49
@@ -701,129 +1371,63 @@ msgstr ""
 msgid "Date"
 msgstr ""
 
-#: classes/Notification/NotificationEmailSender.php:184
+#: classes/Notifications/SenderEmail.php:189
 msgid "Object"
 msgstr ""
 
-#: classes/Notification/NotificationEmailSender.php:193
+#: classes/Notifications/SenderEmail.php:198
 #: classes/Sensors/Plg_WADA.php:184
-#: classes/Views/Layouts/EventDetailsBase.php:338
-#: classes/Views/Layouts/WADAEvent.php:111 classes/Views/Sensors.php:22
+#: classes/Views/Layouts/EventDetailsBase.php:456
+#: classes/Views/Layouts/WADAEvent.php:111
+#: classes/Views/Sensors.php:22
 msgid "Sensor"
 msgstr ""
 
-#: classes/Notification/NotificationEmailSender.php:201
+#: classes/Notifications/SenderEmail.php:206
 msgid "Sensor description"
 msgstr ""
 
-#: classes/Notification/NotificationEmailSender.php:209
-#: classes/Views/EventDetails.php:17 classes/Views/EventDetails.php:23
-#: classes/Views/NotificationLog.php:134 classes/Views/NotificationLog.php:147
+#: classes/Notifications/SenderEmail.php:214
+#: classes/Views/EventDetails.php:17
+#: classes/Views/EventDetails.php:23
+#: classes/Views/NotificationLog.php:139
+#: classes/Views/NotificationLog.php:152
 #: classes/Views/NotificationQueue.php:184
 #: classes/Views/NotificationQueue.php:197
 msgid "Event details"
 msgstr ""
 
-#: classes/Notification/NotificationLog.php:38
-msgid "Notifications queued"
-msgstr ""
-
-#: classes/Notification/NotificationLog.php:41
-msgid "Notification sent successfully"
-msgstr ""
-
-#: classes/Notification/NotificationLog.php:44
-msgid "Notification send error"
-msgstr ""
-
-#: classes/Notification/NotificationLog.php:47
-msgid "Notification deleted from queue"
-msgstr ""
-
-#: classes/Notification/NotificationLog.php:50
-msgid "Notifications sending completed"
-msgstr ""
-
-#: classes/Notification/NotificationLog.php:53
-#: classes/Notification/NotificationLog.php:125
-msgid "Notification send attempts exceeded max. allowed attempts"
-msgstr ""
-
-#: classes/Notification/NotificationLog.php:67
-msgid "email"
-msgstr ""
-
-#: classes/Notification/NotificationLog.php:69
-#, php-format
-msgid "%d %s notifications queued"
-msgstr ""
-
-#: classes/Notification/NotificationLog.php:71
-#, php-format
-msgid "%s notifications queued"
-msgstr ""
-
-#: classes/Notification/NotificationLog.php:77
-msgid "Email sent successfully"
-msgstr ""
-
-#: classes/Notification/NotificationLog.php:80
-#: classes/Notification/NotificationLog.php:90
-#: classes/Notification/NotificationLog.php:100
-#: classes/Notification/NotificationLog.php:110
-#: classes/Notification/NotificationLog.php:122
-#, php-format
-msgid "Unknown type: %s"
-msgstr ""
-
-#: classes/Notification/NotificationLog.php:87
-#, php-format
-msgid "Error while sending email: %s"
-msgstr ""
-
-#: classes/Notification/NotificationLog.php:97
-#, php-format
-msgid "Queue entry deleted by %s"
-msgstr ""
-
-#: classes/Notification/NotificationLog.php:107
-msgid "All email notifications were sent"
-msgstr ""
-
-#: classes/Notification/NotificationLog.php:119
-#, php-format
-msgid "%d of %d (max.) send attempts"
-msgstr ""
-
-#: classes/Notification/NotificationSender.php:140
-msgid "powered by WP Admin Audit"
-msgstr ""
-
-#: classes/Sensors/Menu.php:191 classes/Views/Layouts/TermOutline.php:39
+#: classes/Sensors/Menu.php:191
+#: classes/Views/Layouts/TermOutline.php:39
 #: classes/Views/Layouts/WADAEvent.php:186
 #: classes/Views/Layouts/WADAEvent.php:197
 #, php-format
 msgid "ID %d"
 msgstr ""
 
-#: classes/Sensors/Plg_WADA.php:183 classes/Sensors/Plg_WADA.php:184
+#: classes/Sensors/Plg_WADA.php:183
+#: classes/Sensors/Plg_WADA.php:184
 #: classes/Views/Layouts/NotificationOutline.php:48
-#: classes/Views/NotificationWizard.php:430
+#: classes/Views/NotificationWizard.php:485
 msgid "Triggers"
 msgstr ""
 
-#: classes/Sensors/Plg_WADA.php:185 classes/Sensors/Plg_WADA.php:186
+#: classes/Sensors/Plg_WADA.php:185
+#: classes/Sensors/Plg_WADA.php:186
 #: classes/Sensors/Plg_WADA.php:187
 #: classes/Views/Layouts/NotificationOutline.php:52
 msgid "Targets"
 msgstr ""
 
-#: classes/Sensors/Plg_WADA.php:186 classes/Views/Layouts/UserOverview.php:71
-#: classes/Views/Layouts/WADAEvent.php:214 classes/Views/Users.php:38
+#: classes/Sensors/Plg_WADA.php:186
+#: classes/Views/Layouts/UserOverview.php:71
+#: classes/Views/Layouts/WADAEvent.php:214
+#: classes/Views/Users.php:38
 msgid "Roles"
 msgstr ""
 
-#: classes/Sensors/Plg_WADA.php:187 classes/Views/Layouts/WADAEvent.php:230
+#: classes/Sensors/Plg_WADA.php:187
+#: classes/Views/Layouts/WADAEvent.php:230
 msgid "Emails"
 msgstr ""
 
@@ -904,9 +1508,7 @@ msgid "Login failed"
 msgstr ""
 
 #: classes/Sensors/SensorsDB.php:94
-msgid ""
-"Records when a user or admin fails to login into the site (due to incorrect "
-"credentials)."
+msgid "Records when a user or admin fails to login into the site (due to incorrect credentials)."
 msgstr ""
 
 #: classes/Sensors/SensorsDB.php:101
@@ -938,8 +1540,7 @@ msgid "Post unpublished"
 msgstr ""
 
 #: classes/Sensors/SensorsDB.php:126
-msgid ""
-"Records when a post was unpublished (moved out of the published status)."
+msgid "Records when a post was unpublished (moved out of the published status)."
 msgstr ""
 
 #: classes/Sensors/SensorsDB.php:133
@@ -1275,9 +1876,7 @@ msgid "Menu update"
 msgstr ""
 
 #: classes/Sensors/SensorsDB.php:471
-msgid ""
-"Records when a menu was updated. This includes changing menu attributes "
-"(like the name and slug) as well as adding and removing items from the menu."
+msgid "Records when a menu was updated. This includes changing menu attributes (like the name and slug) as well as adding and removing items from the menu."
 msgstr ""
 
 #: classes/Sensors/SensorsDB.php:478
@@ -1293,23 +1892,23 @@ msgid "Option creation"
 msgstr ""
 
 #: classes/Sensors/SensorsDB.php:487
-msgid "Records when an option was created."
+msgid "Records when an option was created. Note that on most WordPress systems options get often managed/updated through background processes. Hence having this sensor enabled might be producing hundreds of events in a given hour, even if hardly any user or admin is present."
 msgstr ""
 
 #: classes/Sensors/SensorsDB.php:494
-msgid "Option update (Core)"
+msgid "Option update (WP Core)"
 msgstr ""
 
 #: classes/Sensors/SensorsDB.php:495
-msgid "Records when a WordPress core option was updated."
+msgid "Records when a WordPress core option was updated. Note that on most WordPress systems options get often managed/updated through background processes. Hence having this sensor enabled might be producing hundreds of events in a given hour, even if hardly any user or admin is present."
 msgstr ""
 
 #: classes/Sensors/SensorsDB.php:502
-msgid "Option update (Non-Core)"
+msgid "Option update (Non-WP Core)"
 msgstr ""
 
 #: classes/Sensors/SensorsDB.php:503
-msgid "Records when an option was updated."
+msgid "Records when an (non-WordPress core) option was updated. Note that on most WordPress systems options get often managed/updated through background processes. Hence having this sensor enabled might be producing hundreds of events in a given hour, even if hardly any user or admin is present."
 msgstr ""
 
 #: classes/Sensors/SensorsDB.php:510
@@ -1317,36 +1916,60 @@ msgid "Option deletion"
 msgstr ""
 
 #: classes/Sensors/SensorsDB.php:511
-msgid "Records when an option was deleted."
+msgid "Records when an option was deleted. Note that on most WordPress systems options get often managed/updated through background processes. Hence having this sensor enabled might be producing hundreds of events in a given hour, even if hardly any user or admin is present."
 msgstr ""
 
-#: classes/Sensors/User.php:235
-msgid "Incorrect password"
+#: classes/Sensors/SensorsDB.php:518
+msgid "Theme file edit"
+msgstr ""
+
+#: classes/Sensors/SensorsDB.php:519
+msgid "Records when a file of a theme was updated via the theme editor."
+msgstr ""
+
+#: classes/Sensors/SensorsDB.php:526
+msgid "Plugin file edit"
+msgstr ""
+
+#: classes/Sensors/SensorsDB.php:527
+msgid "Records when a file of a plugin was updated via the plugin editor."
+msgstr ""
+
+#: classes/Sensors/SensorsDB.php:534
+msgid "Application password creation"
+msgstr ""
+
+#: classes/Sensors/SensorsDB.php:535
+msgid "Records when an application password is created for a user account."
+msgstr ""
+
+#: classes/Sensors/SensorsDB.php:542
+msgid "Application password revocation"
+msgstr ""
+
+#: classes/Sensors/SensorsDB.php:543
+msgid "Records when an application password is revoked from a user account."
 msgstr ""
 
 #: classes/Sensors/User.php:237
+msgid "Incorrect password"
+msgstr ""
+
+#: classes/Sensors/User.php:239
 msgid "Invalid username"
 msgstr ""
 
-#: classes/Sensors/User.php:306
+#: classes/Sensors/User.php:355
 msgid "Your password expired. Please set a new password first."
 msgstr ""
 
-#: classes/Sensors/User.php:346
+#: classes/Sensors/User.php:395
 msgid "Your password expired. Please reset it."
 msgstr ""
 
-#: classes/Utils/DateUtils.php:101
+#: classes/Utils/DateUtils.php:115
 #, php-format
 msgid "%s ago"
-msgstr ""
-
-#: classes/Utils/DateUtils.php:133
-msgid "F j, Y g:i a"
-msgstr ""
-
-#: classes/Utils/DateUtils.php:137
-msgid "F j, Y"
 msgstr ""
 
 #: classes/Utils/FileUtils.php:77
@@ -1374,22 +1997,25 @@ msgstr ""
 msgid "Successfully updated plugin <strong>%1$s %2$s</strong>."
 msgstr ""
 
-#: classes/Utils/TermUtils.php:24 classes/Views/Layouts/PostEvent.php:107
+#: classes/Utils/TermUtils.php:24
+#: classes/Views/Layouts/PostEvent.php:139
 #: classes/Views/Layouts/TermOutline.php:52
 msgid "Category"
 msgstr ""
 
-#: classes/Utils/TermUtils.php:29 classes/Views/Layouts/PostEvent.php:110
+#: classes/Utils/TermUtils.php:29
+#: classes/Views/Layouts/PostEvent.php:142
 #: classes/Views/Layouts/TermOutline.php:49
 msgid "Tag"
 msgstr ""
 
-#: classes/Utils/TermUtils.php:34 classes/Views/Layouts/TermOutline.php:56
-#: classes/Views/Sensors.php:224
+#: classes/Utils/TermUtils.php:34
+#: classes/Views/Layouts/TermOutline.php:56
 msgid "Menu"
 msgstr ""
 
-#: classes/Utils/UserUtils.php:253 classes/Views/Layouts/UserOverview.php:96
+#: classes/Utils/UserUtils.php:253
+#: classes/Views/Layouts/UserOverview.php:96
 msgid "Password expired"
 msgstr ""
 
@@ -1405,9 +2031,7 @@ msgstr ""
 
 #: classes/Utils/UserUtils.php:289
 #, php-format
-msgid ""
-"Your password at %s will expire in %d days. Please change it before it "
-"expires."
+msgid "Your password at %s will expire in %d days. Please change it before it expires."
 msgstr ""
 
 #: classes/Views/Audit.php:27
@@ -1422,18 +2046,25 @@ msgstr ""
 msgid "Review login attempts"
 msgstr ""
 
-#: classes/Views/Audit.php:49 classes/Views/Events.php:20
-#: classes/Views/Logins.php:20 classes/Views/Users.php:20
+#: classes/Views/Audit.php:49
+#: classes/Views/Events.php:20
+#: classes/Views/Logins.php:20
+#: classes/Views/Users.php:20
 msgid "Audit"
 msgstr ""
 
-#: classes/Views/BaseList.php:78 classes/Views/BaseList.php:79
+#: classes/Views/BaseList.php:78
+#: classes/Views/BaseList.php:79
 msgid "CSV export"
 msgstr ""
 
-#: classes/Views/BaseList.php:82 classes/Views/Notifications.php:224
-#: classes/Views/Settings.php:272 classes/Views/Settings.php:340
-#: classes/Views/Settings.php:385 classes/Views/Settings.php:442
+#: classes/Views/BaseList.php:82
+#: classes/Views/Notifications.php:225
+#: classes/Views/Settings.php:286
+#: classes/Views/Settings.php:356
+#: classes/Views/Settings.php:403
+#: classes/Views/Settings.php:463
+#: classes/Views/Settings.php:527
 #, php-format
 msgid "Available in %s"
 msgstr ""
@@ -1457,19 +2088,14 @@ msgstr ""
 msgid "No %s yet"
 msgstr ""
 
-#: classes/Views/BaseList.php:230
-#, php-format
-msgid "1 item"
-msgid_plural "%s items"
-msgstr[0] ""
-msgstr[1] ""
-
 #: classes/Views/BaseList.php:602
 msgid "Error while exporting. Please try again later."
 msgstr ""
 
-#: classes/Views/BaseList.php:728 classes/Views/Extensions.php:29
-#: classes/Views/Logins.php:167 classes/Views/Users.php:176
+#: classes/Views/BaseList.php:728
+#: classes/Views/Extensions.php:29
+#: classes/Views/Logins.php:170
+#: classes/Views/Users.php:176
 msgid "All"
 msgstr ""
 
@@ -1481,11 +2107,6 @@ msgstr ""
 msgid "entries per page"
 msgstr ""
 
-#: classes/Views/BaseList.php:883
-msgctxt "link"
-msgid "Add New"
-msgstr ""
-
 #: classes/Views/BaseList.php:904
 msgid "Search"
 msgstr ""
@@ -1494,210 +2115,288 @@ msgstr ""
 msgid "Search list..."
 msgstr ""
 
-#: classes/Views/Dashboard.php:42
+#: classes/Views/Dashboard.php:43
 msgid "Welcome!"
 msgstr ""
 
-#: classes/Views/Dashboard.php:43
+#: classes/Views/Dashboard.php:44
 msgid "Here is your overview"
 msgstr ""
 
-#: classes/Views/Dashboard.php:70
+#: classes/Views/Dashboard.php:73
+#: classes/Views/Extensions.php:278
+#: wp-admin-audit.php:403
 msgid "Please enter your license key in the WP Admin Audit settings."
 msgstr ""
 
-#: classes/Views/Dashboard.php:71
-msgid ""
-"This ensures that you receive new releases through the WordPress plugin "
-"update system."
+#: classes/Views/Dashboard.php:74
+#: wp-admin-audit.php:404
+msgid "This ensures that you receive new releases through the WordPress plugin update system."
 msgstr ""
 
-#: classes/Views/Dashboard.php:73 classes/Views/Dashboard.php:80
+#: classes/Views/Dashboard.php:76
+#: classes/Views/Dashboard.php:83
+#: wp-admin-audit.php:406
+#: wp-admin-audit.php:413
 msgid "WP Admin Audit settings"
 msgstr ""
 
-#: classes/Views/Dashboard.php:77
+#: classes/Views/Dashboard.php:80
+#: wp-admin-audit.php:410
 msgid "Your license key seems to be invalid."
 msgstr ""
 
-#: classes/Views/Dashboard.php:78
+#: classes/Views/Dashboard.php:81
+#: wp-admin-audit.php:411
 msgid "Please check the status in the WP Admin Audit settings."
 msgstr ""
 
-#: classes/Views/Dashboard.php:86
+#: classes/Views/Dashboard.php:89
+#: wp-admin-audit.php:419
 msgid "Your license key expired."
 msgstr ""
 
-#: classes/Views/Dashboard.php:86
+#: classes/Views/Dashboard.php:89
+#: wp-admin-audit.php:419
 msgid "Please renew and/or use your new license key."
 msgstr ""
 
-#: classes/Views/Dashboard.php:88
+#: classes/Views/Dashboard.php:91
+#: wp-admin-audit.php:421
 msgid "View your subscription(s)"
 msgstr ""
 
-#: classes/Views/Dashboard.php:93
+#: classes/Views/Dashboard.php:96
 msgid "license key active & valid"
 msgstr ""
 
-#: classes/Views/Dashboard.php:98
+#: classes/Views/Dashboard.php:101
+#: wp-admin-audit.php:429
 #, php-format
 msgid "License status: %s"
 msgstr ""
 
-#: classes/Views/Dashboard.php:126 classes/Views/Dashboard.php:141
+#: classes/Views/Dashboard.php:129
+#: classes/Views/Dashboard.php:144
 #, php-format
 msgid "%s events"
 msgstr ""
 
-#: classes/Views/Dashboard.php:133 classes/Views/Users.php:159
+#: classes/Views/Dashboard.php:136
+#: classes/Views/Users.php:159
 #, php-format
 msgid "since %s"
 msgstr ""
 
-#: classes/Views/Dashboard.php:147 classes/Views/Diagnosis.php:161
-#: classes/Views/Sensor.php:19 classes/Views/Sensors.php:20
-#: classes/Views/Sensors.php:23 classes/Views/Settings.php:197
+#: classes/Views/Dashboard.php:150
+#: classes/Views/Diagnosis.php:186
+#: classes/Views/Sensor.php:19
+#: classes/Views/Sensors.php:20
+#: classes/Views/Sensors.php:23
+#: classes/Views/Settings.php:203
 msgid "Sensors"
 msgstr ""
 
-#: classes/Views/Dashboard.php:150
+#: classes/Views/Dashboard.php:153
 #, php-format
 msgid "%d total"
 msgstr ""
 
-#: classes/Views/Dashboard.php:154 classes/Views/Dashboard.php:172
+#: classes/Views/Dashboard.php:157
+#: classes/Views/Dashboard.php:250
 #, php-format
 msgid "%d active"
 msgstr ""
 
-#: classes/Views/Dashboard.php:160
+#: classes/Views/Dashboard.php:171
+#, php-format
+msgid "Upgrade to <strong>%1$s</strong> to capture <strong>%2$s</strong> events"
+msgstr ""
+
+#: classes/Views/Dashboard.php:173
+#, php-format
+msgid "Upgrade to <strong>%1$s</strong> to capture <strong>%2$s</strong> events (and for at least one more plugin)"
+msgstr ""
+
+#: classes/Views/Dashboard.php:175
+#, php-format
+msgid "Upgrade to <strong>%1$s</strong> to capture <strong>%2$s</strong> events (and for at least %3$d other plugins)"
+msgstr ""
+
+#: classes/Views/Dashboard.php:178
+#: classes/Views/Dashboard.php:225
+#: classes/Views/Diagnosis.php:238
+#: classes/Views/Extensions.php:21
+#: classes/Views/Extensions.php:24
+#: classes/Views/Settings.php:204
+#: classes/Views/Settings.php:285
+msgid "Extensions"
+msgstr ""
+
+#: classes/Views/Dashboard.php:182
+#: classes/Views/Dashboard.php:215
+msgid "Show plugin extensions"
+msgstr ""
+
+#: classes/Views/Dashboard.php:207
+#, php-format
+msgid "Install the extension <strong>%1$s</strong> to capture <strong>%2$s</strong> events"
+msgstr ""
+
+#: classes/Views/Dashboard.php:209
+#, php-format
+msgid "Install the extension <strong>%1$s</strong> to capture <strong>%2$s</strong> events (and for at least one more plugin)"
+msgstr ""
+
+#: classes/Views/Dashboard.php:211
+#, php-format
+msgid "Install the extension <strong>%1$s</strong> to capture <strong>%2$s</strong> events (and for at least %3$d other plugins)"
+msgstr ""
+
+#: classes/Views/Dashboard.php:220
+#, php-format
+msgid "%d extensions active"
+msgstr ""
+
+#: classes/Views/Dashboard.php:238
 #, php-format
 msgid "%d notifications setup"
 msgstr ""
 
-#: classes/Views/Dashboard.php:164
+#: classes/Views/Dashboard.php:242
 #, php-format
 msgid "%d event notifications"
 msgstr ""
 
-#: classes/Views/Dashboard.php:168
+#: classes/Views/Dashboard.php:246
 #, php-format
 msgid "%d queue entries"
 msgstr ""
 
-#: classes/Views/Dashboard.php:181
+#: classes/Views/Dashboard.php:259
 msgid "Inactive administrator accounts"
 msgstr ""
 
-#: classes/Views/Dashboard.php:184
+#: classes/Views/Dashboard.php:262
 msgid "one account"
 msgstr ""
 
-#: classes/Views/Dashboard.php:184
+#: classes/Views/Dashboard.php:262
 #, php-format
 msgid "%d accounts"
 msgstr ""
 
-#: classes/Views/Dashboard.php:191
+#: classes/Views/Dashboard.php:269
 #, php-format
 msgid "since %d days"
 msgstr ""
 
-#: classes/Views/Dashboard.php:201
-msgid "Failed logins"
+#: classes/Views/Dashboard.php:279
+#: classes/Views/Widgets/LoginAttempts.php:27
+msgid "Login Attempts"
 msgstr ""
 
-#: classes/Views/Dashboard.php:206
+#: classes/Views/Dashboard.php:284
+#: classes/Views/Widgets/LoginAttempts.php:58
 msgid "from one IP address"
 msgstr ""
 
-#: classes/Views/Dashboard.php:208
+#: classes/Views/Dashboard.php:286
+#: classes/Views/Widgets/LoginAttempts.php:60
 #, php-format
 msgid "%d IP addresses"
 msgstr ""
 
-#: classes/Views/Dashboard.php:215
+#: classes/Views/Dashboard.php:293
+#: classes/Views/Widgets/LoginAttempts.php:67
 #, php-format
-msgid "  within %d days from"
+msgid "within %d days from"
 msgstr ""
 
-#: classes/Views/Dashboard.php:223 classes/Views/Info.php:158
+#: classes/Views/Dashboard.php:301
+#: classes/Views/Info.php:166
 msgid "Logo"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:31 classes/Views/Info.php:154
+#: classes/Views/Diagnosis.php:32
 msgid "System diagnosis"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:52 classes/Views/Info.php:297
+#: classes/Views/Diagnosis.php:55
+#: classes/Views/Info.php:305
 msgid "License status"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:57 classes/Views/Extensions.php:41
-#: classes/Views/Settings.php:497
+#: classes/Views/Diagnosis.php:61
+#: classes/Views/Extensions.php:41
+#: classes/Views/Settings.php:577
 msgid "Status"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:58 classes/Views/Info.php:301
-#: classes/Views/Settings.php:498
+#: classes/Views/Diagnosis.php:62
+#: classes/Views/Info.php:309
+#: classes/Views/Settings.php:578
 msgid "Installation type"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:59 classes/Views/Diagnosis.php:344
-#: classes/Views/Settings.php:499 classes/Views/Settings.php:715
+#: classes/Views/Diagnosis.php:63
+#: classes/Views/Diagnosis.php:432
+#: classes/Views/Settings.php:579
+#: classes/Views/Settings.php:795
 msgid "Expired"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:60 classes/Views/Settings.php:500
+#: classes/Views/Diagnosis.php:64
+#: classes/Views/Settings.php:580
 msgid "Valid from"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:61 classes/Views/Settings.php:501
+#: classes/Views/Diagnosis.php:65
+#: classes/Views/Settings.php:581
 msgid "Expires on"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:69 classes/Views/Layouts/EventOutline.php:48
+#: classes/Views/Diagnosis.php:73
+#: classes/Views/Layouts/EventOutline.php:48
 msgid "Site"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:73
+#: classes/Views/Diagnosis.php:77
 msgid "Operating system"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:81
+#: classes/Views/Diagnosis.php:85
 msgid "Database prefix"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:85
+#: classes/Views/Diagnosis.php:89
 msgid "Database collation"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:91 classes/Views/Info.php:312
+#: classes/Views/Diagnosis.php:95
+#: classes/Views/Info.php:320
 msgid "WordPress version"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:95 classes/Views/Info.php:308
+#: classes/Views/Diagnosis.php:99
+#: classes/Views/Info.php:316
 msgid "PHP version"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:99
+#: classes/Views/Diagnosis.php:103
 msgid "PHP max. execution time"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:103
+#: classes/Views/Diagnosis.php:107
 msgid "PHP memory limit"
-msgstr ""
-
-#: classes/Views/Diagnosis.php:108
-msgid "OK"
 msgstr ""
 
 #: classes/Views/Diagnosis.php:111
 msgid "PHP disabled functions"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:124 classes/Views/Layouts/SettingEvent.php:56
+#: classes/Views/Diagnosis.php:124
+#: classes/Views/Layouts/SettingEvent.php:56
 msgid "Timezone"
 msgstr ""
 
@@ -1705,55 +2404,96 @@ msgstr ""
 msgid "Log file"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:142
+#: classes/Views/Diagnosis.php:143
 msgid "Download log"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:146
+#: classes/Views/Diagnosis.php:148
+msgid "Preview log file"
+msgstr ""
+
+#: classes/Views/Diagnosis.php:149
 msgid "Delete log file"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:151
+#: classes/Views/Diagnosis.php:154
 msgid "Queue"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:156
+#: classes/Views/Diagnosis.php:159
 msgid "Process queue"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:168
+#: classes/Views/Diagnosis.php:169
+msgid "#Events (total)"
+msgstr ""
+
+#: classes/Views/Diagnosis.php:170
+msgid "Top 5 event types"
+msgstr ""
+
+#: classes/Views/Diagnosis.php:179
+msgid "#Events (one day)"
+msgstr ""
+
+#: classes/Views/Diagnosis.php:180
+msgid "#Events (7 days)"
+msgstr ""
+
+#: classes/Views/Diagnosis.php:193
 msgid "Total"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:172 classes/Views/Diagnosis.php:204
-#: classes/Views/Diagnosis.php:341
+#: classes/Views/Diagnosis.php:197
+#: classes/Views/Diagnosis.php:243
+#: classes/Views/Diagnosis.php:429
 #: classes/Views/Layouts/NotificationOutline.php:44
 #: classes/Views/Layouts/WADAEvent.php:107
 #: classes/Views/Layouts/WADANotificationOutline.php:44
-#: classes/Views/NotificationWizard.php:203
-#: classes/Views/NotificationWizard.php:204
-#: classes/Views/NotificationWizard.php:415
-#: classes/Views/NotificationWizard.php:416 classes/Views/Notifications.php:36
-#: classes/Views/Sensor.php:80 classes/Views/Sensors.php:32
-#: classes/Views/Settings.php:712
+#: classes/Views/Notifications.php:36
+#: classes/Views/NotificationWizard.php:214
+#: classes/Views/NotificationWizard.php:215
+#: classes/Views/NotificationWizard.php:470
+#: classes/Views/NotificationWizard.php:471
+#: classes/Views/Sensor.php:85
+#: classes/Views/Sensors.php:32
+#: classes/Views/Settings.php:792
 msgid "Active"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:176
+#: classes/Views/Diagnosis.php:201
 msgid "Inactive"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:182
+#: classes/Views/Diagnosis.php:207
 msgid "Discover & install sensors"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:198 classes/Views/Extensions.php:21
-#: classes/Views/Extensions.php:24 classes/Views/Settings.php:198
-#: classes/Views/Settings.php:272
-msgid "Extensions"
+#: classes/Views/Diagnosis.php:213
+msgid "Miscellaneous"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:202 classes/Views/Events.php:48
+#: classes/Views/Diagnosis.php:242
+#: classes/Views/Extensions.php:38
+#: classes/Views/Info.php:213
+#: classes/Views/Layouts/NotificationOutline.php:40
+#: classes/Views/Layouts/TermOutline.php:69
+#: classes/Views/Layouts/UserOutline.php:47
+#: classes/Views/Layouts/UserOverview.php:59
+#: classes/Views/Layouts/WADAEvent.php:94
+#: classes/Views/Layouts/WADANotificationOutline.php:40
+#: classes/Views/Notifications.php:35
+#: classes/Views/Sensors.php:31
+#: classes/Views/Users.php:36
+msgid "Name"
+msgstr ""
+
+#: classes/Views/Diagnosis.php:244
+msgid "Folder"
+msgstr ""
+
+#: classes/Views/Diagnosis.php:245
+#: classes/Views/Events.php:48
 #: classes/Views/Layouts/CommentOutline.php:48
 #: classes/Views/Layouts/CommentOutline.php:72
 #: classes/Views/Layouts/EventOutline.php:36
@@ -1768,96 +2508,93 @@ msgstr ""
 #: classes/Views/Layouts/UserOverview.php:134
 #: classes/Views/Layouts/WADANotificationOutline.php:36
 #: classes/Views/Layouts/WADANotificationOutline.php:56
-#: classes/Views/NotificationLog.php:63 classes/Views/NotificationQueue.php:64
-#: classes/Views/Notifications.php:41 classes/Views/Sensors.php:36
+#: classes/Views/NotificationLog.php:63
+#: classes/Views/NotificationQueue.php:64
+#: classes/Views/Notifications.php:41
+#: classes/Views/Sensors.php:36
 #: classes/Views/Users.php:42
 msgid "ID"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:203 classes/Views/Extensions.php:38
-#: classes/Views/Info.php:205 classes/Views/Layouts/NotificationOutline.php:40
-#: classes/Views/Layouts/TermOutline.php:69
-#: classes/Views/Layouts/UserOutline.php:47
-#: classes/Views/Layouts/UserOverview.php:59
-#: classes/Views/Layouts/WADAEvent.php:94
-#: classes/Views/Layouts/WADANotificationOutline.php:40
-#: classes/Views/Notifications.php:35 classes/Views/Sensors.php:31
-#: classes/Views/Users.php:36
-msgid "Name"
-msgstr ""
-
-#: classes/Views/Diagnosis.php:205
-msgid "Folder"
-msgstr ""
-
-#: classes/Views/Diagnosis.php:260
+#: classes/Views/Diagnosis.php:301
 msgid "Are you sure you want to delete the log file contents?"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:348 classes/Views/Settings.php:719
+#: classes/Views/Diagnosis.php:436
+#: classes/Views/Settings.php:799
 msgid "Invalid"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:376 classes/Views/Settings.php:747
+#: classes/Views/Diagnosis.php:464
+#: classes/Views/Settings.php:827
 msgid "Test system"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:378 classes/Views/Diagnosis.php:384
-#: classes/Views/Settings.php:749 classes/Views/Settings.php:755
+#: classes/Views/Diagnosis.php:466
+#: classes/Views/Diagnosis.php:472
+#: classes/Views/Settings.php:829
+#: classes/Views/Settings.php:835
 msgid "Production system"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:442
+#: classes/Views/Diagnosis.php:561
 msgid "Deleted log file"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:445
+#: classes/Views/Diagnosis.php:564
 msgid "Failed to delete log file"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:489
+#: classes/Views/Diagnosis.php:693
 #, php-format
 msgid "%d sensors added"
 msgstr ""
 
-#: classes/Views/Diagnosis.php:491
+#: classes/Views/Diagnosis.php:695
 msgid "No sensors added"
 msgstr ""
 
-#: classes/Views/EventDetails.php:19 classes/Views/Events.php:22
+#: classes/Views/EventDetails.php:19
+#: classes/Views/Events.php:22
 msgid "Event Log"
 msgstr ""
 
-#: classes/Views/EventDetails.php:52 classes/Views/UserDetails.php:60
+#: classes/Views/EventDetails.php:74
+#: classes/Views/UserDetails.php:60
 msgid "General data"
 msgstr ""
 
-#: classes/Views/EventDetails.php:65
+#: classes/Views/EventDetails.php:87
 msgid "Integrity"
 msgstr ""
 
-#: classes/Views/EventDetails.php:78
+#: classes/Views/EventDetails.php:100
 msgid "Header hash"
 msgstr ""
 
-#: classes/Views/EventDetails.php:82
+#: classes/Views/EventDetails.php:104
 msgid "Full hash"
 msgstr ""
 
-#: classes/Views/EventDetails.php:89 classes/Views/Events.php:46
-#: classes/Views/Settings.php:200 classes/Views/Settings.php:442
+#: classes/Views/EventDetails.php:111
+#: classes/Views/Events.php:46
+#: classes/Views/Settings.php:206
+#: classes/Views/Settings.php:462
 msgid "Replication"
 msgstr ""
 
-#: classes/Views/EventDetails.php:94 classes/Views/Events.php:106
+#: classes/Views/EventDetails.php:116
+#: classes/Views/Events.php:106
 msgid "Failed"
 msgstr ""
 
-#: classes/Views/EventDetails.php:97 classes/Views/Events.php:109
+#: classes/Views/EventDetails.php:119
+#: classes/Views/Events.php:109
 msgid "Pending"
 msgstr ""
 
-#: classes/Views/EventDetails.php:100 classes/Views/Events.php:112
+#: classes/Views/EventDetails.php:122
+#: classes/Views/Events.php:112
 msgid "Done"
 msgstr ""
 
@@ -1869,74 +2606,47 @@ msgstr ""
 msgid "Event Type"
 msgstr ""
 
-#: classes/Views/Events.php:51 classes/Views/Logins.php:45
-#: classes/Views/Notifications.php:45 classes/Views/Sensors.php:40
+#: classes/Views/Events.php:51
+#: classes/Views/Logins.php:45
+#: classes/Views/Notifications.php:45
+#: classes/Views/Sensors.php:40
 #: classes/Views/Users.php:46
 msgid "Search result"
 msgstr ""
 
-#: classes/Views/Events.php:161 classes/Views/Events.php:386
+#: classes/Views/Events.php:161
+#: classes/Views/Events.php:386
 msgid "All event types"
 msgstr ""
 
-#: classes/Views/Events.php:192 classes/Views/Logins.php:141
+#: classes/Views/Events.php:192
+#: classes/Views/Logins.php:144
 #: classes/Views/Users.php:250
 #, php-format
 msgid "Current selection (%s)"
 msgstr ""
 
-#: classes/Views/Events.php:192 classes/Views/Logins.php:141
+#: classes/Views/Events.php:192
+#: classes/Views/Logins.php:144
 #: classes/Views/Users.php:250
 #, php-format
 msgid "all <span class=\"csv-nr-items\">%d</span> entries"
 msgstr ""
 
-#: classes/Views/Events.php:193 classes/Views/Events.php:194
+#: classes/Views/Events.php:193
+#: classes/Views/Events.php:194
 #: classes/Views/Events.php:195
 #, php-format
 msgid "Current selection, only last %d days"
 msgstr ""
 
-#: classes/Views/Events.php:207
-msgid "All severity levels"
-msgstr ""
-
-#: classes/Views/ExtensionAction.php:46 classes/Views/Extensions.php:23
+#: classes/Views/ExtensionAction.php:46
+#: classes/Views/Extensions.php:23
 msgid "Extension"
 msgstr ""
 
 #: classes/Views/ExtensionAction.php:46
 msgid "Installation"
-msgstr ""
-
-#: classes/Views/ExtensionAction.php:81
-#, php-format
-msgid "Plugin %s could not be uninstalled"
-msgstr ""
-
-#: classes/Views/ExtensionAction.php:83
-#, php-format
-msgid "Plugin %s uninstalled"
-msgstr ""
-
-#: classes/Views/ExtensionAction.php:90
-#, php-format
-msgid "Plugin %s activated"
-msgstr ""
-
-#: classes/Views/ExtensionAction.php:92
-#, php-format
-msgid "Plugin %s could not be activated"
-msgstr ""
-
-#: classes/Views/ExtensionAction.php:99
-#, php-format
-msgid "Plugin %s could not be deactivated"
-msgstr ""
-
-#: classes/Views/ExtensionAction.php:101
-#, php-format
-msgid "Plugin %s deactivated"
 msgstr ""
 
 #: classes/Views/ExtensionAction.php:105
@@ -2051,11 +2761,13 @@ msgstr ""
 msgid "Install"
 msgstr ""
 
-#: classes/Views/Extensions.php:165 classes/Views/Settings.php:491
+#: classes/Views/Extensions.php:165
+#: classes/Views/Settings.php:571
 msgid "Deactivate"
 msgstr ""
 
-#: classes/Views/Extensions.php:167 classes/Views/Settings.php:490
+#: classes/Views/Extensions.php:167
+#: classes/Views/Settings.php:570
 msgid "Activate"
 msgstr ""
 
@@ -2063,17 +2775,15 @@ msgstr ""
 msgid "Uninstall"
 msgstr ""
 
-#: classes/Views/Extensions.php:340
+#: classes/Views/Extensions.php:367
 msgid "Is your favourite plugin missing?"
 msgstr ""
 
-#: classes/Views/Extensions.php:341 classes/Views/Extensions.php:350
-#: classes/Views/Sensors.php:276 classes/Views/Sensors.php:285
+#: classes/Views/Extensions.php:368
+#: classes/Views/Extensions.php:381
+#: classes/Views/Sensors.php:259
+#: classes/Views/Sensors.php:268
 msgid "Let us know!"
-msgstr ""
-
-#: classes/Views/Extensions.php:350
-msgid "Do you think we should add that plugin?"
 msgstr ""
 
 #: classes/Views/Info.php:45
@@ -2084,7 +2794,8 @@ msgstr ""
 msgid "I want to join the beta testers!"
 msgstr ""
 
-#: classes/Views/Info.php:48 classes/Views/Info.php:53
+#: classes/Views/Info.php:48
+#: classes/Views/Info.php:53
 #: classes/Views/Info.php:58
 msgid "Thanks,"
 msgstr ""
@@ -2097,7 +2808,8 @@ msgstr ""
 msgid "Is the following already in the list of planned sensors?"
 msgstr ""
 
-#: classes/Views/Info.php:52 classes/Views/Info.php:57
+#: classes/Views/Info.php:52
+#: classes/Views/Info.php:57
 msgid "add your description here"
 msgstr ""
 
@@ -2133,7 +2845,8 @@ msgstr ""
 msgid "There was a problem sending out the email"
 msgstr ""
 
-#: classes/Views/Info.php:147 classes/Views/Info.php:165
+#: classes/Views/Info.php:147
+#: classes/Views/Info.php:173
 msgid "Documentation"
 msgstr ""
 
@@ -2141,68 +2854,51 @@ msgstr ""
 msgid "Support"
 msgstr ""
 
-#: classes/Views/Info.php:155
+#: classes/Views/Info.php:156
 msgid "Open the system diagnosis"
 msgstr ""
 
-#: classes/Views/Info.php:166
-msgid "Find the documentation at our website"
-msgstr ""
-
-#: classes/Views/Info.php:174
-msgid "Get support"
-msgstr ""
-
-#: classes/Views/Info.php:175
+#: classes/Views/Info.php:183
 msgid "Join our beta testers"
 msgstr ""
 
-#: classes/Views/Info.php:176
+#: classes/Views/Info.php:184
 msgid "Have an idea for a new sensor?"
 msgstr ""
 
-#: classes/Views/Info.php:180
+#: classes/Views/Info.php:188
 msgid "Send message"
 msgstr ""
 
-#: classes/Views/Info.php:185
+#: classes/Views/Info.php:193
 msgid "Be among the first to know when our notification system is ready!"
 msgstr ""
 
-#: classes/Views/Info.php:188
+#: classes/Views/Info.php:196
 msgid "Be among the first to know about our upcoming features"
 msgstr ""
 
-#: classes/Views/Info.php:195
-msgid ""
-"Please add a good description in the message so that we know what you are "
-"looking for!"
+#: classes/Views/Info.php:203
+msgid "Please add a good description in the message so that we know what you are looking for!"
 msgstr ""
 
-#: classes/Views/Info.php:209 classes/Views/Layouts/UserOutline.php:51
-#: classes/Views/Layouts/UserOverview.php:67
-msgid "Email"
-msgstr ""
-
-#: classes/Views/Info.php:215
+#: classes/Views/Info.php:223
 msgid "Subject"
 msgstr ""
 
-#: classes/Views/Info.php:221
+#: classes/Views/Info.php:229
 msgid "Message"
 msgstr ""
 
-#: classes/Views/Info.php:239
-msgid ""
-"If activated, the following information will be automatically inserted into "
-"your message to us"
+#: classes/Views/Info.php:247
+msgid "If activated, the following information will be automatically inserted into your message to us"
 msgstr ""
 
-#: classes/Views/Info.php:242
+#: classes/Views/Info.php:250
 msgid "Include site URL"
 msgstr ""
 
-#: classes/Views/Info.php:243
+#: classes/Views/Info.php:251
 msgid "Include site details"
 msgstr ""
 
@@ -2246,6 +2942,7 @@ msgid "User details not stored (user not logged in)"
 msgstr ""
 
 #: classes/Views/Layouts/CommentEvent.php:17
+#: classes/Views/Layouts/FileEvent.php:17
 #: classes/Views/Layouts/TermEvent.php:18
 #, php-format
 msgid "%s ID %d"
@@ -2262,11 +2959,12 @@ msgstr ""
 #: classes/Views/Layouts/CommentEvent.php:43
 #: classes/Views/Layouts/CommentEvent.php:46
 #: classes/Views/Layouts/CommentOutline.php:60
-#: classes/Views/Layouts/EventDetailsBase.php:315 classes/Views/Sensors.php:222
+#: classes/Views/Layouts/EventDetailsBase.php:433
 msgid "Comment"
 msgstr ""
 
 #: classes/Views/Layouts/CommentEvent.php:19
+#: classes/Views/Layouts/FileEvent.php:19
 #: classes/Views/Layouts/TermEvent.php:20
 #, php-format
 msgid "%s event"
@@ -2274,7 +2972,7 @@ msgstr ""
 
 #: classes/Views/Layouts/CommentEvent.php:25
 #: classes/Views/Layouts/MediaEvent.php:34
-#: classes/Views/Layouts/PostEvent.php:44
+#: classes/Views/Layouts/PostEvent.php:74
 #: classes/Views/Layouts/TermEvent.php:28
 #, php-format
 msgid "%s ID %d was created"
@@ -2282,7 +2980,7 @@ msgstr ""
 
 #: classes/Views/Layouts/CommentEvent.php:28
 #: classes/Views/Layouts/MediaEvent.php:37
-#: classes/Views/Layouts/PostEvent.php:47
+#: classes/Views/Layouts/PostEvent.php:77
 #: classes/Views/Layouts/TermEvent.php:33
 #, php-format
 msgid "%s ID %d was updated"
@@ -2290,14 +2988,14 @@ msgstr ""
 
 #: classes/Views/Layouts/CommentEvent.php:31
 #: classes/Views/Layouts/MediaEvent.php:40
-#: classes/Views/Layouts/PostEvent.php:50
+#: classes/Views/Layouts/PostEvent.php:80
 #: classes/Views/Layouts/TermEvent.php:38
 #, php-format
 msgid "%s ID %d was deleted"
 msgstr ""
 
 #: classes/Views/Layouts/CommentEvent.php:34
-#: classes/Views/Layouts/PostEvent.php:53
+#: classes/Views/Layouts/PostEvent.php:83
 #, php-format
 msgid "%s ID %d was trashed"
 msgstr ""
@@ -2365,67 +3063,84 @@ msgstr ""
 msgid "Update failed"
 msgstr ""
 
-#: classes/Views/Layouts/EventDetailsBase.php:112
+#: classes/Views/Layouts/EventDetailsBase.php:174
 msgid "(deleted)"
 msgstr ""
 
-#: classes/Views/Layouts/EventDetailsBase.php:174
-#: classes/Views/Layouts/PostEvent.php:104
+#: classes/Views/Layouts/EventDetailsBase.php:258
+msgid "Show current and prior values separately"
+msgstr ""
+
+#: classes/Views/Layouts/EventDetailsBase.php:259
+msgid "Highlight the differences"
+msgstr ""
+
+#: classes/Views/Layouts/EventDetailsBase.php:260
+msgid "Show identical values"
+msgstr ""
+
+#: classes/Views/Layouts/EventDetailsBase.php:261
+msgid "Hide identical values"
+msgstr ""
+
+#: classes/Views/Layouts/EventDetailsBase.php:295
+#: classes/Views/Layouts/PostEvent.php:136
 #: classes/Views/Layouts/WADAEvent.php:256
 msgid "Field"
 msgstr ""
 
-#: classes/Views/Layouts/EventDetailsBase.php:176
+#: classes/Views/Layouts/EventDetailsBase.php:299
 #: classes/Views/Layouts/WADAEvent.php:251
 msgid "Value"
 msgstr ""
 
-#: classes/Views/Layouts/EventDetailsBase.php:178
+#: classes/Views/Layouts/EventDetailsBase.php:301
 #: classes/Views/Layouts/WADAEvent.php:47
 #: classes/Views/Layouts/WADAEvent.php:251
 msgid "New value"
 msgstr ""
 
-#: classes/Views/Layouts/EventDetailsBase.php:179
+#: classes/Views/Layouts/EventDetailsBase.php:302
 #: classes/Views/Layouts/WADAEvent.php:48
 #: classes/Views/Layouts/WADAEvent.php:259
 msgid "Prior value"
 msgstr ""
 
-#: classes/Views/Layouts/EventDetailsBase.php:236
+#: classes/Views/Layouts/EventDetailsBase.php:354
 msgid "Default event title"
 msgstr ""
 
-#: classes/Views/Layouts/EventDetailsBase.php:318
+#: classes/Views/Layouts/EventDetailsBase.php:436
 msgid "User subject"
 msgstr ""
 
-#: classes/Views/Layouts/EventDetailsBase.php:323
+#: classes/Views/Layouts/EventDetailsBase.php:441
 msgid "Media subject"
 msgstr ""
 
-#: classes/Views/Layouts/EventDetailsBase.php:327
+#: classes/Views/Layouts/EventDetailsBase.php:445
 msgid "Post subject"
 msgstr ""
 
-#: classes/Views/Layouts/EventDetailsBase.php:335
-#: classes/Views/NotificationWizard.php:47 classes/Views/Notifications.php:22
+#: classes/Views/Layouts/EventDetailsBase.php:453
+#: classes/Views/Notifications.php:22
 msgid "Notification"
 msgstr ""
 
-#: classes/Views/Layouts/EventDetailsBase.php:342
+#: classes/Views/Layouts/EventDetailsBase.php:460
 msgid "Object data"
 msgstr ""
 
 #: classes/Views/Layouts/EventNotifications.php:34
 #: classes/Views/Layouts/WADAEvent.php:92
-#: classes/Views/NotificationWizard.php:199
-#: classes/Views/NotificationWizard.php:411
+#: classes/Views/NotificationWizard.php:210
+#: classes/Views/NotificationWizard.php:466
 msgid "Notification name"
 msgstr ""
 
 #: classes/Views/Layouts/EventNotifications.php:35
-#: classes/Views/NotificationLog.php:28 classes/Views/NotificationLog.php:154
+#: classes/Views/NotificationLog.php:28
+#: classes/Views/NotificationLog.php:159
 #: classes/Views/NotificationQueue.php:204
 msgid "Notification log"
 msgstr ""
@@ -2468,7 +3183,8 @@ msgstr ""
 msgid "Open sensor settings"
 msgstr ""
 
-#: classes/Views/Layouts/EventOutline.php:68 classes/Views/Logins.php:34
+#: classes/Views/Layouts/EventOutline.php:68
+#: classes/Views/Logins.php:34
 msgid "IP address"
 msgstr ""
 
@@ -2491,6 +3207,16 @@ msgstr ""
 
 #: classes/Views/Layouts/EventsList.php:81
 msgid "No events"
+msgstr ""
+
+#: classes/Views/Layouts/FileEvent.php:30
+#, php-format
+msgid "Theme file %s edited"
+msgstr ""
+
+#: classes/Views/Layouts/FileEvent.php:33
+#, php-format
+msgid "Plugin file %s edited"
 msgstr ""
 
 #: classes/Views/Layouts/MediaEvent.php:17
@@ -2614,43 +3340,83 @@ msgstr ""
 msgid "Page"
 msgstr ""
 
+#: classes/Views/Layouts/PostEvent.php:47
+#, php-format
+msgid "%s \"%s\" (ID %d) was created"
+msgstr ""
+
+#: classes/Views/Layouts/PostEvent.php:50
+#, php-format
+msgid "%s \"%s\" (ID %d) was updated"
+msgstr ""
+
+#: classes/Views/Layouts/PostEvent.php:53
+#, php-format
+msgid "%s \"%s\" (ID %d) was deleted"
+msgstr ""
+
 #: classes/Views/Layouts/PostEvent.php:56
 #, php-format
-msgid "%s ID %d was published"
+msgid "%s \"%s\" (ID %d) was trashed"
 msgstr ""
 
 #: classes/Views/Layouts/PostEvent.php:59
 #, php-format
-msgid "%s ID %d was unpublished"
+msgid "%s \"%s\" (ID %d) was published"
 msgstr ""
 
 #: classes/Views/Layouts/PostEvent.php:62
 #, php-format
-msgid "%s ID %d category assignments updated"
+msgid "%s \"%s\" (ID %d) was unpublished"
 msgstr ""
 
 #: classes/Views/Layouts/PostEvent.php:65
 #, php-format
-msgid "%s ID %d tag assignments updated"
+msgid "%s \"%s\" (ID %d) category assignments updated"
 msgstr ""
 
-#: classes/Views/Layouts/PostEvent.php:85
-msgid "Category added"
+#: classes/Views/Layouts/PostEvent.php:68
+#, php-format
+msgid "%s \"%s\" (ID %d) tag assignments updated"
 msgstr ""
 
-#: classes/Views/Layouts/PostEvent.php:87
-msgid "Category removed"
+#: classes/Views/Layouts/PostEvent.php:86
+#, php-format
+msgid "%s ID %d was published"
+msgstr ""
+
+#: classes/Views/Layouts/PostEvent.php:89
+#, php-format
+msgid "%s ID %d was unpublished"
 msgstr ""
 
 #: classes/Views/Layouts/PostEvent.php:92
+#, php-format
+msgid "%s ID %d category assignments updated"
+msgstr ""
+
+#: classes/Views/Layouts/PostEvent.php:95
+#, php-format
+msgid "%s ID %d tag assignments updated"
+msgstr ""
+
+#: classes/Views/Layouts/PostEvent.php:117
+msgid "Category added"
+msgstr ""
+
+#: classes/Views/Layouts/PostEvent.php:119
+msgid "Category removed"
+msgstr ""
+
+#: classes/Views/Layouts/PostEvent.php:124
 msgid "Tag added"
 msgstr ""
 
-#: classes/Views/Layouts/PostEvent.php:94
+#: classes/Views/Layouts/PostEvent.php:126
 msgid "Tag removed"
 msgstr ""
 
-#: classes/Views/Layouts/PostEvent.php:118
+#: classes/Views/Layouts/PostEvent.php:150
 #: classes/Views/Layouts/WADAEvent.php:261
 msgid "Description / Explanation"
 msgstr ""
@@ -2816,9 +3582,7 @@ msgid "Attempt to notify any blogs linked to from the post"
 msgstr ""
 
 #: classes/Views/Layouts/SettingEvent.php:83
-msgid ""
-"Allow link notifications from other blogs (pingbacks and trackbacks) on new "
-"posts"
+msgid "Allow link notifications from other blogs (pingbacks and trackbacks) on new posts"
 msgstr ""
 
 #: classes/Views/Layouts/SettingEvent.php:84
@@ -2842,9 +3606,7 @@ msgid "Automatically close comments on posts older than days"
 msgstr ""
 
 #: classes/Views/Layouts/SettingEvent.php:89
-msgid ""
-"Show comments cookies opt-in checkbox, allowing comment author cookies to be "
-"set"
+msgid "Show comments cookies opt-in checkbox, allowing comment author cookies to be set"
 msgstr ""
 
 #: classes/Views/Layouts/SettingEvent.php:90
@@ -3053,63 +3815,122 @@ msgstr ""
 msgid "User event"
 msgstr ""
 
-#: classes/Views/Layouts/UserEvent.php:26
+#: classes/Views/Layouts/UserEvent.php:31
 #, php-format
-msgid "User ID %d registered"
+msgid "User %s (ID %d) registered"
 msgstr ""
 
-#: classes/Views/Layouts/UserEvent.php:28
+#: classes/Views/Layouts/UserEvent.php:33
 #, php-format
-msgid "User ID %d was created by user ID %d"
+msgid "User %s (ID %d) was created by user ID %d"
 msgstr ""
 
-#: classes/Views/Layouts/UserEvent.php:32
+#: classes/Views/Layouts/UserEvent.php:37
 #, php-format
-msgid "User ID %d logged in"
+msgid "User %s (ID %d) logged in"
 msgstr ""
 
-#: classes/Views/Layouts/UserEvent.php:35
+#: classes/Views/Layouts/UserEvent.php:40
+#: classes/Views/Layouts/UserEvent.php:78
 #, php-format
 msgid "User failed to login: %s"
 msgstr ""
 
-#: classes/Views/Layouts/UserEvent.php:38
+#: classes/Views/Layouts/UserEvent.php:43
 #, php-format
-msgid "User ID %d logged out"
+msgid "User %s (ID %d) logged out"
 msgstr ""
 
-#: classes/Views/Layouts/UserEvent.php:41
+#: classes/Views/Layouts/UserEvent.php:46
 #, php-format
-msgid "User ID %d was updated"
+msgid "User %s (ID %d) was updated"
 msgstr ""
 
-#: classes/Views/Layouts/UserEvent.php:44
+#: classes/Views/Layouts/UserEvent.php:49
 #, php-format
-msgid "Password reset for user ID %d"
+msgid "Password reset for user %s (ID %d)"
 msgstr ""
 
-#: classes/Views/Layouts/UserEvent.php:47
+#: classes/Views/Layouts/UserEvent.php:52
 #, php-format
-msgid "User ID %d was deleted"
+msgid "Application password created for user %s (ID %d)"
 msgstr ""
 
-#: classes/Views/Layouts/UserEvent.php:50
+#: classes/Views/Layouts/UserEvent.php:55
+#, php-format
+msgid "Application password revoked from user %s (ID %d)"
+msgstr ""
+
+#: classes/Views/Layouts/UserEvent.php:58
+#, php-format
+msgid "User %s (ID %d) was deleted"
+msgstr ""
+
+#: classes/Views/Layouts/UserEvent.php:61
+#: classes/Views/Layouts/UserEvent.php:99
 #, php-format
 msgid "User ID %d was reassigned to ID %d"
 msgstr ""
 
+#: classes/Views/Layouts/UserEvent.php:69
+#, php-format
+msgid "User ID %d registered"
+msgstr ""
+
+#: classes/Views/Layouts/UserEvent.php:71
+#, php-format
+msgid "User ID %d was created by user ID %d"
+msgstr ""
+
+#: classes/Views/Layouts/UserEvent.php:75
+#, php-format
+msgid "User ID %d logged in"
+msgstr ""
+
+#: classes/Views/Layouts/UserEvent.php:81
+#, php-format
+msgid "User ID %d logged out"
+msgstr ""
+
+#: classes/Views/Layouts/UserEvent.php:84
+#, php-format
+msgid "User ID %d was updated"
+msgstr ""
+
+#: classes/Views/Layouts/UserEvent.php:87
+#, php-format
+msgid "Password reset for user ID %d"
+msgstr ""
+
+#: classes/Views/Layouts/UserEvent.php:90
+#, php-format
+msgid "Application password created for user ID %d"
+msgstr ""
+
+#: classes/Views/Layouts/UserEvent.php:93
+#, php-format
+msgid "Application password revoked from user ID %d"
+msgstr ""
+
+#: classes/Views/Layouts/UserEvent.php:96
+#, php-format
+msgid "User ID %d was deleted"
+msgstr ""
+
 #: classes/Views/Layouts/UserOutline.php:43
-#: classes/Views/Layouts/UserOverview.php:63 classes/Views/Users.php:35
+#: classes/Views/Layouts/UserOverview.php:63
+#: classes/Views/Users.php:35
 msgid "Username"
 msgstr ""
 
 #: classes/Views/Layouts/UserOutline.php:55
-#: classes/Views/Layouts/UserOverview.php:107 classes/Views/Users.php:41
+#: classes/Views/Layouts/UserOverview.php:107
+#: classes/Views/Users.php:41
 msgid "Registered at"
 msgstr ""
 
 #: classes/Views/Layouts/UserOutline.php:59
-#: classes/Views/NotificationWizard.php:439
+#: classes/Views/NotificationWizard.php:494
 msgid "User roles"
 msgstr ""
 
@@ -3122,16 +3943,12 @@ msgstr ""
 msgid "Never"
 msgstr ""
 
-#: classes/Views/Layouts/UserOverview.php:34
-#, php-format
-msgid "tracked since: %s"
-msgstr ""
-
 #: classes/Views/Layouts/UserOverview.php:75
 msgid "Edit user"
 msgstr ""
 
-#: classes/Views/Layouts/UserOverview.php:82 classes/Views/Users.php:39
+#: classes/Views/Layouts/UserOverview.php:82
+#: classes/Views/Users.php:39
 msgid "Last seen"
 msgstr ""
 
@@ -3318,7 +4135,8 @@ msgstr ""
 msgid "Last attempt"
 msgstr ""
 
-#: classes/Views/Logins.php:86 classes/Views/Logins.php:91
+#: classes/Views/Logins.php:86
+#: classes/Views/Logins.php:91
 #, php-format
 msgid "%.0f%%"
 msgstr ""
@@ -3340,40 +4158,53 @@ msgid "IP addresses from which login attempts were started"
 msgstr ""
 
 #: classes/Views/Logins.php:122
-msgid "Data is on a rolling 90 day period"
+msgid "How many login attempts were successful"
 msgstr ""
 
-#: classes/Views/Logins.php:125
-msgid ""
-"Repeated login attempts are a sign of automated (brute-force) attacks "
-"against your site."
+#: classes/Views/Logins.php:123
+msgid "What percentage of login attempts used an existing username"
 msgstr ""
 
-#: classes/Views/Logins.php:126
+#: classes/Views/Logins.php:124
+msgid "Data is on a rolling 90-day period"
+msgstr ""
+
+#: classes/Views/Logins.php:127
+msgid "The data is also collected if you turn off the sensor for logins (to keep your event log free from clutter)"
+msgstr ""
+
+#: classes/Views/Logins.php:128
+msgid "Repeated login attempts are a sign of automated (brute-force) attacks against your site."
+msgstr ""
+
+#: classes/Views/Logins.php:129
 msgid "You may want to use the list to block certain IP addresses."
 msgstr ""
 
-#: classes/Views/Logins.php:154 classes/Views/Users.php:140
+#: classes/Views/Logins.php:157
+#: classes/Views/Users.php:140
 msgid "one week"
 msgstr ""
 
-#: classes/Views/Logins.php:168 classes/Views/Logins.php:187
+#: classes/Views/Logins.php:171
+#: classes/Views/Logins.php:190
 msgid "With successful logins"
 msgstr ""
 
-#: classes/Views/Logins.php:169 classes/Views/Logins.php:190
+#: classes/Views/Logins.php:172
+#: classes/Views/Logins.php:193
 msgid "Without any logins"
 msgstr ""
 
-#: classes/Views/Logins.php:184
+#: classes/Views/Logins.php:187
 msgid "All attempts"
 msgstr ""
 
-#: classes/Views/Logins.php:186
+#: classes/Views/Logins.php:189
 msgid "Only show IP addresses with at least one successful login"
 msgstr ""
 
-#: classes/Views/Logins.php:189
+#: classes/Views/Logins.php:192
 msgid "Only show IP addresses without any successful logins"
 msgstr ""
 
@@ -3385,44 +4216,30 @@ msgstr ""
 msgid "Notification Log"
 msgstr ""
 
-#: classes/Views/NotificationLog.php:42 classes/Views/NotificationQueue.php:42
-#, php-format
-msgid "Event %s – Notification %s"
-msgstr ""
-
-#: classes/Views/NotificationLog.php:49 classes/Views/NotificationQueue.php:49
-#, php-format
-msgid "Notification %s"
-msgstr ""
-
-#: classes/Views/NotificationLog.php:56 classes/Views/NotificationQueue.php:56
-#, php-format
-msgid "Event %s"
-msgstr ""
-
 #: classes/Views/NotificationLog.php:66
+#: classes/Views/NotificationWizard.php:196
 msgid "Recipients"
 msgstr ""
 
-#: classes/Views/NotificationLog.php:117
+#: classes/Views/NotificationLog.php:122
 #: classes/Views/NotificationQueue.php:169
 #, php-format
 msgid "Nothing found for: %s"
 msgstr ""
 
-#: classes/Views/NotificationLog.php:119
+#: classes/Views/NotificationLog.php:124
 msgid "No entries found for filter selection"
 msgstr ""
 
-#: classes/Views/NotificationLog.php:121
+#: classes/Views/NotificationLog.php:126
 msgid "No entries in log"
 msgstr ""
 
-#: classes/Views/NotificationLog.php:207
+#: classes/Views/NotificationLog.php:212
 msgid "All types"
 msgstr ""
 
-#: classes/Views/NotificationLog.php:378
+#: classes/Views/NotificationLog.php:383
 #: classes/Views/NotificationQueue.php:247
 msgid "All events"
 msgstr ""
@@ -3443,7 +4260,8 @@ msgstr ""
 msgid "Channel"
 msgstr ""
 
-#: classes/Views/NotificationQueue.php:66 classes/Views/Users.php:37
+#: classes/Views/NotificationQueue.php:66
+#: classes/Views/Users.php:37
 msgid "Email address"
 msgstr ""
 
@@ -3452,7 +4270,8 @@ msgid "#Attempts"
 msgstr ""
 
 #: classes/Views/NotificationQueue.php:82
-#: classes/Views/NotificationQueue.php:159 classes/Views/Notifications.php:113
+#: classes/Views/NotificationQueue.php:159
+#: classes/Views/Notifications.php:113
 msgid "Delete"
 msgstr ""
 
@@ -3470,140 +4289,6 @@ msgstr ""
 
 #: classes/Views/NotificationQueue.php:377
 msgid "Are you sure you want to delete the selected entries?"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:20
-msgid "Add notification"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:24
-msgid "Edit notification"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:139
-msgid "Notification saved"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:147
-msgid "There was a problem saving the notification"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:173
-#: classes/Views/NotificationWizard.php:426
-msgid "Trigger type"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:179
-msgid "Trigger choice"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:185
-#: classes/Views/NotificationWizard.php:434
-msgid "Email recipients"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:191
-#: classes/Views/NotificationWizard.php:420
-msgid "Summary"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:212
-msgid "Send notifications for:"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:219
-msgid "All events of a severity level"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:227
-msgid "Specific events"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:239
-msgid "The following triggers the notification:"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:244
-msgid "Select one or multiple severity levels"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:265
-msgid "Select one or multiple event sensors"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:298
-msgid "Send email notification to:"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:308
-msgid "WordPress user role"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:313
-msgid "Select one or multiple WordPress user roles"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:338
-msgid "#users in scope with the current selection:"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:348
-msgid "Individual WordPress users"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:353
-msgid "Select one or multiple WordPress users"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:378
-msgid "Other email addresses"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:383
-msgid "Add additional email addresses if needed"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:395
-msgid "Enter or copy/paste (comma-separated) email addresses here"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:436
-msgid "#recipients"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:444
-msgid "WordPress users"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:449
-msgid "Additional recipients"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:455
-msgid "#Total recipients"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:462
-#: classes/Views/NotificationWizard.php:498
-msgid "Save notification"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:488
-msgid "Notification created"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:543
-msgid "Next"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:544
-msgid "Previous"
-msgstr ""
-
-#: classes/Views/NotificationWizard.php:567
-#: classes/Views/NotificationWizard.php:628
-#: classes/Views/NotificationWizard.php:633
-msgid "Please select at least one item"
 msgstr ""
 
 #: classes/Views/Notifications.php:37
@@ -3634,23 +4319,171 @@ msgstr ""
 msgid "A powerful notification system"
 msgstr ""
 
-#: classes/Views/Notifications.php:226
+#: classes/Views/Notifications.php:228
 msgid "get immediately notified about security-relevant activities"
 msgstr ""
 
-#: classes/Views/Notifications.php:227
+#: classes/Views/Notifications.php:229
 msgid "switch on / off notifications for certain sensors and/or certain admins"
 msgstr ""
 
-#: classes/Views/Notifications.php:228
+#: classes/Views/Notifications.php:230
 msgid "choose your preferred channel between email & text messages"
 msgstr ""
 
-#: classes/Views/Notifications.php:257
+#: classes/Views/Notifications.php:259
 msgid "Are you sure you want to delete the notification?"
 msgstr ""
 
-#: classes/Views/Sensor.php:17 classes/Views/Sensor.php:23
+#: classes/Views/NotificationWizard.php:20
+msgid "Add notification"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:24
+msgid "Edit notification"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:150
+msgid "Notification saved"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:158
+msgid "There was a problem saving the notification"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:184
+#: classes/Views/NotificationWizard.php:481
+msgid "Trigger type"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:190
+msgid "Trigger choice"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:202
+#: classes/Views/NotificationWizard.php:475
+msgid "Summary"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:223
+msgid "Send notifications for:"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:230
+msgid "All events of a severity level"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:238
+msgid "Specific events"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:250
+msgid "The following triggers the notification:"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:255
+msgid "Select one or multiple severity levels"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:276
+msgid "Select one or multiple event sensors"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:309
+msgid "Send email notification to:"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:319
+msgid "WordPress user role"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:324
+msgid "Select one or multiple WordPress user roles"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:359
+msgid "Individual WordPress users"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:364
+msgid "Select one or multiple WordPress users"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:389
+msgid "Other email addresses"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:394
+msgid "Add additional email addresses if needed"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:406
+msgid "Enter or copy/paste (comma-separated) email addresses here"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:413
+msgid "Send notification via integration:"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:421
+msgid "Integration not enabled. Please go to the WP Admin Audit settings >> Integrations to set it up."
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:434
+#, php-format
+msgid "Send notification via %s"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:445
+#, php-format
+msgid "Sent to project %s"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:489
+msgid "Email recipients"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:491
+msgid "#recipients"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:499
+msgid "WordPress users"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:504
+msgid "Additional recipients"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:510
+msgid "#Total recipients"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:520
+#: classes/Views/NotificationWizard.php:556
+msgid "Save notification"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:546
+msgid "Notification created"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:601
+msgid "Next"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:602
+msgid "Previous"
+msgstr ""
+
+#: classes/Views/NotificationWizard.php:625
+#: classes/Views/NotificationWizard.php:686
+#: classes/Views/NotificationWizard.php:691
+msgid "Please select at least one item"
+msgstr ""
+
+#: classes/Views/Sensor.php:17
+#: classes/Views/Sensor.php:23
 msgid "Sensor details"
 msgstr ""
 
@@ -3662,19 +4495,17 @@ msgstr ""
 msgid "Something went wrong"
 msgstr ""
 
-#: classes/Views/Sensor.php:60
+#: classes/Views/Sensor.php:65
 #, php-format
 msgid "This sensor is part of the %s extension."
 msgstr ""
 
-#: classes/Views/Sensor.php:63
+#: classes/Views/Sensor.php:68
 #, php-format
-msgid ""
-"The extension \"%s\" is no longer active, therefore the sensor cannot be "
-"activated"
+msgid "The extension \"%s\" is no longer active, therefore the sensor cannot be activated"
 msgstr ""
 
-#: classes/Views/Sensor.php:85
+#: classes/Views/Sensor.php:90
 msgid "Save changes"
 msgstr ""
 
@@ -3688,146 +4519,137 @@ msgstr ""
 
 #: classes/Views/Sensors.php:71
 #, php-format
-msgid ""
-"The extension %s is no longer active, therefore the sensor cannot be "
-"activated"
+msgid "The extension %s is no longer active, therefore the sensor cannot be activated"
 msgstr ""
 
-#: classes/Views/Sensors.php:220
+#: classes/Views/Sensors.php:221
 msgid "All event groups"
 msgstr ""
 
-#: classes/Views/Sensors.php:245
-msgid "WooCommerce Product"
-msgstr ""
-
-#: classes/Views/Sensors.php:275
+#: classes/Views/Sensors.php:258
 msgid "Is an event critical to you missing?"
 msgstr ""
 
-#: classes/Views/Sensors.php:285
-msgid "Do you think we should add that sensor?"
-msgstr ""
-
-#: classes/Views/Settings.php:64
+#: classes/Views/Settings.php:71
 msgid "Settings saved"
 msgstr ""
 
-#: classes/Views/Settings.php:120
+#: classes/Views/Settings.php:127
 msgid "No license key provided"
 msgstr ""
 
-#: classes/Views/Settings.php:196
+#: classes/Views/Settings.php:202
 msgid "General"
 msgstr ""
 
-#: classes/Views/Settings.php:199
+#: classes/Views/Settings.php:205
 msgid "User accounts"
 msgstr ""
 
-#: classes/Views/Settings.php:204 classes/Views/Settings.php:484
+#: classes/Views/Settings.php:211
+#: classes/Views/Settings.php:564
 msgid "License"
 msgstr ""
 
-#: classes/Views/Settings.php:217
-msgid ""
-"You need to upgrade your WP Admin Audit product edition to get a higher or "
-"unlimited retention period"
+#: classes/Views/Settings.php:225
+msgid "You need to upgrade your WP Admin Audit product edition to get a higher or unlimited retention period"
 msgstr ""
 
-#: classes/Views/Settings.php:217
+#: classes/Views/Settings.php:225
 msgid "Maximum"
 msgstr ""
 
-#: classes/Views/Settings.php:219
+#: classes/Views/Settings.php:229
 msgid "Keep event log indefinitely"
 msgstr ""
 
-#: classes/Views/Settings.php:220
+#: classes/Views/Settings.php:230
 msgid "Keep events for:"
 msgstr ""
 
-#: classes/Views/Settings.php:227
-msgid ""
-"Determines how long the records should be kept in the event log (before they "
-"are deleted)"
+#: classes/Views/Settings.php:237
+msgid "Determines how long the records should be kept in the event log (before they are deleted)"
 msgstr ""
 
-#: classes/Views/Settings.php:228
-msgid ""
-"The new retention period is smaller than the previous one. If you save the "
-"settings, all events before the new retention period will be deleted"
+#: classes/Views/Settings.php:238
+msgid "The new retention period is smaller than the previous one. If you save the settings, all events before the new retention period will be deleted"
 msgstr ""
 
-#: classes/Views/Settings.php:230
+#: classes/Views/Settings.php:240
 msgid "Cleanup event log"
 msgstr ""
 
-#: classes/Views/Settings.php:241
+#: classes/Views/Settings.php:254
 msgid "Save general settings"
 msgstr ""
 
-#: classes/Views/Settings.php:274
-msgid ""
-"Record important events in third-party plugins with WP Admin Audit "
-"extensions."
+#: classes/Views/Settings.php:289
+msgid "Record important events in third-party plugins with WP Admin Audit extensions."
 msgstr ""
 
-#: classes/Views/Settings.php:277
+#: classes/Views/Settings.php:292
 msgid "Click the button below to check which of your plugins are supported."
 msgstr ""
 
-#: classes/Views/Settings.php:282
+#: classes/Views/Settings.php:297
 msgid "Check supported extensions"
 msgstr ""
 
-#: classes/Views/Settings.php:283
-msgid ""
-"This will send a list of the plugins you have installed to our server. "
-"Continue?"
+#: classes/Views/Settings.php:298
+msgid "This will send a list of the plugins you have installed to our server. Continue?"
 msgstr ""
 
-#: classes/Views/Settings.php:317 classes/Views/Settings.php:340
+#: classes/Views/Settings.php:332
+#: classes/Views/Settings.php:355
 msgid "Auto-adjust / auto-disable inactive accounts"
 msgstr ""
 
-#: classes/Views/Settings.php:397
+#: classes/Views/Settings.php:416
 msgid "Save user account settings"
 msgstr ""
 
-#: classes/Views/Settings.php:402
-msgid ""
-"To increase security and for backup purposes, you can forward the events to "
-"an external logging provider."
+#: classes/Views/Settings.php:421
+msgid "To increase security and for backup purposes, you can forward the events to an external logging provider."
 msgstr ""
 
-#: classes/Views/Settings.php:467
+#: classes/Views/Settings.php:489
 msgid "Save replication settings"
 msgstr ""
 
-#: classes/Views/Settings.php:489
+#: classes/Views/Settings.php:495
+msgid "Manage your third-party integrations here"
+msgstr ""
+
+#: classes/Views/Settings.php:507
+#: classes/Views/Settings.php:532
+msgid "Receive push notifications via Logsnag. You can use it as a notification target when you setup a new notification."
+msgstr ""
+
+#: classes/Views/Settings.php:546
+msgid "Save integration settings"
+msgstr ""
+
+#: classes/Views/Settings.php:569
 msgid "Update license status"
 msgstr ""
 
-#: classes/Views/Settings.php:489
+#: classes/Views/Settings.php:569
 msgid "Get current license status"
 msgstr ""
 
-#: classes/Views/Settings.php:490
-msgid ""
-"Activate your installation by registering your license key. You can only "
-"receive product updates with an active and valid license key."
+#: classes/Views/Settings.php:570
+msgid "Activate your installation by registering your license key. You can only receive product updates with an active and valid license key."
 msgstr ""
 
-#: classes/Views/Settings.php:491
+#: classes/Views/Settings.php:571
 msgid "Disconnect the license key from the domain"
 msgstr ""
 
-#: classes/Views/Settings.php:835
+#: classes/Views/Settings.php:915
 msgid "Select the user role(s)"
 msgstr ""
 
-#: classes/Views/Settings.php:842
+#: classes/Views/Settings.php:922
 msgid "Select days prior to send a notification in advance"
 msgstr ""
 
@@ -3835,7 +4657,8 @@ msgstr ""
 msgid "User details"
 msgstr ""
 
-#: classes/Views/UserDetails.php:25 classes/Views/UserDetails.php:27
+#: classes/Views/UserDetails.php:25
+#: classes/Views/UserDetails.php:27
 msgid "Users details"
 msgstr ""
 
@@ -3852,17 +4675,11 @@ msgid "Last actions done to user account"
 msgstr ""
 
 #: classes/Views/UserDetails.php:85
-msgid ""
-"Events in which the user account was the subject and the acting user could "
-"be someone else"
+msgid "Events in which the user account was the subject and the acting user could be someone else"
 msgstr ""
 
 #: classes/Views/Users.php:40
 msgid "Not seen since"
-msgstr ""
-
-#: classes/Views/Users.php:121
-msgid "All roles"
 msgstr ""
 
 #: classes/Views/Users.php:144
@@ -3874,11 +4691,13 @@ msgstr ""
 msgid "within %s"
 msgstr ""
 
-#: classes/Views/Users.php:177 classes/Views/Users.php:225
+#: classes/Views/Users.php:177
+#: classes/Views/Users.php:225
 msgid "Only active"
 msgstr ""
 
-#: classes/Views/Users.php:178 classes/Views/Users.php:229
+#: classes/Views/Users.php:178
+#: classes/Views/Users.php:229
 msgid "Only inactive"
 msgstr ""
 
@@ -3902,34 +4721,14 @@ msgstr ""
 msgid "View event log"
 msgstr ""
 
-#: wp-admin-audit.php:178
+#: wp-admin-audit.php:185
 msgid "Every 15 minutes"
 msgstr ""
 
-#: wp-admin-audit.php:182
+#: wp-admin-audit.php:189
 msgid "Every 5 minutes"
 msgstr ""
 
-#: wp-admin-audit.php:186
+#: wp-admin-audit.php:193
 msgid "Every minute"
-msgstr ""
-
-#. Plugin Name of the plugin/theme
-msgid "WP Admin Audit"
-msgstr ""
-
-#. Plugin URI of the plugin/theme
-#. Author URI of the plugin/theme
-msgid "https://wpadminaudit.com/"
-msgstr ""
-
-#. Description of the plugin/theme
-msgid ""
-"Monitor the security-relevant activities on your site and get notified when "
-"something out of the ordinary happens. Browse the event log to find out "
-"who did what at which time."
-msgstr ""
-
-#. Author of the plugin/theme
-msgid "brandtoss"
 msgstr ""

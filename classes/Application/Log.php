@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2026 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -51,13 +51,11 @@ class WADA_Log
                 $msg = serialize($msg);
             }
 
-            $remoteAddress = array_key_exists('REMOTE_ADDR', $_SERVER) ? $_SERVER['REMOTE_ADDR'] : '';
-            $remotePort = array_key_exists('REMOTE_PORT', $_SERVER) ? $_SERVER['REMOTE_PORT'] : '';
-            $reqTime = array_key_exists('REQUEST_TIME', $_SERVER) ? $_SERVER['REQUEST_TIME'] : '';
-            $requestId = sprintf("%08x", abs(crc32($remoteAddress . $reqTime . $remotePort)));
-
             $loggingPossible = self::loggingPossible();
             $logFileName = self::getLogFile();
+            if(!$logFileName){
+                return false;
+            }
 
             if(!file_exists($logFileName)) {
                 try {
@@ -77,6 +75,7 @@ class WADA_Log
             if( $loggingPossible || $loggingForced ){
                 $logFile = fopen($logFileName, "a");
                 if($logFile){
+                    $requestId = self::getRequestId();
                     $msg = date("Y-m-d H:i:s") . ' ' . $requestId . ' ' . $level . ' ' . $msg;
                     if(fwrite($logFile, $msg . "\n") !== false){ //write to the file
                         return true;
@@ -86,6 +85,13 @@ class WADA_Log
 
         }
         return false;
+    }
+
+    protected static function getRequestId(){
+        $addr = array_key_exists('REMOTE_ADDR', $_SERVER) ? $_SERVER['REMOTE_ADDR'] : '127.0.0.1';
+        $time = array_key_exists('REQUEST_TIME', $_SERVER) ? $_SERVER['REQUEST_TIME'] : time();
+        $port = array_key_exists('REMOTE_PORT', $_SERVER) ? $_SERVER['REMOTE_PORT'] : 0;
+        return sprintf("%08x", abs(crc32($addr . $time . $port)));
     }
 
     public static function warning($msg, $typeNr=0)
@@ -184,18 +190,27 @@ class WADA_Log
 
     public static function getLogFileFolder(){
         $uploadDir = wp_upload_dir();
+        if(!is_array($uploadDir) || !array_key_exists('basedir', $uploadDir) || empty($uploadDir['basedir']) || !empty($uploadDir['error'])){
+            return false;
+        }
         $uploadDir = $uploadDir['basedir'];
         return $uploadDir.'/wp-admin-audit/';
     }
 
     public static function getLogFile($logFileName = 'wada.log.php'){
         $logPath = self::getLogFileFolder();
+        if(!$logPath){
+            return null;
+        }
         return $logPath . $logFileName;
     }
 
     public static function loggingPossible($logFileName = 'wada.log.php', $addPath=true){
         if($addPath){
             $logPath = self::getLogFileFolder();
+            if(!$logPath){
+                return false;
+            }
             $filePath = $logPath . $logFileName;
             $takeFileNameAsPath = false;
         }else{
@@ -212,6 +227,9 @@ class WADA_Log
 
     public static function tailFromFile($numOfLines=100, $logFileName = 'wada.log.php') {
         $logFile = self::getLogFile($logFileName);
+        if(!$logFile){
+            return null;
+        }
         $handle = fopen($logFile, 'rb');
         if (!$handle) {
             return null;
@@ -288,9 +306,10 @@ class WADA_Log
     protected static function generateFileHeader()
     {
         $head = array();
+        $logFile = self::getLogFile();
         // Build the log file header.
         // If the no php flag is not set add the php die statement.
-        if ( !file_exists(self::getLogFile()) )
+        if ( !$logFile || !file_exists($logFile) )
         {
             // Blank line to prevent information disclose: https://bugs.php.net/bug.php?id=60677
             $head[] = '#';
@@ -307,12 +326,22 @@ class WADA_Log
      * @throws RuntimeException
      */
     public static function initFile(){
-        $logsDirectory = rtrim(self::getLogFileFolder(),'/');
+        $logsDirectory = self::getLogFileFolder();
+        if(!$logsDirectory){
+            throw new RuntimeException('Cannot determine WP Admin Audit log directory');
+        }
+        $logsDirectory = rtrim($logsDirectory,'/');
         if (!is_dir($logsDirectory)){ // Make sure log directory exists
-            mkdir($logsDirectory, 0755, true);
+            $created = function_exists('wp_mkdir_p') ? wp_mkdir_p($logsDirectory) : @mkdir($logsDirectory, 0755, true);
+            if(!$created){
+                throw new RuntimeException('Cannot create log directory ' . $logsDirectory);
+            }
         }
 
         $logFile = self::getLogFile();
+        if(!$logFile){
+            throw new RuntimeException('Cannot determine WP Admin Audit log file');
+        }
         if(file_exists($logFile)){ // We only need to make sure the file exists
             return;
         }
@@ -321,12 +350,14 @@ class WADA_Log
         $head = self::generateFileHeader();  // Build the log file header
 
         if (!file_exists($logFile)){
-            $logFileHandler = fopen($logFile, "w");
+            $logFileHandler = @fopen($logFile, "w");
             if($logFileHandler){
                 if (fwrite($logFileHandler, $head . "\n") === false) {
                     throw new RuntimeException('Cannot write to log file ' . $logFile);
                 }
                 fclose($logFileHandler);
+            }else{
+                throw new RuntimeException('Cannot open log file ' . $logFile);
             }
         }
 

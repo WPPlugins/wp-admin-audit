@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2026 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -8,11 +8,11 @@ if(!defined('ABSPATH')){
     exit;
 }
 
-require_once 'Constants.php';
-require_once 'Application/Log.php';
-require_once 'Application/Database.php';
-require_once 'Application/Settings.php';
-require_once 'Application/Version.php';
+require_once __DIR__ . '/Constants.php';
+require_once __DIR__ . '/Application/Log.php';
+require_once __DIR__ . '/Application/Database.php';
+require_once __DIR__ . '/Application/Settings.php';
+require_once __DIR__ . '/Application/Version.php';
 
 class WADA_Setup
 {
@@ -56,7 +56,7 @@ class WADA_Setup
     }
 
     public static function debugLogDuringSetup($message){
-        if('false' === 'true'){
+        if('FALSE' === 'true'){
             // only log debug stuff on DEV machine
             // on live considered "dangerous" to run during setup/install time
             return self::logDuringSetup($message, 'DEBUG');
@@ -66,7 +66,11 @@ class WADA_Setup
 
     public function installOrUpdate(){
         if(class_exists('WADA_Log')){
-            WADA_Log::initFile(); // we need to make sure that on installation the log files get created
+            try {
+                WADA_Log::initFile(); // we need to make sure that on installation the log files get created
+            } catch (RuntimeException $e) {
+                error_log('WP Admin Audit setup could not initialize the log file: ' . $e->getMessage());
+            }
         }
         self::infoLogDuringSetup('installOrUpdate');
         $this->setupInitialDatabaseIfNeeded();
@@ -369,18 +373,27 @@ class WADA_Setup
 
     public function setupSensorsIfNeeded(){
         if(!class_exists('WADA_Sensor_Base')){
-            require_once('Sensors/Base.php');
+            require_once(__DIR__ . '/Sensors/Base.php');
         }
         if(!class_exists('WADA_SensorsDB')){
-            require_once('Sensors/SensorsDB.php');
+            require_once(__DIR__ . '/Sensors/SensorsDB.php');
         }
         $sensors = WADA_SensorsDB::getSensors();
         return self::addSensorsToDatabase($sensors);
     }
 
     public static function addSensorsToDatabase($sensors){
+        if(!is_array($sensors) || count($sensors) === 0){
+            self::infoLogDuringSetup('addSensorsToDatabase No sensors provided, nothing to add');
+            return 0;
+        }
         global $wpdb;
         $sensorIds = array_column($sensors, 'id');
+        $sensorIds = array_filter(array_map('intval', $sensorIds));
+        if(count($sensorIds) === 0){
+            self::infoLogDuringSetup('addSensorsToDatabase No valid sensor IDs provided, nothing to add');
+            return 0;
+        }
         $checkQuery = 'SELECT sensor_catalog.sensor_id AS id FROM (SELECT 0 AS sensor_id UNION ALL SELECT '. implode(' UNION ALL SELECT ', $sensorIds).') sensor_catalog ';
         $checkQuery .= 'LEFT JOIN '.$wpdb->prefix.'wada_sensors sen ON (sensor_catalog.sensor_id = sen.id) ';
         $checkQuery .= 'WHERE sen.id IS NULL AND sensor_catalog.sensor_id > 0';
@@ -388,6 +401,10 @@ class WADA_Setup
 
         $nrSensorsAdded = 0;
         $sensorToAdd = $wpdb->get_results($checkQuery, ARRAY_A);
+        if(!is_array($sensorToAdd)){
+            self::errorLogDuringSetup('addSensorsToDatabase Failed to check missing sensors: '.$wpdb->last_error);
+            return 0;
+        }
         if(count($sensorToAdd)>0) {
             self::infoLogDuringSetup('addSensorsToDatabase #sensors to add: '.count($sensorToAdd));
             $sensorIdsToAdd = array_column($sensorToAdd, 'id');
@@ -395,6 +412,12 @@ class WADA_Setup
             //self::infoLogDuringSetup('addSensorsToDatabase sensorToAdd '.print_r($sensorToAdd, true));
             //self::infoLogDuringSetup('addSensorsToDatabase sensorIdsToAdd: '.print_r($sensorIdsToAdd, true));
 
+            if(!class_exists('WADA_Model_Sensor')){
+                if(!class_exists('WADA_Model_Base')){
+                    require_once(__DIR__ . '/Models/Base.php');
+                }
+                require_once(__DIR__ . '/Models/Sensor.php');
+            }
             $sensorModel = new WADA_Model_Sensor();
 
             foreach ($sensorIdsToAdd as $sensorId) {
@@ -418,15 +441,15 @@ class WADA_Setup
     }
 
     protected function getCurrentDatabaseVersion(){
-        $currentVersion = '1.2.16';
+        $currentVersion = '1.2.17';
         $currentVersion = implode('.', array_slice(explode('.', $currentVersion), 0, 3)); // only extract first three version levels
-        return ($currentVersion.'.'.intval('143')); // attach build version as 4th level
+        return ($currentVersion.'.'.intval('144')); // attach build version as 4th level
     }
 
     public function isDatabaseUpdateNeeded(){
         $dbVersion = WADA_Settings::getDatabaseVersion('1.0.0');
         $currentVersion = $this->getCurrentDatabaseVersion();
-        $updateNeeded = (version_compare($currentVersion, $dbVersion, ">") || 'false' === 'true');
+        $updateNeeded = (version_compare($currentVersion, $dbVersion, ">") || 'FALSE' === 'true');
 
         if($updateNeeded){
             self::infoLogDuringSetup('isDatabaseUpdateNeeded UPDATE NEEDED (current: ' . $currentVersion . ', db version: ' . $dbVersion . ')');
@@ -434,12 +457,12 @@ class WADA_Setup
             self::debugLogDuringSetup('isDatabaseUpdateNeeded No updated needed (current: ' . $currentVersion . ', db version: ' . $dbVersion . ')');
         }
 
-        if('false' === 'true' && isset($_GET['devforce'])){
+        if('FALSE' === 'true' && isset($_GET['devforce'])){
             self::infoLogDuringSetup('isDatabaseUpdateNeeded FORCE WP AUTO UPDATE');
             wp_maybe_auto_update();
         }
 
-        if('false' === 'true' && isset($_GET['devforce'])){
+        if('FALSE' === 'true' && isset($_GET['devforce'])){
             self::infoLogDuringSetup('isDatabaseUpdateNeeded FORCE MAINTENANCE RUN');
             if(class_exists('WADA_Maintenance')) {
                 WADA_Maintenance::scheduledRun();
@@ -451,7 +474,7 @@ class WADA_Setup
 
     protected function doAllMigrations(){
         if(!class_exists('WADA_Migration_Base')){
-            require_once('Application/Migrations/Base.php');
+            require_once(__DIR__ . '/Application/Migrations/Base.php');
         }
 
         // this defines the scope and the order of the migrations
@@ -462,7 +485,16 @@ class WADA_Setup
         $files = array();
 
         foreach($migrationPaths AS $migrationPath){
-            $newFiles = array_diff(scandir($migrationPath), array('.', '..'));
+            if(!is_dir($migrationPath)){
+                self::errorLogDuringSetup('doAllMigration path missing: '.$migrationPath);
+                continue;
+            }
+            $scannedFiles = scandir($migrationPath);
+            if(!is_array($scannedFiles)){
+                self::errorLogDuringSetup('doAllMigration could not scan path: '.$migrationPath);
+                continue;
+            }
+            $newFiles = array_diff($scannedFiles, array('.', '..'));
             $newFiles = array_map(function($newFile) use ($migrationPath){ return $migrationPath.$newFile; }, $newFiles);
             $files = array_merge($files, $newFiles);
         }
@@ -515,9 +547,18 @@ class WADA_Setup
     public function scheduleEvents(){
         self::debugLogDuringSetup('scheduleEvents, but first do unschedule');
         $this->unscheduleEvents(); // remove the ones set by earlier install/update
+        $availableSchedules = wp_get_schedules();
         foreach($this->schedules AS $schedule){
+            if(!array_key_exists($schedule['recurrence'], $availableSchedules)){
+                self::errorLogDuringSetup('scheduleEvents recurrence missing for '.$schedule['scheduleName'].': '.$schedule['recurrence']);
+                continue;
+            }
             $res = wp_schedule_event(time() + intval($schedule['nextRunDelta']), $schedule['recurrence'], $schedule['scheduleName']); // (re-)add schedule
-            self::debugLogDuringSetup('scheduleEvents scheduled '.$schedule['scheduleName'].' ('.$schedule['recurrence'].'), res: '.$res);
+            if(is_wp_error($res)){
+                self::errorLogDuringSetup('scheduleEvents failed for '.$schedule['scheduleName'].': '.$res->get_error_message());
+            }else{
+                self::debugLogDuringSetup('scheduleEvents scheduled '.$schedule['scheduleName'].' ('.$schedule['recurrence'].'), res: '.$res);
+            }
         }
     }
 
@@ -530,11 +571,22 @@ class WADA_Setup
 
     public function createUploadsDirectory(){
         $uploadDir = wp_upload_dir();
+        if(!is_array($uploadDir) || !array_key_exists('basedir', $uploadDir) || empty($uploadDir['basedir'])){
+            self::errorLogDuringSetup('createUploadsDirectory could not determine upload directory');
+            return false;
+        }
+        if(!empty($uploadDir['error'])){
+            self::errorLogDuringSetup('createUploadsDirectory upload directory error: '.$uploadDir['error']);
+            return false;
+        }
         $uploadDir = $uploadDir['basedir'];
         $logsDirectory = $uploadDir.'/wp-admin-audit';
 
         if (!is_dir($logsDirectory)){
-            return mkdir($logsDirectory, 0755, true);
+            if(function_exists('wp_mkdir_p')){
+                return wp_mkdir_p($logsDirectory);
+            }
+            return @mkdir($logsDirectory, 0755, true);
         }
         return true;
     }

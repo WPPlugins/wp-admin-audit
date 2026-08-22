@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2026 Holger Brandt IT Solutions
  * @license GPL2
  */
 
@@ -526,6 +526,22 @@ class WADA_SensorsDB
             'name' => __('Plugin file edit', 'wp-admin-audit'),
             'description' => __('Records when a file of a plugin was updated via the plugin editor.', 'wp-admin-audit'),
             'event_group' => WADA_Sensor_Base::GRP_FILE,
+            'event_category' => WADA_Sensor_Base::CAT_CORE
+        ];
+        $sensors[WADA_Sensor_Base::EVT_USER_APPLICATION_PASSWORD_CREATE] = ['id' => WADA_Sensor_Base::EVT_USER_APPLICATION_PASSWORD_CREATE,
+            'severity' => 3,
+            'active' => 1,
+            'name' => __('Application password creation', 'wp-admin-audit'),
+            'description' => __('Records when an application password is created for a user account.', 'wp-admin-audit'),
+            'event_group' => WADA_Sensor_Base::GRP_USER,
+            'event_category' => WADA_Sensor_Base::CAT_CORE
+        ];
+        $sensors[WADA_Sensor_Base::EVT_USER_APPLICATION_PASSWORD_DELETE] = ['id' => WADA_Sensor_Base::EVT_USER_APPLICATION_PASSWORD_DELETE,
+            'severity' => 3,
+            'active' => 1,
+            'name' => __('Application password revocation', 'wp-admin-audit'),
+            'description' => __('Records when an application password is revoked from a user account.', 'wp-admin-audit'),
+            'event_group' => WADA_Sensor_Base::GRP_USER,
             'event_category' => WADA_Sensor_Base::CAT_CORE
         ];
 

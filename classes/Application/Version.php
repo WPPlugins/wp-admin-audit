@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2026 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -11,22 +11,22 @@ if(!defined('ABSPATH')){
 class WADA_Version
 {
     const PT_NAME = 'WP Admin Audit';
-    const PT_DATE = 'July 2025';
+    const PT_DATE = 'August 2026';
 
     const PT_TOP = '1';
     const PT_SUB = '2';
-    const PT_FIX = '16';
+    const PT_FIX = '17';
     const PT_BET = '-';
-    const PT_BLD = '143';
+    const PT_BLD = '144';
 
     const FT_RET_OCT        = '36';
-    const FT_CSV_EXP        = 'yeah';
-    const FT_NOTI           = 'yeah';
-    const FT_UAC_AUTO_A     = 'yeah';
-    const FT_UAC_ENF_PWC    = 'yeah';
-    const FT_REPLICATE      = 'yeah';
-    const FT_INTEG_CHK      = 'yeah';
-    const FT_EXT            = 'yeah';
+    const FT_CSV_EXP        = 'false';
+    const FT_NOTI           = 'false';
+    const FT_UAC_AUTO_A     = 'false';
+    const FT_UAC_ENF_PWC    = 'false';
+    const FT_REPLICATE      = 'false';
+    const FT_INTEG_CHK      = 'false';
+    const FT_EXT            = 'false';
     
     const FT_ID_RET         = 'MAX_RET';
     const FT_ID_CSV_EXP     = 'CSV_EXP';

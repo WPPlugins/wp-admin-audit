@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2026 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -59,7 +59,7 @@ class WADA_Settings
             ),
             'setting'.self::DB_VERSION => (object) array(
                 'settingId' => self::DB_VERSION,
-                'defaultVal' => '1.2.16',
+                'defaultVal' => '1.2.17',
                 'getMethod' => 'getDatabaseVersion',
                 'setMethod' => 'setDatabaseVersion',
                 'externalType' => 'string',
@@ -548,20 +548,20 @@ class WADA_Settings
     }
 
     public static function getMetadataForSetting($settingId){
-        if((strlen($settingId) > 7) && substr($settingId, 0, strlen('setting')) === 'setting'){
+        if(is_string($settingId) && (strlen($settingId) > 7) && substr($settingId, 0, strlen('setting')) === 'setting'){
             $settingId = intval(substr($settingId, strlen('setting')));
         }
         $settingProperty = 'setting'.$settingId;
         $allMetaData = self::getMetadataForAllSettings(); // get metadata from all settings
-        if(property_exists($allMetaData, $settingProperty)) {
-            $allMetaData->$settingProperty->settingId = $settingId;
+        if(is_object($allMetaData) && property_exists($allMetaData, $settingProperty)) {
+            $allMetaData->$settingProperty->settingId = intval($settingId);
             return $allMetaData->$settingProperty; // pull out this setting's metadata
         }
         return false;
     }
 
     public static function doesSettingExist($settingId){
-        if((strlen($settingId) > 7) && substr($settingId, 0, strlen('setting')) === 'setting'){
+        if(is_string($settingId) && (strlen($settingId) > 7) && substr($settingId, 0, strlen('setting')) === 'setting'){
             $settingId = intval(substr($settingId, strlen('setting')));
         }
         global $wpdb;
@@ -1109,7 +1109,7 @@ class WADA_Settings
     }
 
     protected static function getSetting($settingId, $default=null, $storeInDbIfNotExists=false, $prepareDatatypeAccordingtoMetadata=true){
-        if((strlen($settingId) > 7) && substr($settingId, 0, strlen('setting')) === 'setting'){
+        if(is_string($settingId) && (strlen($settingId) > 7) && substr($settingId, 0, strlen('setting')) === 'setting'){
             $settingId = substr($settingId, strlen('setting'));
         }
         $settingId = intval($settingId);
@@ -1118,7 +1118,7 @@ class WADA_Settings
         $settingValue = $wpdb->get_var($wpdb->prepare($query, $settingId));
         if(is_null($settingValue)){
             // do not log for log related settings, otherwise will cause infinite loop!!!
-            if($settingId !== 3 && $settingId !== 4 & $settingValue !== 5) {
+            if($settingId !== 3 && $settingId !== 4 && $settingId !== 5) {
                 // or better not risk it, just comment it out for production version
                 //WADA_Log::debug('take default for: ' . $settingId);
             }
@@ -1162,7 +1162,9 @@ class WADA_Settings
                     $value = intval($value);
                 }
             }elseif($metaData->externalType == 'array'){
-                if(is_scalar($value)){
+                if(is_null($value)){
+                    $value = array();
+                }elseif(is_scalar($value)){
                     $value = array($value);
                 }
                 if(count($value) == 0){
@@ -1198,7 +1200,7 @@ class WADA_Settings
     }
 
     public static function canSendEmailTo($to, $subject){
-        $emailSendingDeactivated = ('false' === 'true');
+        $emailSendingDeactivated = ('FALSE' === 'true');
         if($emailSendingDeactivated){
             $overwriteInactiveMailSendingFor = '';
             if(strlen($overwriteInactiveMailSendingFor)){

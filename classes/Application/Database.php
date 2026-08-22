@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2026 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -26,6 +26,25 @@ class WADA_Database
     const TBL_SENSOR_OPTIONS = '#__wada_sensor_options';
     const TBL_SETTINGS = '#__wada_settings';
     const TBL_USERS = '#__wada_users';
+
+    protected static function logIfAvailable($method, $message){
+        if(class_exists('WADA_Log') && is_callable(array('WADA_Log', $method))){
+            return call_user_func(array('WADA_Log', $method), $message);
+        }
+        return false;
+    }
+
+    protected static function debug($message){
+        return self::logIfAvailable('debug', $message);
+    }
+
+    protected static function info($message){
+        return self::logIfAvailable('info', $message);
+    }
+
+    protected static function error($message){
+        return self::logIfAvailable('error', $message);
+    }
 
     public static function tbl_events(){
         return strval(self::assignDatabasePrefix(self::TBL_EVENTS));
@@ -133,6 +152,10 @@ class WADA_Database
         $query = 'SHOW FULL COLUMNS FROM ' . $tableName . ' WHERE 1=1';
 
         $array = $wpdb->get_results($query, ARRAY_A);
+        if(!is_array($array) || !empty($wpdb->last_error)){
+            self::error('getCollation failed for '.$tableName.', error: '.$wpdb->last_error);
+            return null;
+        }
         if(is_null($field)){
             foreach($array as $key=>$column){
                 $collation = $column['Collation'];
@@ -158,7 +181,7 @@ class WADA_Database
         foreach ($colData as $valCol) {
             if ($valCol->Field == $field) {
                 $colExists = true;
-                WADA_Log::debug(print_r($valCol, true));
+                self::debug(print_r($valCol, true));
                 $definition = $valCol->Type . ' ';
                 if($valCol->Default){
                     $defaultVal = ' DEFAULT ' . $valCol->Default;
@@ -184,20 +207,20 @@ class WADA_Database
                 $result = $wpdb->query( $query );
             } catch (Exception $e) {
                 $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
-                WADA_Log::error('Error while changing collation from ' . $field . ' to ' . $newCollation . ' in ' . $tableName . ', Message: ' . $errorMsg);
-                WADA_Log::error('Query was: '.$query);
+                self::error('Error while changing collation from ' . $field . ' to ' . $newCollation . ' in ' . $tableName . ', Message: ' . $errorMsg);
+                self::error('Query was: '.$query);
                 return -1;
             }
             if (!$result){
                 $errorMsg = $wpdb->last_error;
-                WADA_Log::error('Could not change collation from ' . $field . ' to ' . $newCollation . ' in ' . $tableName . ', Message: ' . $errorMsg);
-                WADA_Log::error('Query was: '.$query);
+                self::error('Could not change collation from ' . $field . ' to ' . $newCollation . ' in ' . $tableName . ', Message: ' . $errorMsg);
+                self::error('Query was: '.$query);
                 return -1;
             }
-            WADA_Log::info('Changed collation of ' . $field . ' to ' . $newCollation . ' in ' . $tableName );
+            self::info('Changed collation of ' . $field . ' to ' . $newCollation . ' in ' . $tableName );
             return 1;
         }
-        WADA_Log::info('' . $field . ' not in ' . $tableName . ', not changing collation to ' . $newCollation);
+        self::info('' . $field . ' not in ' . $tableName . ', not changing collation to ' . $newCollation);
         return 0;
     }
 
@@ -207,7 +230,7 @@ class WADA_Database
         $result = $wpdb->query(
             $wpdb->prepare( "SELECT * FROM information_schema.COLUMNS WHERE TABLE_NAME = %s AND COLUMN_NAME = %s AND TABLE_SCHEMA = DATABASE()", $tblName, $col )
         );
-        WADA_Log::debug('isColExisting tbl: '.$tblName.', col: '.$col.', res: '.print_r($result, true));
+        self::debug('isColExisting tbl: '.$tblName.', col: '.$col.', res: '.print_r($result, true));
         if($result !== false && $result !== 0) {
             $colExists = true;
         }
@@ -219,7 +242,7 @@ class WADA_Database
         $maxLength = $wpdb->get_var(
             $wpdb->prepare( "SELECT CHARACTER_MAXIMUM_LENGTH FROM information_schema.COLUMNS WHERE TABLE_NAME = %s AND COLUMN_NAME = %s AND TABLE_SCHEMA = DATABASE()", $tblName, $col )
         );
-        WADA_Log::debug('getColMaxLength tbl: '.$tblName.', col: '.$col.', $maxLength: '.$maxLength);
+        self::debug('getColMaxLength tbl: '.$tblName.', col: '.$col.', $maxLength: '.$maxLength);
         return $maxLength;
     }
 
@@ -230,7 +253,7 @@ class WADA_Database
         }
         $query = 'SHOW TABLES LIKE \''.$tblName.'\'';
         $results = $wpdb->query( $query );
-        WADA_Log::debug('isTableExisting: '.$tblName.', res: '.print_r($results, true));
+        self::debug('isTableExisting: '.$tblName.', res: '.print_r($results, true));
         if( $results !== false && $results !== 0) {
             return true;
         } else {
@@ -246,17 +269,17 @@ class WADA_Database
             $result = $wpdb->query( $query );
         } catch (Exception $e) {
             $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
-            WADA_Log::error('failed: deleteCol for table '.$tblName.' and col '.$col.': '.$errorMsg);
-            WADA_Log::error('Query was: '.$query);
+            self::error('failed: deleteCol for table '.$tblName.' and col '.$col.': '.$errorMsg);
+            self::error('Query was: '.$query);
             return false;
         }
         if (!$result){
             $errorMsg = $wpdb->last_error;
-            WADA_Log::error('failed: deleteCol for table '.$tblName.' and col '.$col.': '.$errorMsg);
-            WADA_Log::error('Query was: '.$query);
+            self::error('failed: deleteCol for table '.$tblName.' and col '.$col.': '.$errorMsg);
+            self::error('Query was: '.$query);
             return false;
         }
-        WADA_Log::debug('deleteCol tbl: '.$tblName.', col: '.$col.' was deleted!');
+        self::debug('deleteCol tbl: '.$tblName.', col: '.$col.' was deleted!');
         return true;
     }
 
@@ -272,8 +295,9 @@ class WADA_Database
         global $wpdb;
         $query = 'SHOW COLUMNS FROM '.$tblName;
         $results = $wpdb->get_results( $query );
-        if( ! $results ) {
-            return -1;
+        if(!is_array($results) || !empty($wpdb->last_error)) {
+            self::error('getTableColumns failed for '.$tblName.', error: '.$wpdb->last_error);
+            return array();
         }
         return $results;
     }
@@ -286,14 +310,14 @@ class WADA_Database
             $result = $wpdb->get_var( $query );
         } catch (Exception $e) {
             $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
-            WADA_Log::error('getTableRowCount for table '.$tblName.': '.$errorMsg);
-            WADA_Log::error('Query was: '.$query);
+            self::error('getTableRowCount for table '.$tblName.': '.$errorMsg);
+            self::error('Query was: '.$query);
             return -1;
         }
         if (is_null($result)){
             $errorMsg = $wpdb->last_error;
-            WADA_Log::error('failed: getTableRowCount for table '.$tblName.': '.$errorMsg);
-            WADA_Log::error('Query was: '.$query);
+            self::error('failed: getTableRowCount for table '.$tblName.': '.$errorMsg);
+            self::error('Query was: '.$query);
             return -1;
         }
         return intval($result);
@@ -330,21 +354,21 @@ class WADA_Database
                 $result = $wpdb->query( $query );
             } catch (Exception $e) {
                 $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
-                WADA_Log::error('Error while altering default of ' . $col . ' of table ' . $table . ' to: ' . $newDefault);
-                WADA_Log::error('Exception: '.$e->getMessage());
-                WADA_Log::error('Query was: '.$query);
+                self::error('Error while altering default of ' . $col . ' of table ' . $table . ' to: ' . $newDefault);
+                self::error('Exception: '.$e->getMessage());
+                self::error('Query was: '.$query);
                 return -1;
             }
             if (!$result){
                 $errorMsg = $wpdb->last_error;
-                WADA_Log::error('Error while altering default of ' . $col . ' of table ' . $table . ' to: ' . $newDefault.', error: '.$errorMsg);
-                WADA_Log::error('Query was: '.$query);
+                self::error('Error while altering default of ' . $col . ' of table ' . $table . ' to: ' . $newDefault.', error: '.$errorMsg);
+                self::error('Query was: '.$query);
                 return -1;
             }
-            WADA_Log::info('Cannot alter default value -> column'  .  $col . ' is not in ' . $table);
+            self::info('Cannot alter default value -> column'  .  $col . ' is not in ' . $table);
             return 1;
         }
-        WADA_Log::info('Column ' . $col . ' already in ' . $table);
+        self::info('Column ' . $col . ' already in ' . $table);
         return 0;
 
     }
@@ -363,25 +387,25 @@ class WADA_Database
 
             $query = 'ALTER TABLE '.$table.' ADD '.$col.' '.$atts.' AFTER '.$afterCol;
             $errorMsg = '';
-            WADA_Log::debug('addColIfNotExists query: '.$query);
+            self::debug('addColIfNotExists query: '.$query);
             try {
                 $result = $wpdb->query( $query );
             } catch (Exception $e) {
                 $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
-                WADA_Log::error('Error while adding ' . $col . ' to ' . $table . ', Message: ' . $errorMsg);
-                WADA_Log::error('Query was: '.$query);
+                self::error('Error while adding ' . $col . ' to ' . $table . ', Message: ' . $errorMsg);
+                self::error('Query was: '.$query);
                 return -1;
             }
             if(!$result){
                 $errorMsg = $wpdb->last_error;
-                WADA_Log::error('Could not add column ' . $col . ' to ' . $table . ', Message: ' . $errorMsg.', query was: '.$query);
-                WADA_Log::error('Query was: '.$query);
+                self::error('Could not add column ' . $col . ' to ' . $table . ', Message: ' . $errorMsg.', query was: '.$query);
+                self::error('Query was: '.$query);
                 return -1;
             }
-            WADA_Log::info('Added ' . $col . ' to ' . $table);
+            self::info('Added ' . $col . ' to ' . $table);
             return 1;
         }
-        WADA_Log::info('Column ' . $col . ' already in ' . $table);
+        self::info('Column ' . $col . ' already in ' . $table);
         return 0;
     }
 
@@ -410,15 +434,15 @@ class WADA_Database
                 }
                 $previousDefinition = trim(strtolower($valCol->Type));
                 if(trim(strtolower($valCol->Type)) !== (trim(strtolower($newDefinition)))){
-                    WADA_Log::info('changeColType() Difference between ' . trim(strtolower($valCol->Type)) . ' and ' . trim(strtolower($newDefinition)) . ' in ' . $table .', recheck with null value' );
+                    self::info('changeColType() Difference between ' . trim(strtolower($valCol->Type)) . ' and ' . trim(strtolower($newDefinition)) . ' in ' . $table .', recheck with null value' );
                     if(trim(strtolower($valCol->Type.' '.$nullVal)) !== (trim(strtolower($newDefinition)))){
-                        WADA_Log::info('changeColType() Difference between ' . trim(strtolower($valCol->Type.' '.$nullVal)) . ' and ' . trim(strtolower($newDefinition)) . ' in ' . $table );
+                        self::info('changeColType() Difference between ' . trim(strtolower($valCol->Type.' '.$nullVal)) . ' and ' . trim(strtolower($newDefinition)) . ' in ' . $table );
                         $colTypeDifferent = true;
                     }else{
-                        WADA_Log::info('changeColType() No difference between ' . trim(strtolower($valCol->Type.' '.$nullVal)) . ' and ' . trim(strtolower($newDefinition)) . ' in ' . $table );
+                        self::info('changeColType() No difference between ' . trim(strtolower($valCol->Type.' '.$nullVal)) . ' and ' . trim(strtolower($newDefinition)) . ' in ' . $table );
                     }
                 }else{
-                    WADA_Log::info('changeColType() No difference between ' . trim(strtolower($valCol->Type)) . ' and ' . trim(strtolower($newDefinition)) . ' in ' . $table );
+                    self::info('changeColType() No difference between ' . trim(strtolower($valCol->Type)) . ' and ' . trim(strtolower($newDefinition)) . ' in ' . $table );
                 }
                 $definition .= $nullVal . $defaultVal . ' ' . $valCol->Extra;
                 break;
@@ -430,17 +454,17 @@ class WADA_Database
                 $result = $wpdb->query( $query );
 
                 if(!$result){
-                    WADA_Log::error('Error while modifying column ' . $col . ' to ' . $newDefinition . ' in ' . $table . ', Message: ' . $wpdb->last_error);
-                    WADA_Log::error('changeColType() query was: '.$query);
+                    self::error('Error while modifying column ' . $col . ' to ' . $newDefinition . ' in ' . $table . ', Message: ' . $wpdb->last_error);
+                    self::error('changeColType() query was: '.$query);
                     return -1;
                 }
-                WADA_Log::info('Modified ' . $col . ' to ' . $newDefinition . ' (previously: ' .  $previousDefinition . ') in ' . $table );
+                self::info('Modified ' . $col . ' to ' . $newDefinition . ' (previously: ' .  $previousDefinition . ') in ' . $table );
                 return 1;
             }
-            WADA_Log::info('' . $col . ' type is already ' . $newDefinition  . ', no need to modify');
+            self::info('' . $col . ' type is already ' . $newDefinition  . ', no need to modify');
             return 0;
         }
-        WADA_Log::info('' . $col . ' not in ' . $table . ', not modifying to ' . $newDefinition);
+        self::info('' . $col . ' not in ' . $table . ', not modifying to ' . $newDefinition);
         return 0;
     }
 
@@ -484,29 +508,38 @@ class WADA_Database
                 $result = $wpdb->query( $query );
             } catch (Exception $e) {
                 $errorMsg = 'Error No: ' . $e->getCode() . ', Message: ' . $e->getMessage();
-                WADA_Log::error('Error while renaming ' . $oldName . ' to ' . $newName . ' in ' . $table . ', Message: ' . $errorMsg);
-                WADA_Log::error('Query was: '.$query);
+                self::error('Error while renaming ' . $oldName . ' to ' . $newName . ' in ' . $table . ', Message: ' . $errorMsg);
+                self::error('Query was: '.$query);
                 return -1;
             }
             if(!$result){
                 $errorMsg = $wpdb->last_error;
-                WADA_Log::error('Error while renaming ' . $oldName . ' to ' . $newName . ' in ' . $table . ', Message: ' . $errorMsg);
-                WADA_Log::error('Query was: '.$query);
+                self::error('Error while renaming ' . $oldName . ' to ' . $newName . ' in ' . $table . ', Message: ' . $errorMsg);
+                self::error('Query was: '.$query);
                 return -1;
             }
-            WADA_Log::info('Renamed "' . $oldName . '" to "' . $newName . '" in ' . $table );
+            self::info('Renamed "' . $oldName . '" to "' . $newName . '" in ' . $table );
             return 1;
         }
-        WADA_Log::info('' . $oldName . ' not in ' . $table . ', not renaming to ' . $newName);
+        self::info('' . $oldName . ' not in ' . $table . ', not renaming to ' . $newName);
         return 0;
     }
 
 
     public static function createIndexIfNotExists($table, $indexName, $cols){
         global $wpdb;
+        if(!is_array($cols) || count($cols) === 0){
+            self::error('Cannot create index ' . $indexName . ' in ' . $table . ': no columns provided');
+            return -1;
+        }
         $indexExists = false;
         $query = 'SHOW INDEXES FROM ' . $table;
         $result = $wpdb->get_results( $query );
+        if(!is_array($result) || !empty($wpdb->last_error)){
+            self::error('Could not read indexes for ' . $table . ', Message: ' . $wpdb->last_error);
+            self::error('Query was: '.$query);
+            return -1;
+        }
         for($i=0; $i < count($result); $i++){
             $currIndex = &$result[$i];
             $currIndexName = $currIndex->Key_name;
@@ -533,14 +566,14 @@ class WADA_Database
                 if($errorMsg == ''){
                     $errorMsg = $wpdb->last_error;
                 }
-                WADA_Log::error('Error while creating index ' . $indexName . ' in ' . $table . ', columns: ' . print_r($cols, true) . ', Message: ' . $errorMsg);
-                WADA_Log::error('Query was: '.$query);
+                self::error('Error while creating index ' . $indexName . ' in ' . $table . ', columns: ' . print_r($cols, true) . ', Message: ' . $errorMsg);
+                self::error('Query was: '.$query);
                 return -1;
             }
-            WADA_Log::info('Created index ' . $indexName . ' in ' . $table );
+            self::info('Created index ' . $indexName . ' in ' . $table );
             return 1;
         }
-        WADA_Log::info('Index ' . $indexName . ' already in ' . $table );
+        self::info('Index ' . $indexName . ' already in ' . $table );
         return 0;
     }
 

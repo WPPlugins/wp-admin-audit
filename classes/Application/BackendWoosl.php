@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2026 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -18,7 +18,7 @@ class WADA_BackendWoosl
 
     public function __construct(){
         $apiHost = 'https://wpadminaudit.com';
-        if('false' === 'true') {
+        if('FALSE' === 'true') {
             $apiHost = 'http://wpadminaudit.local';
         }
         $this->apiEndpoint = $apiHost.'/index.php';
@@ -58,7 +58,7 @@ class WADA_BackendWoosl
             'domain'                => self::getDomain()
         );
         if($inclVersion){
-            $args['version'] = '1.2.16';
+            $args['version'] = '1.2.17';
         }
         return $args;
     }

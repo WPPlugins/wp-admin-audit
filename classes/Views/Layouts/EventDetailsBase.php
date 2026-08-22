@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2026 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -635,6 +635,8 @@ class WADA_Layout_EventDetailsBase implements WADA_Layout_LayoutInterface
             case WADA_Sensor_Base::EVT_USER_UPDATE:
             case WADA_Sensor_Base::EVT_USER_DELETE:
             case WADA_Sensor_Base::EVT_USER_PASSWORD_RESET:
+            case WADA_Sensor_Base::EVT_USER_APPLICATION_PASSWORD_CREATE:
+            case WADA_Sensor_Base::EVT_USER_APPLICATION_PASSWORD_DELETE:
                 $layout = new WADA_Layout_UserEvent($event);
                 break;
             case WADA_Sensor_Base::EVT_PLUGIN_INSTALL:

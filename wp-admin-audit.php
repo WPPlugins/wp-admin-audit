@@ -3,7 +3,7 @@
  * Plugin Name: WP Admin Audit
  * Plugin URI: https://wpadminaudit.com/
  * Description: Monitor the security-relevant activities on your site and get notified when something out of the ordinary happens. Browse the event log to find out who did what at which time.
- * Version: 1.2.16
+ * Version: 1.2.17
  * Author: brandtoss
  * Author URI: https://wpadminaudit.com/
  * License: GPL2
@@ -35,7 +35,7 @@
 if ( ! class_exists( 'WpAdminAudit' ) ) {
     class WpAdminAudit
     {
-        public $version = '1.2.16';
+        public $version = '1.2.17';
         protected $eventListener;
 
         public function __construct()
@@ -108,34 +108,39 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
             return false;
         }
 
+        protected function loadSetupDependencies(){
+            require_once __DIR__ . '/classes/Setup.php';
+        }
+
         public function loadPluginDependencies(){
-            require_once 'classes/Constants.php';
-            require_once 'classes/Setup.php';
-            require_once 'classes/Application/BackendSum.php';
-            require_once 'classes/Application/BackendWoosl.php';
-            require_once 'classes/Application/Database.php';
-            require_once 'classes/Application/EventListener.php';
-            require_once 'classes/Application/Extensions.php';
-            require_once 'classes/Application/Log.php';
-            require_once 'classes/Application/Maintenance.php';
-            require_once 'classes/Application/Router.php';
-            require_once 'classes/Application/Settings.php';
-            require_once 'classes/Application/Updater.php';
-            require_once 'classes/Application/Version.php';
-            require_once 'classes/Utils/CommentUtils.php';
-            require_once 'classes/Utils/CompUtils.php';
-            require_once 'classes/Utils/DateUtils.php';
-            require_once 'classes/Utils/FileUtils.php';
-            require_once 'classes/Utils/PHPUtils.php';
-            require_once 'classes/Utils/PluginUtils.php';
-            require_once 'classes/Utils/PostUtils.php';
-            require_once 'classes/Utils/ScriptUtils.php';
-            require_once 'classes/Utils/TermUtils.php';
-            require_once 'classes/Utils/UserUtils.php';
-            require_once 'classes/Utils/UpgraderUtils.php';
+            $baseDir = __DIR__ . '/classes/';
+            require_once $baseDir . 'Constants.php';
+            require_once $baseDir . 'Setup.php';
+            require_once $baseDir . 'Application/BackendSum.php';
+            require_once $baseDir . 'Application/BackendWoosl.php';
+            require_once $baseDir . 'Application/Database.php';
+            require_once $baseDir . 'Application/EventListener.php';
+            require_once $baseDir . 'Application/Extensions.php';
+            require_once $baseDir . 'Application/Log.php';
+            require_once $baseDir . 'Application/Maintenance.php';
+            require_once $baseDir . 'Application/Router.php';
+            require_once $baseDir . 'Application/Settings.php';
+            require_once $baseDir . 'Application/Updater.php';
+            require_once $baseDir . 'Application/Version.php';
+            require_once $baseDir . 'Utils/CommentUtils.php';
+            require_once $baseDir . 'Utils/CompUtils.php';
+            require_once $baseDir . 'Utils/DateUtils.php';
+            require_once $baseDir . 'Utils/FileUtils.php';
+            require_once $baseDir . 'Utils/PHPUtils.php';
+            require_once $baseDir . 'Utils/PluginUtils.php';
+            require_once $baseDir . 'Utils/PostUtils.php';
+            require_once $baseDir . 'Utils/ScriptUtils.php';
+            require_once $baseDir . 'Utils/TermUtils.php';
+            require_once $baseDir . 'Utils/UserUtils.php';
+            require_once $baseDir . 'Utils/UpgraderUtils.php';
             if(is_admin()){
-                require_once 'classes/Application/Menu.php';
-                require_once 'classes/Utils/HtmlUtils.php';
+                require_once $baseDir . 'Application/Menu.php';
+                require_once $baseDir . 'Utils/HtmlUtils.php';
             }
         }
 
@@ -163,7 +168,7 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
         }
 
         public function completePendingUpdates(){
-            require_once 'classes/Setup.php';
+            $this->loadSetupDependencies();
             $setup = new WADA_Setup();
             if($setup->isDatabaseUpdateNeeded()){
                 WADA_Log::info('completePendingUpdates');
@@ -172,6 +177,9 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
         }
 
         public function addCronSchedules($schedules){
+            if(!is_array($schedules)){
+                $schedules = array();
+            }
             $schedules['15min'] = array(
                 'interval' => 900,
                 'display'  => __('Every 15 minutes', 'wp-admin-audit'),
@@ -233,19 +241,21 @@ if ( ! class_exists( 'WpAdminAudit' ) ) {
         }
 
         public function installWADA(){
-            require_once 'classes/Setup.php';
+            $this->loadSetupDependencies();
             $setup = new WADA_Setup();
             $setup->installOrUpdate();
         }
 
         public function deactivateWADA(){ // we do some cleanup or notifications if needed
+            $this->loadSetupDependencies();
             $setup = new WADA_Setup();
             $setup->unscheduleEvents();
             // TODO ONCE WE HAVE REPLICATION MAKE SURE THE PLUGIN DEACTIVATION EVENT GETS SENT
         }
 
         public static function onFrontend(){
-            $onLoginScreen = parse_url(site_url('wp-login.php'), PHP_URL_PATH) === parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+            $requestUri = array_key_exists('REQUEST_URI', $_SERVER) ? $_SERVER['REQUEST_URI'] : '';
+            $onLoginScreen = parse_url(site_url('wp-login.php'), PHP_URL_PATH) === parse_url($requestUri, PHP_URL_PATH);
             $isAdmin = is_admin();
             $restApi = self::isRequestForRestAPI();
             $isCron = wp_doing_cron();

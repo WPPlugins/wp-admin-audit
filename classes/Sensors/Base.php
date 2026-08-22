@@ -1,6 +1,6 @@
 <?php
 /**
- * @copyright (C) 2021 - 2025 Holger Brandt IT Solutions
+ * @copyright (C) 2021 - 2026 Holger Brandt IT Solutions
  * @license GPL2
 */
 
@@ -153,6 +153,8 @@ abstract class WADA_Sensor_Base
     const EVT_PLG_WPCRON_CRON_EVENT_RESUME = 141; // wada-wp-crontrol extension
     const EVT_PLG_WPCRON_SCHEDULE_CREATE = 142; // wada-wp-crontrol extension
     const EVT_PLG_WPCRON_SCHEDULE_DELETE = 143; // wada-wp-crontrol extension
+    const EVT_USER_APPLICATION_PASSWORD_CREATE = 144;
+    const EVT_USER_APPLICATION_PASSWORD_DELETE = 145;
 
 
     const OBJ_TYPE_CORE_USER = 'WPU';
