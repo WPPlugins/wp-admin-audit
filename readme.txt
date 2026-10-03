@@ -2,7 +2,7 @@
 Contributors: brandtoss
 Tags: activity log, audit log, audit trail, security audit log, user log
 Tested up to: 7.1
-Stable tag: 1.2.17
+Stable tag: 1.2.18
 License: GPLv2
 License URI: http://www.gnu.org/licenses/gpl-2.0.html
 
@@ -128,6 +128,13 @@ WP Admin Audit supports automatic updates.
 11. Filter the event log by the type of event / sensor
 
 == Changelog ==
+
+= 1.2.18 =
+*Release Date - October 3rd, 2026*
+
+*   Fix unauthorized access to audit data through AJAX actions
+*   Treat search terms as literal text and escape database queries
+*   Redact Post via email passwords in settings and option audit events
 
 = 1.2.17 =
 *Release Date - August 22nd, 2026*
@@ -314,6 +321,9 @@ WP Admin Audit supports automatic updates.
 
 
 == Upgrade Notice ==
+= 1.2.18 =
+Security update: restrict access to audit data, secure database searches, and redact Post via email passwords.
+
 = 1.2.17 =
 Adds application password audit events and WordPress 7.1 compatibility.
 

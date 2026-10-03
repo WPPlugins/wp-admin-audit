@@ -76,7 +76,10 @@ class WADA_Sensor_Settings extends WADA_Sensor_Base
             $optionName = $fieldName;
         }
         $prevValue = get_option($optionName);
-        $newValue = isset($_POST[$fieldName]) ? sanitize_text_field(stripslashes($_POST[$fieldName])) : '';
+        $newValue = isset($_POST[$fieldName]) ? wp_unslash($_POST[$fieldName]) : '';
+        if ($fieldType !== 'secret') {
+            $newValue = sanitize_text_field($newValue);
+        }
         if($newValue === '' && $fieldType === 'bool'){
             if($prevValue !== ''){
                 $newValue = '0';
@@ -138,7 +141,7 @@ class WADA_Sensor_Settings extends WADA_Sensor_Base
             array('field'=>'mailserver_url', 'type'=>'string'),
             array('field'=>'mailserver_port', 'type'=>'string'),
             array('field'=>'mailserver_login', 'type'=>'string'),
-            array('field'=>'mailserver_pass', 'type'=>'string'),
+            array('field'=>'mailserver_pass', 'type'=>'secret'),
             array('field'=>'default_email_category', 'type'=>'string')
         ];
         $changes = $this->getFieldChanges($fieldsWatched);

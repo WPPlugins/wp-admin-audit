@@ -151,7 +151,21 @@ abstract class WADA_View_BaseList extends WP_List_Table
     }
 
     protected function getSearchTerm(){
-        return ( isset( $_REQUEST['s'] ) ) ? sanitize_text_field($_REQUEST['s']) : null;
+        return ( isset( $_REQUEST['s'] ) ) ? sanitize_text_field(wp_unslash($_REQUEST['s'])) : null;
+    }
+
+    protected function getSearchLike($searchTerm){
+        global $wpdb;
+        // Return a quoted SQL value; keep the raw term for display and highlighting.
+        return $wpdb->prepare('%s', '%' . $wpdb->esc_like($searchTerm) . '%');
+    }
+
+    protected function authorizeAjaxRequest(){
+        if ( ! $this->ajax_user_can() ) {
+            wp_send_json_error(array('message' => __('You are not allowed to access the audit log.', 'wp-admin-audit')), 403);
+            return false;
+        }
+        return true;
     }
 
     protected function formatSearchResult($text, $searchTerm){
@@ -180,6 +194,9 @@ abstract class WADA_View_BaseList extends WP_List_Table
     public function ajax_response()
     {
         WADA_Log::debug(static::VIEW_IDENTIFIER.'->ajax_response (nonce_action: '.static::NONCE_ACTION.' / nonce_name: '.static::NONCE_NAME.')');
+        if ( ! $this->authorizeAjaxRequest() ) {
+            return;
+        }
         check_ajax_referer(static::NONCE_ACTION, static::NONCE_NAME);
 
         $this->loadingContext = 'ajax';
@@ -1102,6 +1119,9 @@ abstract class WADA_View_BaseList extends WP_List_Table
     public function csvExportAjaxResponse(){
         WADA_Log::debug('csvExportAjaxResponse '.$this->_args['plural']);
         WADA_Log::debug('csvExportAjaxResponse GET: '.print_r($_GET, true));
+        if ( ! $this->authorizeAjaxRequest() ) {
+            return;
+        }
         check_ajax_referer(static::NONCE_ACTION, static::NONCE_NAME);
         $this->csvDownload();
     }

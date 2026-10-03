@@ -311,10 +311,11 @@ class WADA_View_NotificationLog extends WADA_View_BaseList
         }
 
         if($searchTerm) {
+            $searchLike = $this->getSearchLike($searchTerm);
             $fieldsToSearchIn = array('nlog.recips', 'nlog.msg', 'nlog.channel_type', 'noti.name');
-            $sep = " LIKE '%".$searchTerm."%') OR (";
+            $sep = " LIKE ".$searchLike.") OR (";
             $whereCond = implode($sep, $fieldsToSearchIn);
-            $whereCond .= " LIKE '%".$searchTerm."%')";
+            $whereCond .= " LIKE ".$searchLike.")";
             if(count($whereForEventNotification)){
                 $sql .= " AND ( (".$whereCond." )";
             }else{

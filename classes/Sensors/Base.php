@@ -235,6 +235,11 @@ abstract class WADA_Sensor_Base
 
     public static function getEventInfoElement($key, $value, $prior = null, $onlyIfValueIsNotNull = true){
         if(!is_null($value) || !$onlyIfValueIsNotNull){
+            if ($key === 'mailserver_pass') {
+                // Covers Writing settings and the generic option sensors.
+                $value = is_null($value) ? null : '[redacted]';
+                $prior = is_null($prior) ? null : '[redacted]';
+            }
             return array('info_key' => $key, 'info_value' => $value, 'prior_value' => $prior);
         }
         return null;

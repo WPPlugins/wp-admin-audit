@@ -245,10 +245,11 @@ class WADA_View_Logins extends WADA_View_BaseList
             ." ) l90d ON (offenders.ip_address = l90d.ip_address)";
 
         if($searchTerm) {
+            $searchLike = $this->getSearchLike($searchTerm);
             $fieldsToSearchIn = array('offenders.ip_address');
-            $sep = " LIKE '%".$searchTerm."%') OR (";
+            $sep = " LIKE ".$searchLike.") OR (";
             $whereCond = implode($sep, $fieldsToSearchIn);
-            $whereCond .= " LIKE '%".$searchTerm."%') )";
+            $whereCond .= " LIKE ".$searchLike.") )";
             $sql .= ' WHERE ( ('.$whereCond;
             if($withOrWithoutSuccessFilter){
                 $whereCond .= ' AND '.$withOrWithoutSuccessFilter;

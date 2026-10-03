@@ -42,8 +42,12 @@ class WADA_Router
     }
 
     public static function doAjaxRouting() {
+        if ( ! current_user_can('manage_options') ) {
+            wp_send_json_error(array('message' => __('You are not allowed to access the audit log.', 'wp-admin-audit')), 403);
+            return;
+        }
         $view = null;
-        $action = sanitize_text_field($_GET['action']);
+        $action = isset($_REQUEST['action']) ? sanitize_text_field(wp_unslash($_REQUEST['action'])) : '';
         WADA_Log::debug('doAjaxRouting: '.$action);
         switch($action){
             case '_wada_ajax_events_list':

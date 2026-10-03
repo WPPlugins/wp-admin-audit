@@ -118,6 +118,10 @@ class WADA_View_Events extends WADA_View_BaseList
     }
 
     public function eventSearchAjaxResponse(){
+        if ( ! $this->authorizeAjaxRequest() ) {
+            return;
+        }
+        check_ajax_referer('wada_event_search');
         $this->prepare_items();
         $events = array();
         WADA_Log::debug('eventSearchAjaxResponse items '.print_r($this->items, true));
@@ -272,20 +276,21 @@ class WADA_View_Events extends WADA_View_BaseList
             $notificationLogFilter .= ' )';
         }
         if($searchTerm) {
+            $searchLike = $this->getSearchLike($searchTerm);
             $sql .=
             "LEFT JOIN ("
                 . "SELECT event_id, GROUP_CONCAT(DISTINCT search_res ORDER BY search_res SEPARATOR ', ') AS search_res "
                 . "FROM ( "
-                . "	SELECT event_id, info_value as search_res FROM " . WADA_Database::tbl_event_infos() . " ei1 WHERE info_value LIKE '%" . $searchTerm . "%' "
-                . "	UNION SELECT event_id, info_value as search_res FROM " . WADA_Database::tbl_event_infos() . " ei2 WHERE prior_value LIKE '%" . $searchTerm . "%' "
+                . "	SELECT event_id, info_value as search_res FROM " . WADA_Database::tbl_event_infos() . " ei1 WHERE info_value LIKE " . $searchLike . " "
+                . "	UNION SELECT event_id, info_value as search_res FROM " . WADA_Database::tbl_event_infos() . " ei2 WHERE prior_value LIKE " . $searchLike . " "
                 . ") ei_res  "
                 . "GROUP BY event_id "
             . ") ei_search_res ON (evt.id = ei_search_res.event_id)";
 
             $fieldsToSearchIn = array('evt.user_name', 'evt.user_email', 'evt.source_ip', 'sen.name');
-            $sep = " LIKE '%".$searchTerm."%') OR (";
+            $sep = " LIKE ".$searchLike.") OR (";
             $whereCond = implode($sep, $fieldsToSearchIn);
-            $whereCond .= " LIKE '%".$searchTerm."%')";
+            $whereCond .= " LIKE ".$searchLike.")";
             $whereCond .= " OR ei_search_res.event_id IS NOT NULL )";
             if($sensorId && $sensorId > 0){
                 $whereCond .= ' AND (evt.sensor_id = ' . intval($sensorId) .')';

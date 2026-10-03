@@ -59,7 +59,7 @@ class WADA_Settings
             ),
             'setting'.self::DB_VERSION => (object) array(
                 'settingId' => self::DB_VERSION,
-                'defaultVal' => '1.2.17',
+                'defaultVal' => '1.2.18',
                 'getMethod' => 'getDatabaseVersion',
                 'setMethod' => 'setDatabaseVersion',
                 'externalType' => 'string',

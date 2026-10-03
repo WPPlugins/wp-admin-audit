@@ -91,6 +91,9 @@ class WADA_View_Sensors extends WADA_View_BaseList
 
     function toggleActionAjaxResponse(){
         WADA_Log::debug(static::VIEW_IDENTIFIER.'->toggleActionAjaxResponse');
+        if ( ! $this->authorizeAjaxRequest() ) {
+            return;
+        }
         check_ajax_referer(static::NONCE_ACTION, static::NONCE_NAME);
 
         $id = isset( $_REQUEST['id'] ) ? absint( $_REQUEST['id'] ) : 0;
@@ -162,15 +165,16 @@ class WADA_View_Sensors extends WADA_View_BaseList
             ."FROM ".WADA_Database::tbl_sensors() . " sen "
             ."LEFT JOIN ".WADA_Database::tbl_extensions() . " ext ON (sen.extension_id = ext.id) ";
         if($searchTerm) {
+            $searchLike = $this->getSearchLike($searchTerm);
             $sql .=
                 "LEFT JOIN ("
                 . "SELECT id, description AS search_res "
-                . "FROM " . WADA_Database::tbl_sensors() . " ei1 WHERE description LIKE '%" . $searchTerm . "%' "
+                . "FROM " . WADA_Database::tbl_sensors() . " ei1 WHERE description LIKE " . $searchLike . " "
                 . ") sen_search_res ON (sen.id = sen_search_res.id)";
             $fieldsToSearchIn = array('sen.name', 'sen.event_group', 'sen.event_category');
-            $sep = " LIKE '%".$searchTerm."%') OR (";
+            $sep = " LIKE ".$searchLike.") OR (";
             $whereCond = implode($sep, $fieldsToSearchIn);
-            $whereCond .= " LIKE '%".$searchTerm."%') )";
+            $whereCond .= " LIKE ".$searchLike.") )";
             if($active >= 0){
                 $whereCond .= ' AND (sen.active = ' . intval($active) .')';
             }

@@ -138,6 +138,9 @@ class WADA_View_Notifications extends WADA_View_BaseList
 
     function toggleActionAjaxResponse(){
         WADA_Log::debug(static::VIEW_IDENTIFIER.'->toggleActionAjaxResponse');
+        if ( ! $this->authorizeAjaxRequest() ) {
+            return;
+        }
         check_ajax_referer(static::NONCE_ACTION, static::NONCE_NAME);
 
         $id = isset( $_REQUEST['id'] ) ? absint( $_REQUEST['id'] ) : 0;
@@ -183,26 +186,27 @@ class WADA_View_Notifications extends WADA_View_BaseList
         ;
         
         if($searchTerm) {
+            $searchLike = $this->getSearchLike($searchTerm);
             $sql .=
             "LEFT JOIN ("
             . "SELECT notification_id, GROUP_CONCAT(DISTINCT search_res ORDER BY search_res SEPARATOR ', ') AS search_res "
             . "FROM ( "
-            . "SELECT notification_id, CONVERT(CONCAT('Email',': ',target_str_id) USING utf8mb4) AS search_res FROM ".WADA_Database::tbl_notification_targets()." WHERE target_type = 'email' and channel_type = 'email' and target_str_id LIKE '%" . $searchTerm . "%' "
-            . "UNION SELECT notification_id, CONVERT(CONCAT('Role',': ',target_str_id) USING utf8mb4) AS search_res FROM ".WADA_Database::tbl_notification_targets()." WHERE target_type = 'wp_role' and channel_type = 'email' and target_str_id LIKE '%" . $searchTerm . "%' "
+            . "SELECT notification_id, CONVERT(CONCAT('Email',': ',target_str_id) USING utf8mb4) AS search_res FROM ".WADA_Database::tbl_notification_targets()." WHERE target_type = 'email' and channel_type = 'email' and target_str_id LIKE " . $searchLike . " "
+            . "UNION SELECT notification_id, CONVERT(CONCAT('Role',': ',target_str_id) USING utf8mb4) AS search_res FROM ".WADA_Database::tbl_notification_targets()." WHERE target_type = 'wp_role' and channel_type = 'email' and target_str_id LIKE " . $searchLike . " "
             . "UNION SELECT notification_id, search_res FROM ("
             . "     SELECT usr_targets.notification_id, CONVERT(CONCAT('User',': ','#' ,wpusr.ID, ' / ', wpusr.user_login, ' / ', wpusr.user_email, ' / ', wpusr.display_name) USING utf8mb4) AS search_res"
             . "     FROM (select * FROM ".WADA_Database::tbl_notification_targets()." WHERE target_type = 'wp_user') usr_targets"
             . "     LEFT JOIN ".$wpdb->prefix."users wpusr ON (usr_targets.target_id = wpusr.ID)"
-            . "     WHERE (wpusr.user_login LIKE '%" . $searchTerm . "%' OR wpusr.user_email LIKE '%" . $searchTerm . "%' OR wpusr.display_name LIKE '%" . $searchTerm . "%' )"
+            . "     WHERE (wpusr.user_login LIKE " . $searchLike . " OR wpusr.user_email LIKE " . $searchLike . " OR wpusr.display_name LIKE " . $searchLike . " )"
             . ") usrs"
             . ") ei_res  "
             . "GROUP BY notification_id "
             . ") ei_search_res ON (noti.id = ei_search_res.notification_id)";
 
             $fieldsToSearchIn = array('noti.name');
-            $sep = " LIKE '%".$searchTerm."%') OR (";
+            $sep = " LIKE ".$searchLike.") OR (";
             $whereCond = implode($sep, $fieldsToSearchIn);
-            $whereCond .= " LIKE '%".$searchTerm."%')";
+            $whereCond .= " LIKE ".$searchLike.")";
             $whereCond .= " OR ei_search_res.notification_id IS NOT NULL )";
             $sql .= ' WHERE ( ('.$whereCond;
         }

@@ -324,18 +324,19 @@ class WADA_View_Users extends WADA_View_BaseList
             ." LEFT JOIN (SELECT GREATEST(COALESCE(last_seen, tracked_since), COALESCE(last_login, tracked_since), COALESCE(last_pw_change, tracked_since)) AS not_seen_since, wada_users.* FROM ".WADA_Database::tbl_users() ." wada_users) wada_usr ON (wpusr.ID = wada_usr.user_id)";
 
         if($searchTerm) {
+            $searchLike = $this->getSearchLike($searchTerm);
             $sql .=
                 "LEFT JOIN ("
                 . "SELECT user_id, GROUP_CONCAT(DISTINCT search_res ORDER BY search_res SEPARATOR ', ') AS search_res "
                 . "FROM ( "
-                . "	SELECT ID as user_id, user_url as search_res FROM ".$wpdb->prefix . "users ur1 WHERE user_url LIKE '%" . $searchTerm . "%' "
+                . "	SELECT ID as user_id, user_url as search_res FROM ".$wpdb->prefix . "users ur1 WHERE user_url LIKE " . $searchLike . " "
                 . ") ur_res  "
                 . "GROUP BY user_id "
                 . ") ur_search_res ON (wpusr.ID = ur_search_res.user_id)";
             $fieldsToSearchIn = array('wpusr.user_login', 'wpusr.user_email', 'wpusr.display_name');
-            $sep = " LIKE '%".$searchTerm."%') OR (";
+            $sep = " LIKE ".$searchLike.") OR (";
             $whereCond = implode($sep, $fieldsToSearchIn);
-            $whereCond .= " LIKE '%".$searchTerm."%') )";
+            $whereCond .= " LIKE ".$searchLike.") )";
             if($roleFilter){
                 $whereCond .= ' AND '.$roleFilter;
             }
