@@ -280,12 +280,12 @@ class WADA_Notification_Log
         $query .= '%s,'; // event_time
         $query .= '%d,'; // event_type
         $query .= '%s,'; // channel_type
-        $query .= '%s,'; // recips
+        $query .= "NULLIF(%s, _binary ''),"; // recips
         $query .= '%d,'; // int_val1
         $query .= '%d,'; // int_val2
         $query .= '%d,'; // int_val3
         $query .= '%d,'; // int_val4
-        $query .= '%s'; // msg
+        $query .= "NULLIF(%s, _binary '')"; // msg
         $query .= ')';
         $preparedQuery = $wpdb->prepare($query,
             null,
@@ -300,7 +300,6 @@ class WADA_Notification_Log
             $int4,
             $msg
         );
-        $preparedQuery = str_replace("''", "NULL", $preparedQuery);
         $res = $wpdb->query($preparedQuery);
         if( $res === false ) {
             WADA_Log::error('storeLogEntry: '.$wpdb->last_error);

@@ -71,7 +71,6 @@ class WADA_Model_EventReplication extends WADA_Model_Base
             $this->_data->replication_attempts,
             $this->_data->replication_completed
         );
-        $preparedQuery = str_replace("''", "NULL", $preparedQuery);
         $res = $wpdb->query($preparedQuery);
         if( $res === false ) {
             WADA_Log::error('EventReplication->save: '.$wpdb->last_error);

@@ -2,7 +2,7 @@
 # This file is distributed under the GPL2.
 msgid ""
 msgstr ""
-"Project-Id-Version: WP Admin Audit 1.2.18\n"
+"Project-Id-Version: WP Admin Audit 1.2.19\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/wp-admin-audit\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"

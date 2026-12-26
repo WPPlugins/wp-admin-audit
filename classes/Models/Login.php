@@ -74,7 +74,6 @@ class WADA_Model_Login extends WADA_Model_Base
             $this->_data->user_id,
             $this->_data->ip_address
         );
-        $preparedQuery = str_replace("''", "NULL", $preparedQuery);
         $res = $wpdb->query($preparedQuery);
         if( $res === false ) {
             WADA_Log::error('Login->save: '.$wpdb->last_error);

@@ -50,6 +50,7 @@ class WADA_Model_Event extends WADA_Model_Base
 
     protected function save(){
         global $wpdb;
+        // Compare with a binary empty string so whitespace survives. Never rewrite prepared SQL.
         $query = 'INSERT INTO '.WADA_Model_Event::getTable();
         $query .= ' (';
         $query .= 'id,';
@@ -72,14 +73,14 @@ class WADA_Model_Event extends WADA_Model_Base
         $query .= '%d,'; // sensor_id
         $query .= '%d,'; // site_id
         $query .= '%d,'; // user_id
-        $query .= '%s,'; // user_name
-        $query .= '%s,'; // user_email
-        $query .= '%s,'; // object_type
+        $query .= "NULLIF(%s, _binary ''),"; // user_name
+        $query .= "NULLIF(%s, _binary ''),"; // user_email
+        $query .= "NULLIF(%s, _binary ''),"; // object_type
         $query .= '%d,'; // object_id
-        $query .= '%s,'; // source_ip
-        $query .= '%s,'; // source_client
+        $query .= "NULLIF(%s, _binary ''),"; // source_ip
+        $query .= "NULLIF(%s, _binary ''),"; // source_client
         $query .= '%s,'; // check_value_head
-        $query .= '%s,'; // check_value_full
+        $query .= "NULLIF(%s, _binary ''),"; // check_value_full
         $query .= '%d'; // replication_done
         $query .= ')';
         $preparedQuery = $wpdb->prepare($query,
@@ -98,7 +99,6 @@ class WADA_Model_Event extends WADA_Model_Base
             $this->_data->check_value_full,
             $this->_data->replication_done
         );
-        $preparedQuery = str_replace("''", "NULL", $preparedQuery);
         $res = $wpdb->query($preparedQuery);
         if( $res === false ) {
             WADA_Log::error('Event->save: '.$wpdb->last_error);
@@ -180,8 +180,8 @@ class WADA_Model_Event extends WADA_Model_Base
                 $query .= '%d,'; // id
                 $query .= '%d,'; // event_id
                 $query .= '%s,'; // info_key
-                $query .= '%s,'; // info_value
-                $query .= '%s'; // prior_value
+                $query .= "NULLIF(%s, _binary ''),"; // info_value
+                $query .= "NULLIF(%s, _binary '')"; // prior_value
                 $query .= ')';
                 $preparedQuery = $wpdb->prepare($query,
                     null, // id
@@ -190,7 +190,6 @@ class WADA_Model_Event extends WADA_Model_Base
                     $infoObj->info_value,
                     $infoObj->prior_value
                 );
-                $preparedQuery = str_replace("''", "NULL", $preparedQuery);
                 $res = $wpdb->query($preparedQuery);
                 if ($res === false) {
                     WADA_Log::error('Event->storeEventInfos: ' . $wpdb->last_error);

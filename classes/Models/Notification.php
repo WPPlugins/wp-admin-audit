@@ -77,7 +77,6 @@ class WADA_Model_Notification extends WADA_Model_Base
             $this->_data->name, // for ON DUPLICATE KEY UPDATE part
             $this->_data->active // for ON DUPLICATE KEY UPDATE part
         );
-        $preparedQuery = str_replace("''", "NULL", $preparedQuery);
         $res = $wpdb->query($preparedQuery);
         if( $res === false ) {
             WADA_Log::error('Notification->save: '.$wpdb->last_error);
@@ -439,7 +438,7 @@ class WADA_Model_Notification extends WADA_Model_Base
                     $query .= '%d,'; // notification_id
                     $query .= '%s,'; // trigger_type
                     $query .= '%d,'; // trigger_id
-                    $query .= '%s'; // trigger_str_id
+                    $query .= "NULLIF(%s, _binary '')"; // trigger_str_id
                     $query .= ')';
                     $preparedQuery = $wpdb->prepare($query,
                         null, // id
@@ -448,7 +447,6 @@ class WADA_Model_Notification extends WADA_Model_Base
                         $triggerObj->trigger_id,
                         $triggerObj->trigger_str_id
                     );
-                    $preparedQuery = str_replace("''", "NULL", $preparedQuery);
                     $res = $wpdb->query($preparedQuery);
                     if ($res === false) {
                         WADA_Log::error('Notification->storeNotificationTriggers: ' . $wpdb->last_error);
@@ -489,7 +487,7 @@ class WADA_Model_Notification extends WADA_Model_Base
                     $query .= '%s,'; // channel_type
                     $query .= '%s,'; // target_type
                     $query .= '%d,'; // target_id
-                    $query .= '%s'; // target_str_id
+                    $query .= "NULLIF(%s, _binary '')"; // target_str_id
                     $query .= ')';
                     $preparedQuery = $wpdb->prepare($query,
                         null, // id
@@ -499,7 +497,6 @@ class WADA_Model_Notification extends WADA_Model_Base
                         $targetObj->target_id,
                         $targetObj->target_str_id
                     );
-                    $preparedQuery = str_replace("''", "NULL", $preparedQuery);
                     $res = $wpdb->query($preparedQuery);
                     if ($res === false) {
                         WADA_Log::error('Notification->storeNotificationTargets: ' . $wpdb->last_error);

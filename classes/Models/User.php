@@ -69,12 +69,17 @@ class WADA_Model_User extends WADA_Model_Base
         $query .= 'tracked_since';
         $query .= ') VALUES (';
         $query .= '%d,'; // id
-        $query .= '%s,'; // last_seen
-        $query .= '%s,'; // last_login
-        $query .= '%s,'; // last_pw_change
-        $query .= '%s,'; // last_pw_change_reminder
-        $query .= '%s'; // tracked_since
-        $query .= ') ON DUPLICATE KEY UPDATE last_seen = %s, last_login = %s, last_pw_change = %s, last_pw_change_reminder = %s, tracked_since = COALESCE(tracked_since, %s)';
+        $query .= "NULLIF(%s, _binary ''),"; // last_seen
+        $query .= "NULLIF(%s, _binary ''),"; // last_login
+        $query .= "NULLIF(%s, _binary ''),"; // last_pw_change
+        $query .= "NULLIF(%s, _binary ''),"; // last_pw_change_reminder
+        $query .= "NULLIF(%s, _binary '')"; // tracked_since
+        $query .= ') ON DUPLICATE KEY UPDATE ';
+        $query .= "last_seen = NULLIF(%s, _binary ''), ";
+        $query .= "last_login = NULLIF(%s, _binary ''), ";
+        $query .= "last_pw_change = NULLIF(%s, _binary ''), ";
+        $query .= "last_pw_change_reminder = NULLIF(%s, _binary ''), ";
+        $query .= "tracked_since = COALESCE(tracked_since, NULLIF(%s, _binary ''))";
         $preparedQuery = $wpdb->prepare($query,
             $userId,
             $this->_data->last_seen,
@@ -88,7 +93,6 @@ class WADA_Model_User extends WADA_Model_Base
             $this->_data->last_pw_change_reminder, // for ON DUPLICATE KEY UPDATE part
             $this->_data->tracked_since // for ON DUPLICATE KEY UPDATE part
         );
-        $preparedQuery = str_replace("''", "NULL", $preparedQuery);
         $res = $wpdb->query($preparedQuery);
         if( $res === false ) {
             WADA_Log::error('User->save: '.$wpdb->last_error);
